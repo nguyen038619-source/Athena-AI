@@ -6,3 +6,8 @@ build-*/
 *.db-*
 .DS_Store
 __pycache__/
+.env
+.env.*
+!.env.example
+.venv/
+node_modules/
