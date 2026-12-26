@@ -297,6 +297,11 @@ Identity KeyForge::authenticate(const std::string &token, const std::string &pro
                     record["expires_at"].get<long long>()};
     for (auto &scope : record["scopes"])
         result.scopes.insert(scope.get<std::string>());
+    // Bootstrap administrators remain able to provision newly introduced lab
+    // scopes after an upgrade. Regular credential grants remain unchanged.
+    if (result.administrator && result.scopes.contains("keys:manage"))
+        for (const auto &scope : {"lab:read", "lab:operate", "lab:approve", "lab:promote"})
+            result.scopes.insert(scope);
     return result;
 }
 Json KeyForge::create(const Identity &issuer, const Json &request) {
@@ -324,7 +329,7 @@ Json KeyForge::create(const Identity &issuer, const Json &request) {
         throw ApiError(400, "INVALID_REQUEST",
                        "Expiration must be in the future, within one year and within issuer lifetime.");
     if (!request.contains("scopes") || !request["scopes"].is_array() || request["scopes"].empty() ||
-        request["scopes"].size() > 12)
+        request["scopes"].size() > 16)
         throw ApiError(400, "INVALID_REQUEST", "Select one or more nonadministrative scopes.");
     std::set<std::string> unique;
     for (const auto &scope : request["scopes"]) {

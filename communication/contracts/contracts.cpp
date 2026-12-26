@@ -51,7 +51,8 @@ const std::vector<Route> &routes() {
 }
 std::vector<std::string> all_scopes() {
     return {"data:discover", "data:filter", "data:evaluate", "data:read",      "data:export", "jobs:read",
-            "jobs:cancel",   "models:read", "models:write",  "feedback:write", "system:read", "keys:manage"};
+            "jobs:cancel",   "models:read", "models:write",  "feedback:write", "system:read", "keys:manage",
+            "lab:read", "lab:operate", "lab:approve", "lab:promote"};
 }
 void validate_request(const Route &route, const Json &value) {
     if (!value.is_object())

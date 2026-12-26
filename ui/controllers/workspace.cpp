@@ -7,6 +7,7 @@
 #include <ctime>
 #include <fstream>
 #include <regex>
+#include <map>
 #include <sstream>
 #include <stdexcept>
 #include <thread>
@@ -23,6 +24,10 @@ std::string rml_escape(const std::string &input) {
             out += "&gt;";
         else if (c == '\"')
             out += "&quot;";
+        else if (c == '{')
+            out += "&#123;";
+        else if (c == '}')
+            out += "&#125;";
         else
             out += c;
     }
@@ -106,6 +111,11 @@ void Workspace::navigate(const std::string &page) {
     model_.DirtyVariable("title");
     if (page == "overview")
         update_overview();
+    if (page == "training-lab") {
+        lab_plan_id_.clear(); lab_plan_hash_.clear();
+        lab_poll_ = std::chrono::steady_clock::time_point{};
+        if (auto *control = dynamic_cast<Rml::ElementFormControl *>(document->GetElementById("lab_run"))) control->SetValue(lab_run_);
+    }
     if (page == "settings")
         for (auto [id, v] :
              std::vector<std::pair<std::string, std::string>>{{"gateway_url", config_.endpoint},
@@ -167,10 +177,19 @@ void Workspace::send(std::string method, std::string path, Json body, std::strin
     });
 }
 void Workspace::tick() {
+    if (!pending_.valid() && page_ == "training-lab" && !lab_run_.empty() &&
+        std::chrono::steady_clock::now() >= lab_poll_) {
+        lab_poll_ = std::chrono::steady_clock::now() + std::chrono::seconds(2);
+        auto path = "/v1/training-lab/runs/" + lab_run_;
+        send("GET", lab_fetch_events_ ? path + "/events/" + std::to_string(lab_cursor_) : path,
+             Json::object(), lab_fetch_events_ ? "lab-events" : "lab-inspect");
+        lab_fetch_events_ = !lab_fetch_events_;
+    }
     if (!pending_.valid() || pending_.wait_for(std::chrono::milliseconds(0)) != std::future_status::ready)
         return;
     auto done = pending_.get();
     auto &r = done.response;
+    if (done.purpose.rfind("lab-", 0) == 0 && page_ == "training-lab") lab_response(done);
     bool has_secret = r.body.contains("secret");
     if (has_secret) {
         if (page_ != "keys")
@@ -204,7 +223,7 @@ void Workspace::tick() {
         notice(r.status >= 400
                    ? r.body.value("error", Json::object()).value("message", "Gateway request failed.")
                    : "Gateway request complete.");
-        if (done.page == page_ || has_secret) {
+        if ((done.page == page_ || has_secret) && done.purpose != "lab-inspect" && done.purpose != "lab-events") {
             text("response", r.body.dump(2));
             text("response-meta", "HTTP " + std::to_string(r.status) + " / " + std::to_string(r.duration_ms) +
                                       " ms / " + r.body.value("request_id", "") +
@@ -230,6 +249,86 @@ void Workspace::tick() {
     }
     if (page_ == "overview")
         update_overview();
+}
+void Workspace::lab_response(const Completed &done) {
+    const auto &body = done.response.body;
+    if (done.response.status >= 400) return;
+    if (done.purpose == "lab-profile" || done.purpose == "lab-impression")
+        text("lab-knowledge", body.dump(2));
+    if (body.contains("comparison")) text("lab-comparison", body["comparison"].dump(2));
+    if (body.contains("events")) {
+        for (const auto &event : body["events"]) {
+            auto seq = event.value("sequence", 0ULL);
+            if (seq <= lab_cursor_) continue;
+            lab_cursor_ = seq; lab_events_.push_back(event);
+            if (lab_events_.size() > 80) lab_events_.erase(lab_events_.begin());
+        }
+        std::string stream;
+        for (const auto &event : lab_events_) {
+            stream += "<div class=\"panel-note\"><strong>" + rml_escape(std::to_string(event.value("sequence", 0ULL)) + " / " +
+                      event.value("type", "") + " / " + event.value("state", "")) + "</strong><div class=\"muted\">" +
+                      rml_escape(event.value("timestamp", "")) + "</div><pre>" + rml_escape(event.value("payload", Json::object()).dump()) + "</pre>";
+            for (const auto &artifact : event.value("artifact_ids", Json::array())) {
+                static const std::map<std::string, std::string> names = {{"plan.json", "plan"}, {"baseline/metrics.json", "baseline-metrics"},
+                    {"candidate/metrics.json", "candidate-metrics"}, {"candidate/checkpoint_manifest.json", "checkpoint"}};
+                auto found = names.find(artifact.get<std::string>());
+                if (found != names.end()) stream += "<button action=\"lab-artifact-"+found->second+"\">"+rml_escape(found->first)+"</button>";
+            }
+            stream += "</div>";
+        }
+        if (auto *element = document->GetElementById("lab-events")) element->SetInnerRML(stream.empty() ? "Waiting for events." : stream);
+    }
+    if (!body.contains("run_id") || !body.contains("state") || !body.contains("manifest")) return;
+    auto run = body.value("run_id", "");
+    if (run != lab_run_) {
+        lab_run_ = run; lab_cursor_ = 0; lab_events_ = Json::array();
+    }
+    if (auto *control = dynamic_cast<Rml::ElementFormControl *>(document->GetElementById("lab_run"))) control->SetValue(run);
+    const auto &manifest = body["manifest"];
+    auto state = body.value("state", "");
+    auto mode = manifest["config"].value("mode", "unknown");
+    std::string mode_label = body.value("fixture", false) ? "SYNTHETIC FIXTURE / CPU optimizer backend" :
+                             mode == "scaffold" ? "SCAFFOLD / training disabled" : "LOCAL EXPERIMENT / measured results only";
+    text("lab-mode", (state == "COMPLETE" ? "RECORDED EXPERIMENT / " : "") + mode_label);
+    auto preflight = body.value("preflight", Json::object());
+    text("lab-session", "Run: " + run + "\nPhase: " + state + " / Student: " + manifest["config"].value("model_id", "") +
+         "\nTeacher: " + manifest.value("teacher", Json::object()).value("status", "not_available") + " / Created: " + body.value("created_at", "") +
+         "\nDevice: " + preflight.value("environment", Json::object()).value("device", "not probed") +
+         " / Ready: " + preflight.value("ready", Json()).dump() + "\nError: " + body.value("error", Json()).dump());
+    std::string phases;
+    for (const auto &phase : body.value("phase_map", Json::array())) phases += phase.value("phase", "") + " [" + phase.value("status", "") + "]  ";
+    text("lab-map", phases);
+    if (body.contains("plan") && body["plan"].is_object()) {
+        text("lab-plan", body["plan"].dump(2));
+        if (body.contains("plan_hash") && body["plan_hash"].is_string() && body["plan_hash"].get<std::string>() != lab_plan_hash_)
+            if (auto *editor = dynamic_cast<Rml::ElementFormControl *>(document->GetElementById("lab_plan_editor"))) editor->SetValue(body["plan"].dump(2));
+        lab_plan_id_ = body["plan"].value("plan_id", "");
+        if (body.contains("plan_hash") && body["plan_hash"].is_string()) lab_plan_hash_ = body["plan_hash"].get<std::string>();
+    } else { lab_plan_id_.clear(); lab_plan_hash_.clear(); text("lab-plan", "No plan submitted."); }
+    text("lab-student", "Base: " + manifest["model"].dump(2) + "\nStudent counters: " + body.value("student", Json()).dump(2) +
+         "\nConfiguration: " + manifest["config"]["hyperparameters"].dump(2) + "\nCandidate: " +
+         (state == "COMPLETE" ? "Reload verified; inspect candidate/checkpoint_manifest.json" : "Availability is reported by checkpoint events."));
+    std::string metrics = "Step | Training loss | Validation loss | Tokens | Step seconds | GPU bytes\n";
+    for (const auto &m : body.value("metrics", Json::array()))
+        metrics += m.value("step", Json()).dump() + " | " + m.value("training_loss", Json()).dump() + " | " +
+                   m.value("validation_loss", Json()).dump() + " | " + m.value("tokens", Json()).dump() + " | " +
+                   m.value("step_seconds", Json()).dump() + " | " + m.value("gpu_memory_bytes", Json()).dump() + "\n";
+    text("lab-metrics", metrics);
+    Rml::ElementList buttons; document->GetElementsByTagName(buttons, "button");
+    for (auto *button : buttons) {
+        auto action = button->GetAttribute<Rml::String>("action", "");
+        bool enabled = true, managed = true;
+        if (action == "lab-start") enabled = state == "CREATED";
+        else if (action == "lab-approve") enabled = state == "AWAITING_APPROVAL" && !lab_plan_hash_.empty() && mode != "scaffold";
+        else if (action == "lab-pause") enabled = state == "TRAINING";
+        else if (action == "lab-resume") enabled = state == "PAUSED";
+        else if (action == "lab-reject") enabled = state == "AWAITING_APPROVAL";
+        else if (action == "lab-propose") enabled = state == "PROPOSAL";
+        else if (action == "lab-promote") enabled = state == "COMPLETE";
+        else if (action == "lab-cancel") enabled = state != "COMPLETE" && state != "CANCELLED" && state != "FAILED" && state != "BUDGET_EXCEEDED";
+        else managed = false;
+        if (managed) { if (enabled) button->RemoveAttribute("disabled"); else button->SetAttribute("disabled", true); }
+    }
 }
 void Workspace::ProcessEvent(Rml::Event &event) {
     auto *element = event.GetTargetElement();
@@ -268,7 +367,47 @@ void Workspace::ProcessEvent(Rml::Event &event) {
     }
 }
 void Workspace::action(const std::string &action) {
-    if (action == "collapse")
+    if (action.rfind("lab-", 0) == 0) {
+        if (pending_.valid()) { notice("A gateway request is in progress."); return; }
+        auto command = action.substr(4);
+        std::string path = "/v1/training-lab";
+        Json body = Json::object();
+        std::string method = "GET";
+        if (command == "create" || command == "register") {
+            method = "POST";
+            body = parse_payload(value(command == "create" ? "lab_config" : "lab_registration"));
+            path += command == "create" ? "/runs" : "/models";
+        } else if (command == "status") path += "/status";
+        else if (command == "list") path += "/runs";
+        else if (command == "models") path += "/models";
+        else if (command == "profile" || command == "impression") {
+            method = "POST"; path += "/knowledge/"+command;
+            body = command == "profile" ? Json{{"scope", parse_payload(value("lab_scope"))}}
+                                         : Json{{"evidence_id", value("lab_evidence_id")}};
+        } else {
+            auto run = value("lab_run");
+            if (run.empty()) run = lab_run_;
+            if (!std::regex_match(run, std::regex("[A-Za-z0-9_-]{1,96}")))
+                throw ApiError(400, "INVALID_REQUEST", "Enter a valid run identifier.");
+            if (run != lab_run_) {
+                lab_run_ = run; lab_cursor_ = 0; lab_events_ = Json::array();
+                lab_plan_id_.clear(); lab_plan_hash_.clear();
+            }
+            path += "/runs/"+run;
+            if (command.rfind("artifact-", 0) == 0) path += "/artifact/"+command.substr(9);
+            else if (command != "load") path += "/"+command;
+            if (command != "load" && command != "report" && command != "comparison" && command != "evidence" && command.rfind("artifact-", 0) != 0) method = "POST";
+            if (command == "approve") {
+                if (lab_plan_id_.empty()) throw ApiError(400, "INVALID_REQUEST", "Open and review the plan first.");
+                body = {{"plan_id", lab_plan_id_}, {"plan_hash", lab_plan_hash_}};
+            }
+            if (command == "plan") body = {{"plan", parse_payload(value("lab_plan_editor"))}};
+            if (command == "promote" && value("lab_promote") != "PROMOTE")
+                throw ApiError(400, "CONFIRMATION_REQUIRED", "Type PROMOTE to register this candidate checkpoint.");
+        }
+        lab_poll_ = std::chrono::steady_clock::now() + std::chrono::seconds(2);
+        send(method, path, body, action);
+    } else if (action == "collapse")
         document->SetClass("compact", !document->IsClassSet("compact"));
     else if (action == "open-playground")
         navigate("playground");
@@ -410,7 +549,7 @@ void Workspace::action(const std::string &action) {
 void Workspace::self_test() {
     for (const auto &page :
          {"overview", "discovery", "filtering", "evaluation", "datasets", "models", "skill-gaps",
-          "intelligence", "keys", "playground", "terminal", "architecture", "documentation", "settings"}) {
+          "intelligence", "training-lab", "keys", "playground", "terminal", "architecture", "documentation", "settings"}) {
         navigate(page);
         context_->Update();
         if (page_ != page)
@@ -551,6 +690,31 @@ void Workspace::self_test() {
         wait();
         if (document->GetElementById("response-meta")->GetInnerRML().find("HTTP 501") == std::string::npos)
             throw std::runtime_error("Playground JSON editor integration failed");
+        if (std::getenv("ATHENA_UI_TEST_LAB")) {
+            navigate("training-lab");
+            action("lab-create"); wait();
+            if (lab_run_.empty()) throw std::runtime_error("Training Lab run creation failed");
+            action("lab-start"); wait();
+            auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(12);
+            while (lab_plan_hash_.empty() && std::chrono::steady_clock::now() < deadline) {
+                tick(); context_->Update(); std::this_thread::sleep_for(std::chrono::milliseconds(10));
+            }
+            wait();
+            if (lab_plan_hash_.empty()) throw std::runtime_error("Training Lab plan polling failed");
+            if (document->GetElementById("lab-mode")->GetInnerRML().find("SCAFFOLD") == std::string::npos)
+                throw std::runtime_error("Training Lab scaffold label failed");
+            send("GET", "/v1/training-lab/runs/"+lab_run_+"/events/0", Json::object(), "lab-events"); wait();
+            if (document->GetElementById("lab-events")->GetInnerRML().find("lab-artifact-plan") == std::string::npos)
+                throw std::runtime_error("Training Lab artifact links failed");
+            action("lab-artifact-plan"); wait();
+            if (document->GetElementById("response")->GetInnerRML().find("artifact_id") == std::string::npos)
+                throw std::runtime_error("Training Lab artifact retrieval failed");
+            action("lab-evidence"); wait();
+            action("lab-report"); wait();
+            action("lab-cancel"); wait();
+            if (document->GetElementById("lab-session")->GetInnerRML().find("CANCELLED") == std::string::npos)
+                throw std::runtime_error("Training Lab cancellation binding failed");
+        }
     }
     navigate("overview");
 }

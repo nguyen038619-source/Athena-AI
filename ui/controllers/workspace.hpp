@@ -3,6 +3,7 @@
 #include <RmlUi/Core.h>
 #include <future>
 #include <string>
+#include <chrono>
 namespace athena {
 class Workspace : public Rml::EventListener {
   public:
@@ -29,6 +30,12 @@ class Workspace : public Rml::EventListener {
     std::string secret_, last_example_;
     Json history_ = Json::array();
     std::optional<size_t> credential_count_;
+    std::string lab_run_, lab_plan_id_, lab_plan_hash_;
+    unsigned long long lab_cursor_ = 0;
+    Json lab_events_ = Json::array();
+    bool lab_fetch_events_ = false;
+    std::chrono::steady_clock::time_point lab_poll_{};
+    void lab_response(const Completed &);
     void send(std::string method, std::string path, Json body = Json::object(),
               std::string purpose = "request");
     void text(const std::string &id, const std::string &value);

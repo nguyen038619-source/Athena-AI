@@ -1,0 +1,6 @@
+# Optional candidate ranges, NOT a tested PC/GPU dependency lock. See PC setup.
+# Do not install into the Python used by the other research workspace.
+torch>=2.6,<3
+transformers>=4.48,<5
+peft>=0.14,<1
+safetensors>=0.5,<1

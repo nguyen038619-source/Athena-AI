@@ -1,4 +1,5 @@
 #include "gateway.hpp"
+#include "training_lab.hpp"
 #include <chrono>
 #include <regex>
 namespace athena {
@@ -71,6 +72,19 @@ Response Gateway::route(const GatewayRequest &request, const std::string &id) {
                  {"scopes", identity.scopes},
                  {"administrator", identity.administrator},
                  {"expires_at", identity.expires_at}}};
+    if (request.path.rfind("/v1/training-lab", 0) == 0) {
+        if (request.method != "GET" && request.method != "POST")
+            throw ApiError(405, "METHOD_NOT_ALLOWED", "Training Lab supports GET and POST.");
+        require_scope(identity, request.method == "GET" || request.path.find("/knowledge/") != std::string::npos
+                                    ? "lab:read" : "lab:operate");
+        if (request.path.ends_with("/approve")) require_scope(identity, "lab:approve");
+        if (request.path.ends_with("/promote")) require_scope(identity, "lab:promote");
+        if (request.method == "POST" && request.path == "/v1/training-lab/models")
+            require_scope(identity, "models:write");
+        if (!std::regex_match(request.path, std::regex("/v1/training-lab/[A-Za-z0-9_/-]{1,256}")))
+            throw ApiError(400, "INVALID_REQUEST", "Invalid Training Lab resource path.");
+        return training_lab_request(request.method, request.path, body);
+    }
     if (request.method == "GET" &&
         (request.path == "/v1/system/status" || request.path == "/v1/system/capabilities")) {
         require_scope(identity, "system:read");

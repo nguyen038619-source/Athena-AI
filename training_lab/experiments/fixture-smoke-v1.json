@@ -1,0 +1,155 @@
+{
+  "schema_version": "1.0.0",
+  "kind": "recorded_synthetic_cpu_optimizer_smoke",
+  "command": "python3 -m training_lab fixture-smoke --workspace .athena/lab-workspace",
+  "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+  "python": "3.15.2",
+  "source_hashes": {
+    "training_lab/runtime.py": "028065200d824b231a55ee4543a417e2e033ac8d7f46f05b1694f0ea78a6586b",
+    "training_lab/contracts.py": "5ea40d33235034a6301f69c9d19f292bb355b664039452b593b566a9baf84901",
+    "training_lab/cli.py": "1c0e14105d0fb3ceac057a638d889c56fb87b78c5a15cc775e6ee1da9891875c"
+  },
+  "result": {
+    "checkpoint": {
+      "adapter_fingerprint": "9025b50862054d0757222553c1ef713fd9cd4e82bd03fa3668b866ba32771c42",
+      "base_fingerprint": "8c8be35903b55db8e5f5a4faf5d9e73e4f5306b989d74dde974a1d3b00fb3e46",
+      "base_id": "fixture-student",
+      "dataset_hash": "a2073853c92f7e61f131f79807e016475aa1c33a2ff4498711149ae8b8f076de",
+      "decoding": {
+        "do_sample": false,
+        "max_new_tokens": 128
+      },
+      "dependencies": {
+        "peft": null,
+        "safetensors": null,
+        "torch": null,
+        "transformers": null
+      },
+      "elapsed_seconds": 0.07381499999610242,
+      "fixture": true,
+      "hyperparameters": {
+        "device": "cpu",
+        "learning_rate": 0.001,
+        "rank": 4,
+        "sequence_length": 128,
+        "steps": 8,
+        "target_modules": [
+          "q_proj",
+          "v_proj"
+        ]
+      },
+      "parameters_changed": true,
+      "schema_version": "1.0.0",
+      "seed": 0,
+      "steps": 8,
+      "tokens": 320
+    },
+    "fixture": true,
+    "independent_evaluation": "not_run",
+    "metrics": [
+      {
+        "payload": {
+          "device": "cpu",
+          "tokenizer": "fixture-character-v1",
+          "total_parameters": 9984,
+          "trainable_parameters": 768
+        },
+        "type": "student_loaded"
+      },
+      {
+        "payload": {
+          "gpu_memory_bytes": null,
+          "step": 1,
+          "step_seconds": 0.008296083004097454,
+          "tokens": 40,
+          "training_loss": 4.564344517712892,
+          "validation_loss": 4.564325435498882
+        },
+        "type": "optimizer_step"
+      },
+      {
+        "payload": {
+          "gpu_memory_bytes": null,
+          "step": 2,
+          "step_seconds": 0.008216166999773122,
+          "tokens": 80,
+          "training_loss": 4.564322695164678,
+          "validation_loss": 4.564302678898042
+        },
+        "type": "optimizer_step"
+      },
+      {
+        "payload": {
+          "gpu_memory_bytes": null,
+          "step": 3,
+          "step_seconds": 0.008169334003468975,
+          "tokens": 120,
+          "training_loss": 4.564300871971832,
+          "validation_loss": 4.564279920760488
+        },
+        "type": "optimizer_step"
+      },
+      {
+        "payload": {
+          "gpu_memory_bytes": null,
+          "step": 4,
+          "step_seconds": 0.008392000003368594,
+          "tokens": 160,
+          "training_loss": 4.564279047447689,
+          "validation_loss": 4.564257160181348
+        },
+        "type": "optimizer_step"
+      },
+      {
+        "payload": {
+          "gpu_memory_bytes": null,
+          "step": 5,
+          "step_seconds": 0.010735625008237548,
+          "tokens": 200,
+          "training_loss": 4.564257220905548,
+          "validation_loss": 4.564234396255665
+        },
+        "type": "optimizer_step"
+      },
+      {
+        "payload": {
+          "gpu_memory_bytes": null,
+          "step": 6,
+          "step_seconds": 0.01175350000266917,
+          "tokens": 240,
+          "training_loss": 4.5642353916586345,
+          "validation_loss": 4.564211628078367
+        },
+        "type": "optimizer_step"
+      },
+      {
+        "payload": {
+          "gpu_memory_bytes": null,
+          "step": 7,
+          "step_seconds": 0.008390374990995042,
+          "tokens": 280,
+          "training_loss": 4.564213559020095,
+          "validation_loss": 4.56418885474423
+        },
+        "type": "optimizer_step"
+      },
+      {
+        "payload": {
+          "gpu_memory_bytes": null,
+          "step": 8,
+          "step_seconds": 0.008422665996477008,
+          "tokens": 320,
+          "training_loss": 4.564191722302949,
+          "validation_loss": 4.564166075347825
+        },
+        "type": "optimizer_step"
+      }
+    ],
+    "reload_verified": true
+  },
+  "limitations": [
+    "Synthetic character model; not a pretrained coding model.",
+    "Independent code evaluation was not run.",
+    "No GPU, transformer compatibility or coding improvement is established."
+  ]
+}

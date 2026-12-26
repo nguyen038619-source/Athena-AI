@@ -4,6 +4,8 @@
 #include <CLI/CLI.hpp>
 #include <ctime>
 #include <iostream>
+#include <fstream>
+#include <sstream>
 #include <map>
 #include <memory>
 #include <regex>
@@ -62,6 +64,8 @@ int main(int argc, char **argv) {
     app.add_option("--timeout", timeout, "Timeout seconds")->check(CLI::Range(1, 60));
     std::string selected;
     Options opts;
+    std::string lab_config, lab_plan_id, lab_plan_hash;
+    long long lab_after = 0;
     hardware_palace::CliOptions hardware_options;
     auto *hardware = app.add_subcommand("hardware", "Local hardware graph, read-only counters and explicit characterization");
     hardware->fallthrough();
@@ -85,6 +89,19 @@ int main(int argc, char **argv) {
     leaf(group("gateway"), "status", "status", "Gateway availability");
     leaf(group("research"), "status", "research", "Research module capabilities");
     auto *cfg = group("config");
+    auto *lab = group("lab");
+    for (const auto &name : {"status", "list", "models", "register", "create", "inspect", "start", "preflight",
+                             "events", "approve", "pause", "resume", "cancel", "reject", "propose", "promote", "report", "comparison", "evidence"}) {
+        auto *item = leaf(lab, name, std::string("lab-")+name, "Training Lab via the authenticated gateway");
+        std::string command = name;
+        if (command == "register" || command == "create") item->add_option("--config", lab_config)->required();
+        else if (command != "status" && command != "list" && command != "models") item->add_option("run_id", opts.id)->required();
+        if (command == "approve") {
+            item->add_option("--plan-id", lab_plan_id)->required();
+            item->add_option("--plan-hash", lab_plan_hash)->required();
+        }
+        if (command == "events") item->add_option("--after", lab_after)->check(CLI::NonNegativeNumber);
+    }
     leaf(cfg, "show", "config-show", "Show non-secret configuration");
     auto *set = leaf(cfg, "set", "config-set", "Set endpoint, project, environment or timeout");
     set->add_option("key", opts.config_key)
@@ -229,7 +246,28 @@ int main(int argc, char **argv) {
             auto text = opts.data == "-" ? read_stdin() : opts.data;
             body = parse_payload(text);
         }
-        if (selected == "research")
+        if (selected.rfind("lab-", 0) == 0) {
+            auto command = selected.substr(4);
+            path = "/v1/training-lab";
+            if (command == "status") path += "/status";
+            else if (command == "models" || command == "register") path += "/models";
+            else path += "/runs";
+            if (command == "register" || command == "create") {
+                std::ifstream input(lab_config, std::ios::binary);
+                if (!input) throw ApiError(400, "INVALID_REQUEST", "Cannot read lab configuration.");
+                std::string raw(65537, '\0'); input.read(raw.data(), raw.size()); raw.resize(input.gcount());
+                body = parse_payload(raw); method = "POST";
+            } else if (command != "status" && command != "list" && command != "models") {
+                if (!std::regex_match(opts.id, std::regex("[A-Za-z0-9_-]{1,96}")))
+                    throw ApiError(400, "INVALID_REQUEST", "Invalid run identifier.");
+                path += "/"+opts.id;
+                if (command != "inspect") path += "/"+command;
+                if (command == "events") path += "/"+std::to_string(lab_after);
+                if (command != "inspect" && command != "events" && command != "report" && command != "comparison" && command != "evidence")
+                    method = "POST";
+                if (command == "approve") body = {{"plan_id", lab_plan_id}, {"plan_hash", lab_plan_hash}};
+            }
+        } else if (selected == "research")
             path = "/v1/system/capabilities";
         else if (selected == "doctor")
             path = "/health";
