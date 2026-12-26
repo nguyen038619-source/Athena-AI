@@ -1,0 +1,11 @@
+# Connecting the researcher-owned backend
+
+The integration boundary is [communication/backend_bridge/backend.hpp](../../communication/backend_bridge/backend.hpp). Implement `IDataIntelligenceBackend` and inject the instance where `UnavailableBackend` is constructed in [apps/gateway/main.cpp](../../apps/gateway/main.cpp). The gateway owns authentication, scopes, context checks, input validation, request IDs and error translation. UI and CLI use `communication/client/Client` and do not access research internals.
+
+`DiscoveryRequest`, `FilteringRequest`, `EvaluationRequest` and `FeedbackRequest` wrap validated JSON transport fields. They deliberately define no neural state, representation, learning update or scoring formula. Public contracts are in `communication/contracts/` and `docs/api/openapi.yaml`. The resource method covers reserved jobs, datasets, models and exports; future implementations should use the validated route and resource identifier, enforce resource ownership, and add versioned response schemas before returning operational results.
+
+All current intelligence and resource operations return HTTP 501 with `RESEARCH_MODULE_NOT_IMPLEMENTED`, a module identifier and a request ID. No jobs are persisted, no results are simulated, and no data is acquired. System capabilities currently describe the unavailable backend; update capability reporting with real availability when integrating a backend.
+
+Backend methods can be called concurrently by up to four gateway workers. Future engines must be thread-safe or provide bounded scheduling. The current socket inactivity timeouts do not preempt arbitrary backend computation. Add explicit cancellation/deadlines and bounded asynchronous jobs before connecting long-running work. Keep project/environment ownership in future resource records, using the gateway-authenticated context rather than caller-supplied identity. Each current gateway process serves one fixed context; pass an explicit authenticated request context into a future multi-project backend before supporting tenancy.
+
+The `core/` and research-related `data/` trees were not created or populated. No researcher-written code existed during inspection. Discovery, extraction, filtering, ranking, quality evaluation, training utility, model execution, mathematics, probabilistic exploration and downstream training remain reserved.

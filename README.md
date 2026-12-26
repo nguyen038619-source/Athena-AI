@@ -431,19 +431,22 @@ Operational requirements include scoped API credentials, secret redaction, tenan
 
 ## Implementation status
 
-| Component | Status in this specification |
+Phase I infrastructure is implemented locally in C++20. See [IMPLEMENTATION_HANDOVER.md](IMPLEMENTATION_HANDOVER.md) for verified build/launch commands, tests, dependency versions and platform limitations. The native desktop uses RmlUi; earlier web/Python stack descriptions remain proposed alternatives rather than implemented components.
+
+| Component | Verified local status |
 |---|---|
-| Product architecture | Proposed |
-| Web and CLI | Planned |
-| API and SDK contracts | Draft |
-| Discovery and acquisition | Planned |
-| Quality and provenance | Planned |
+| Native RmlUi desktop | Implemented and rendered on macOS |
+| Native C++ CLI | Implemented; runs independently |
+| Shared client and REST contracts | Implemented; OpenAPI documented |
+| Loopback API gateway | Implemented and tested |
+| KeyForge credentials | Generation, authentication, scopes, expiration, revocation and rotation tested |
+| Discovery, filtering, evaluation and resource engines | Unavailable; authorized valid requests return HTTP 501 |
 | NNM | Research pending |
 | Impression Technology | Research pending |
 | Skill Gap Technology | Research pending |
 | Probabilistic exploration | Research pending |
-| Scientific benchmarks | Not yet reported |
-| Public deployment | Not verified |
+| Scientific benchmarks | Not implemented or reported |
+| Public deployment | Not deployed |
 
 ## Roadmap
 
