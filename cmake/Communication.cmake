@@ -21,7 +21,7 @@ target_link_libraries(athena-communication PUBLIC nlohmann_json::nlohmann_json h
 if(APPLE)
  target_link_libraries(athena-communication PRIVATE "-framework Security" "-framework CoreFoundation")
 endif()
-add_executable(athena-cli apps/cli/main.cpp)
+add_executable(athena-cli apps/cli/main.cpp apps/cli/conversation.cpp)
 set_target_properties(athena-cli PROPERTIES OUTPUT_NAME athena)
 target_link_libraries(athena-cli PRIVATE athena-communication CLI11::CLI11)
 if(TARGET athena-desktop)

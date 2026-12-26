@@ -1,4 +1,5 @@
 #include "communication/client/client.hpp"
+#include "conversation.hpp"
 #include <CLI/CLI.hpp>
 #include <ctime>
 #include <iostream>
@@ -44,7 +45,7 @@ int main(int argc, char **argv) {
     CLI::App app{"ATHENA native infrastructure client. Research operations report actual availability.",
                  "athena"};
     app.set_version_flag("--version", "ATHENA 0.1.0");
-    app.require_subcommand(1);
+    app.require_subcommand(0, 1);
     bool json = false, quiet = false, verbose = false, no_color = false;
     ClientConfig config;
     // Read configuration after parsing so --help works even with a broken config file.
@@ -74,6 +75,7 @@ int main(int argc, char **argv) {
         return item;
     };
     leaf(&app, "status", "status", "Gateway and backend availability");
+    leaf(&app, "chat", "chat", "Open the conversational training-data workspace");
     leaf(&app, "doctor", "doctor", "Inspect local configuration and gateway connectivity");
     leaf(group("gateway"), "status", "status", "Gateway availability");
     leaf(group("research"), "status", "research", "Research module capabilities");
@@ -129,7 +131,7 @@ int main(int argc, char **argv) {
     inspect->add_option("id", opts.id)->required();
     auto *feedback = leaf(group("feedback"), "submit", "feedback", "Submit measured feedback");
     feedback->add_option("--data", opts.data, "JSON or - for stdin")->required();
-    if (argc == 1) {
+    if (argc == 1 && !interactive_terminal()) {
         std::cout << app.help();
         return 0;
     }
@@ -161,6 +163,13 @@ int main(int argc, char **argv) {
         if (timeout)
             config.timeout = timeout;
         Client::validate_endpoint(config.endpoint);
+        if (selected.empty() || selected == "chat") {
+            if (json || !interactive_terminal())
+                throw ApiError(400, "INTERACTIVE_TERMINAL_REQUIRED",
+                               "Conversational mode requires a terminal and does not support --json. Use the "
+                               "automation subcommands for scripts.");
+            return run_conversation(config, no_color);
+        }
         auto config_json = [&]() {
             return Json{{"endpoint", config.endpoint},
                         {"project", config.project},

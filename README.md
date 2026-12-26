@@ -436,7 +436,8 @@ Phase I infrastructure is implemented locally in C++20. See [IMPLEMENTATION_HAND
 | Component | Verified local status |
 |---|---|
 | Native RmlUi desktop | Implemented and rendered on macOS |
-| Native C++ CLI | Implemented; runs independently |
+| Conversational terminal | Implemented; opens with `athena` after installation; research engine pending |
+| CLI automation commands | Implemented; use the shared gateway |
 | Shared client and REST contracts | Implemented; OpenAPI documented |
 | Loopback API gateway | Implemented and tested |
 | KeyForge credentials | Generation, authentication, scopes, expiration, revocation and rotation tested |

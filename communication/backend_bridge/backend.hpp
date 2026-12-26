@@ -8,6 +8,7 @@ class IDataIntelligenceBackend {
     virtual Response filter(const FilteringRequest &) = 0;
     virtual Response evaluate(const EvaluationRequest &) = 0;
     virtual Response submitFeedback(const FeedbackRequest &) = 0;
+    virtual Response converse(const ConversationRequest &) = 0;
     // Reserved resource access is explicit; researchers may override it later.
     virtual Response resource(const Route &, const std::string &) = 0;
 };
@@ -18,6 +19,9 @@ class UnavailableBackend final : public IDataIntelligenceBackend {
     }
 
   public:
+    Response converse(const ConversationRequest &) override {
+        return unavailable("conversation");
+    }
     Response discover(const DiscoveryRequest &) override {
         return unavailable("data_discovery");
     }

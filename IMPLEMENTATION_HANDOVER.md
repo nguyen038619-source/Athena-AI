@@ -37,7 +37,7 @@ Run the independently executable CLI:
 ./build/athena doctor --json
 ```
 
-To install `athena` and `athena-gateway` into a chosen prefix and use them from any directory, see [CLI_INSTALLATION.md](docs/integration/CLI_INSTALLATION.md). A bare `athena` displays help. No package-manager package or binary release has been published.
+To install `athena` and `athena-gateway` into a chosen prefix and use them from any directory, see [CLI_INSTALLATION.md](docs/integration/CLI_INSTALLATION.md). A bare `athena` in a terminal opens the conversational training-data workspace; `athena chat` opens it explicitly. Redirected invocation shows help, and JSON/automation commands remain non-interactive. No package-manager package or binary release has been published.
 
 Initialize the local administrator once, with its one-time secret delivered directly into the current shell's environment. This avoids a plaintext bootstrap file. It does not persist the secret or print it to ordinary terminal output. Save the credential into your secure store before ending that shell.
 
@@ -80,6 +80,8 @@ Discovery includes model/objective/modality/source/license/budget/output inputs 
 
 Key management calls the actual gateway for generation, masked inventory, immediate revocation and transactional rotation. Secrets have explicit copy/dismiss controls. Destructive operations require typing CONFIRM. The playground sends fixed local requests, displays status/timing/ID/response, and provides cURL, Python, TypeScript and CLI examples. The terminal is a constrained API selector, never a shell.
 
+Conversational terminal sessions send raw natural-language descriptions through `/v1/conversation/messages`. The gateway validates bounded messages/history and data:discover permission, then invokes the replaceable conversation backend. It currently returns an honest unavailable response. This is the presentation and communication layer for the intended terminal experience; no language model, research planner or acquisition engine was implemented. `/setup` provides secure onboarding guidance, and `/new` clears in-memory context.
+
 ## Endpoint availability
 
 | Endpoint group | Current behavior |
@@ -90,6 +92,7 @@ Key management calls the actual gateway for generation, masked inventory, immedi
 | POST/GET `/v1/keys` | Administrative creation/masked listing |
 | GET/DELETE `/v1/keys/{id}` | Administrative inspection/revocation |
 | POST `/v1/keys/{id}/rotate` | Administrative replacement; overlap 0–3600 seconds |
+| POST `/v1/conversation/messages` | Authenticated conversational intake; explicit 501 until the engine is connected |
 | POST discovery/filtering/evaluation jobs | Authentication, scopes and schema validation, then explicit 501 |
 | Jobs, datasets, exports, models and feedback | Authenticated reserved contracts; explicit 501 |
 
@@ -102,7 +105,7 @@ ctest --test-dir build --output-on-failure
 python3 scripts/native_smoke.py build
 ```
 
-Final verification passed all four CTest entries: 552 infrastructure assertions, CLI help/version checks and 105 real HTTP/CLI checks. The native smoke check passed separately.
+Final verification passed all five CTest entries, including 552 infrastructure assertions, CLI help/version checks, 105 real HTTP/CLI checks and conversational pseudo-terminal integration. Conversational terminal integration additionally exercises a real pseudo-terminal, default interactive launch, raw request submission, slash commands, no-color mode, authentication boundaries, validation and clean exit. The native smoke check runs separately.
 
 The tests cover secure random credential uniqueness, verification, invalid secrets, expiration, revocation, issuance scope ceilings, ordinary/admin separation, project and environment isolation, usage/rate limits, atomic rotation and overlap, secret-free inventory/persistence, schema validation, duplicate keys, nesting/body limits, HTTP errors, request identifiers, CLI parsing/JSON/stdin/exit codes, real loopback requests and graceful shutdown.
 

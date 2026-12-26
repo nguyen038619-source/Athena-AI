@@ -23,6 +23,7 @@ Json parse_payload(const std::string &input) {
 }
 const std::vector<Route> &routes() {
     static const std::vector<Route> value = {
+        {"POST", "/v1/conversation/messages", "data:discover", "conversation", {"message"}},
         {"POST",
          "/v1/discovery/jobs",
          "data:discover",
@@ -55,6 +56,28 @@ std::vector<std::string> all_scopes() {
 void validate_request(const Route &route, const Json &value) {
     if (!value.is_object())
         throw ApiError(400, "INVALID_REQUEST", "Expected a JSON object.");
+    if (route.module == "conversation") {
+        for (auto it = value.begin(); it != value.end(); ++it)
+            if (it.key() != "message" && it.key() != "history")
+                throw ApiError(400, "INVALID_REQUEST", "Unknown conversation field.");
+        if (!value.contains("message") || !value["message"].is_string() ||
+            value["message"].get_ref<const std::string &>().empty() ||
+            value["message"].get_ref<const std::string &>().size() > 8192)
+            throw ApiError(400, "INVALID_REQUEST", "A message of 1-8192 bytes is required.");
+        if (value.contains("history")) {
+            if (!value["history"].is_array() || value["history"].size() > 6)
+                throw ApiError(400, "INVALID_REQUEST",
+                               "Conversation history must contain at most six messages.");
+            for (const auto &turn : value["history"])
+                if (!turn.is_object() || turn.size() != 2 || !turn.contains("role") ||
+                    !turn.contains("content") || !turn["role"].is_string() ||
+                    (turn["role"] != "user" && turn["role"] != "assistant") || !turn["content"].is_string() ||
+                    turn["content"].get_ref<const std::string &>().empty() ||
+                    turn["content"].get_ref<const std::string &>().size() > 8192)
+                    throw ApiError(400, "INVALID_REQUEST", "Invalid conversation history message.");
+        }
+        return;
+    }
     std::set<std::string> allowed;
     if (route.module == "data_discovery")
         allowed = {"objective",    "model_id", "modality",          "target_samples", "architecture",

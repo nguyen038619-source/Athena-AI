@@ -74,10 +74,10 @@ Response Gateway::route(const GatewayRequest &request, const std::string &id) {
     if (request.method == "GET" &&
         (request.path == "/v1/system/status" || request.path == "/v1/system/capabilities")) {
         require_scope(identity, "system:read");
-        Json modules = {{"nnm", "research_pending"},       {"impression", "research_pending"},
-                        {"skill_gap", "research_pending"}, {"exploration", "research_pending"},
-                        {"data_discovery", "unavailable"}, {"data_filtering", "unavailable"},
-                        {"data_evaluation", "unavailable"}};
+        Json modules = {{"nnm", "research_pending"},        {"impression", "research_pending"},
+                        {"skill_gap", "research_pending"},  {"exploration", "research_pending"},
+                        {"data_discovery", "unavailable"},  {"data_filtering", "unavailable"},
+                        {"data_evaluation", "unavailable"}, {"conversation", "unavailable"}};
         Json result = {{"gateway", "available"},
                        {"project", project_},
                        {"environment", environment_},
@@ -122,6 +122,8 @@ Response Gateway::route(const GatewayRequest &request, const std::string &id) {
             require_scope(identity, route.scope);
             if (request.method == "POST")
                 validate_request(route, body);
+            if (route.module == "conversation")
+                return backend_.converse({body});
             if (route.module == "data_discovery")
                 return backend_.discover({body});
             if (route.module == "data_filtering")

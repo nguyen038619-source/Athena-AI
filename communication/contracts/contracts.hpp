@@ -33,6 +33,9 @@ struct EvaluationRequest {
 struct FeedbackRequest {
     Json fields;
 };
+struct ConversationRequest {
+    Json fields;
+};
 struct Route {
     std::string method, path, scope, module;
     std::vector<std::string> required;
