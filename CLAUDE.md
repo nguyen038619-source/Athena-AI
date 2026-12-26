@@ -65,3 +65,6 @@ The architecture is a target, not proof of implemented features or research resu
 - Decide routine reversible details without asking. Match checks to the actual change.
 - Suggest a model switch only when useful; the user decides.
 - Keep CLAUDE.md at most 80 lines. Merge or cut redundant rules before expanding; ask before exceeding the limit.
+
+## Prompt files
+- Read user-provided prompt/reference files from their original location. Do not download, copy or save them into the project folder unless the user explicitly asks to include them. If a temporary download is necessary, use a temporary directory outside the project.
