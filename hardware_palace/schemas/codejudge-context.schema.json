@@ -1,0 +1,89 @@
+{
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "snapshot_id": {
+      "type": "string",
+      "pattern": "^snapshot-[a-f0-9]{24}$"
+    },
+    "inventory_hash": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "synthetic": {
+      "type": "boolean"
+    },
+    "collector_environment": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "judge_environment": {
+      "type": "object",
+      "properties": {
+        "value": {
+          "type": "null"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "value",
+        "reason"
+      ],
+      "additionalProperties": false
+    },
+    "backends": {
+      "type": "array"
+    },
+    "telemetry": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "characterization": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "resource_hypotheses": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "kind",
+          "status",
+          "bottleneck_established",
+          "assumptions"
+        ],
+        "properties": {
+          "bottleneck_established": {
+            "const": false
+          }
+        }
+      }
+    }
+  },
+  "required": [
+    "schema_version",
+    "snapshot_id",
+    "inventory_hash",
+    "synthetic",
+    "collector_environment",
+    "judge_environment",
+    "backends",
+    "telemetry",
+    "characterization",
+    "resource_hypotheses"
+  ],
+  "additionalProperties": false,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:athena:hardware-palace:codejudge-context:1.0.0"
+}

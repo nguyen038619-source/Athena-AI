@@ -1,5 +1,6 @@
 #include "communication/client/client.hpp"
 #include "conversation.hpp"
+#include "hardware_palace/palace.hpp"
 #include <CLI/CLI.hpp>
 #include <ctime>
 #include <iostream>
@@ -61,6 +62,10 @@ int main(int argc, char **argv) {
     app.add_option("--timeout", timeout, "Timeout seconds")->check(CLI::Range(1, 60));
     std::string selected;
     Options opts;
+    hardware_palace::CliOptions hardware_options;
+    auto *hardware = app.add_subcommand("hardware", "Local hardware graph, read-only counters and explicit characterization");
+    hardware->fallthrough();
+    hardware_palace::register_commands(*hardware, hardware_options);
     auto leaf = [&](CLI::App *parent, const std::string &name, const std::string &command,
                     const std::string &description) {
         auto *item = parent->add_subcommand(name, description);
@@ -153,6 +158,8 @@ int main(int argc, char **argv) {
         stream << value.dump(json ? -1 : 2) << '\n';
     };
     try {
+        if (!hardware_options.command.empty())
+            return hardware_palace::execute_cli(hardware_options, json, quiet);
         config = load_config();
         if (!endpoint.empty())
             config.endpoint = endpoint;
