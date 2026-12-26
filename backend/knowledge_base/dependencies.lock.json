@@ -1,0 +1,9 @@
+{
+  "schema_version": "1.0.0",
+  "runtime": "CPython >=3.11",
+  "tested_runtime": "CPython 3.15.2 / macOS arm64",
+  "third_party_runtime_dependencies": [],
+  "third_party_test_dependencies": [],
+  "execution": "PYTHONPATH=backend/knowledge_base python3 -m athena_knowledge",
+  "note": "Standard library only. No package installation or network access required. Native hardware integration tests use the existing ATHENA build."
+}

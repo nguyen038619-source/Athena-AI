@@ -20,9 +20,9 @@ ATHENA is a proposed autonomous training-data discovery and evaluation platform.
 
 A developer supplies a training objective, existing dataset information, and, where available, downstream model evaluation results. ATHENA is designed to identify deficiencies, discover candidate data, estimate its potential learning utility, acquire permitted records, and deliver reproducible datasets through an API. Subsequent training outcomes provide feedback for future acquisition decisions.
 
-The underlying experimental architecture is **Neural Network for Machines (NNM)**, supported by **Impression Technology** and **Skill Gap Technology**. These mechanisms are research proposals, not validated algorithms. Their mathematical formulation and implementation are reserved for the principal researcher.
+The underlying experimental architecture is **Neural Network for Machines (NNM)**, supported by **Impression Technology** and **Skill Gap Technology**. NNM remains reserved research. Impression and Skill Gap now have standalone CPU-only statistical implementations in [backend/knowledge_base](backend/knowledge_base/README.md), authorized by the revised implementation directive. Their validation is synthetic and does not establish neural-model improvement.
 
-> **Project status:** This README defines the intended product, architecture, research questions and provisional developer contracts. No working deployment, implemented endpoint, benchmark result, quantum advantage or completed research module is asserted here. Update implementation status against the repository before submission.
+> **Project status:** The vision and proposed contracts below exceed the implemented product. See the verified status table and [implementation status](IMPLEMENTATION_STATUS.md). Standalone statistical engines, CodeJudge and hardware infrastructure exist; no neural training, quantum advantage or public deployment is claimed.
 
 ## Vision
 
@@ -140,7 +140,7 @@ A weak evaluation result does not establish that more data will solve the proble
 
 Potential inputs include task objectives, slice-level evaluation results, existing dataset summaries, error distributions, candidate metadata and budget constraints. Potential outputs include investigation objectives, requests for additional evidence, candidate acquisition proposals and termination recommendations.
 
-The actual gap representation, curiosity mechanism and decision policy remain open research questions. Existing active learning, curriculum learning and information-gain methods are relevant comparisons, not substitutes to be relabeled as original technology.
+The standalone implementation estimates binary reference-task capability with uncertainty and proposes finite assessments by expected information per declared cost. Broader data-gap attribution remains research. The implemented Bayesian and information-gain components use established mathematics; no novelty is claimed.
 
 ### 3. Impression Technology
 
@@ -150,7 +150,7 @@ For example, ATHENA may predict that a candidate dataset will improve a model's 
 
 Unexpected outcomes are not inherently trustworthy or useful. Corrupted data, noisy evaluation and unrelated training changes can also produce surprising results. The research must address evidence reliability, uncertainty, stability, catastrophic forgetting and attribution of outcomes to acquisition decisions.
 
-No surprise function, update equation, optimizer or parameter revision rule has been finalized.
+The standalone implementation defines Bernoulli surprise, proper forecast scores and statistical posterior revision. It does not implement a neural optimizer or learn causal dataset-to-training effects; those broader objectives remain deferred.
 
 ### 4. Experimental probabilistic exploration
 
@@ -196,7 +196,7 @@ The central challenge is estimating useful acquisition decisions without exhaust
 7. **Process:** Normalize formats, detect duplicates, validate records and retain lineage.
 8. **Deliver:** Export a dataset and reproducible manifest.
 9. **Measure:** Receive downstream training outcomes from the developer's pipeline.
-10. **Adapt:** Submit verified feedback to Impression Technology when implemented.
+10. **Adapt:** Submit verified feedback through the standalone Impression evidence API; product orchestration remains future work.
 
 ### Observable quality versus predicted utility
 
@@ -351,7 +351,7 @@ Report downstream accuracy or task-appropriate F1, slice-level performance, impr
 
 Once the research modules exist, compare full ATHENA with each module disabled or replaced by a documented baseline. Use controlled conditions to isolate the contribution of Skill Gap, Impression and NNM. Report negative results and failure cases as well as successes.
 
-No benchmark numbers are currently asserted.
+Controlled synthetic statistical comparisons are recorded in [experiment results](docs/research/EXPERIMENT_RESULTS.md). No downstream coding-model or neural-training benchmark is asserted.
 
 ## Related research
 
@@ -379,8 +379,8 @@ ATHENA/
 │   └── sdk-typescript/
 ├── core/
 │   ├── neural_network/     # reserved research
-│   ├── impression/         # reserved research
-│   ├── skill_gap/          # reserved research
+│   ├── impression/         # conceptual; implemented under backend/knowledge_base
+│   ├── skill_gap/          # conceptual; implemented under backend/knowledge_base
 │   └── exploration/        # reserved research
 ├── engines/
 │   ├── orchestration/
@@ -443,10 +443,10 @@ Phase I infrastructure is implemented locally in C++20. See [IMPLEMENTATION_HAND
 | KeyForge credentials | Generation, authentication, scopes, expiration, revocation and rotation tested |
 | Discovery, filtering, evaluation and resource engines | Unavailable; authorized valid requests return HTTP 501 |
 | NNM | Research pending |
-| Impression Technology | Research pending |
-| Skill Gap Technology | Research pending |
+| Impression Technology | Standalone Python statistical engine; exact Beta and experimental grid policies; native UI/gateway wiring deferred |
+| Skill Gap Technology | Standalone profiles, uncertainty and information-per-cost proposals; native UI/gateway wiring deferred |
 | Probabilistic exploration | Research pending |
-| Scientific benchmarks | Not implemented or reported |
+| Scientific benchmarks | 540 controlled synthetic statistical runs recorded; downstream model evaluation deferred |
 | Public deployment | Not deployed |
 
 ## Roadmap

@@ -1,0 +1,99 @@
+{
+  "type": "object",
+  "required": [
+    "schema_version",
+    "evidence_id",
+    "impressions",
+    "diagnostic_hypotheses",
+    "reasons",
+    "tainted"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "evidence_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+    },
+    "impressions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "policy",
+          "prior_id",
+          "posterior_id",
+          "eligible_for_update",
+          "effective_weight",
+          "forecast_status",
+          "scores",
+          "realized_information_nats",
+          "exclusion_reasons"
+        ],
+        "properties": {
+          "eligible_for_update": {
+            "type": "boolean"
+          },
+          "effective_weight": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "realized_information_nats": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "forecast_status": {
+            "enum": [
+              "committed_before_observation",
+              "unavailable"
+            ]
+          },
+          "scores": {
+            "anyOf": [
+              {
+                "type": "object",
+                "required": [
+                  "residual",
+                  "brier",
+                  "surprise_nats",
+                  "log_loss",
+                  "reason"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "diagnostic_hypotheses": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "reasons": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "tainted": {
+      "type": "boolean"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:athena:knowledge:impression:1.0.0"
+}

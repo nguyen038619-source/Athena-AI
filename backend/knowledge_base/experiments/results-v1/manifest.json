@@ -1,0 +1,103 @@
+{
+  "schema_version": "1.0.0",
+  "mode": "synthetic",
+  "experiment_id": "learning-v1",
+  "seeds": [
+    1001,
+    1002,
+    1003,
+    1004,
+    1005,
+    1006,
+    1007,
+    1008,
+    1009,
+    1010
+  ],
+  "development_seeds": [
+    1,
+    2,
+    3
+  ],
+  "grid_size": 101,
+  "engine_default_grid_size": 201,
+  "prior_alpha": 2,
+  "prior_beta": 2,
+  "discount": 0.98,
+  "forecast_models": [
+    "empirical_add_one_v1",
+    "beta_naive_v1",
+    "beta_uncapped_v1",
+    "grid_difficulty_v1",
+    "grid_noise_v1",
+    "grid_discount_v1"
+  ],
+  "scenarios": [
+    "stationary",
+    "imbalanced",
+    "heterogeneous_difficulty",
+    "wrong_difficulty",
+    "contaminated",
+    "correlated_repeats",
+    "drift"
+  ],
+  "events_per_stream": 60,
+  "ground_truth_reference_probabilities": [
+    0.35,
+    0.8,
+    0.55
+  ],
+  "drift_after_event": 30,
+  "drift_reference_probabilities": [
+    0.8,
+    0.25,
+    0.55
+  ],
+  "target": 0.8,
+  "minimum_evidence": 5,
+  "decision_probability": 0.95,
+  "assessment_scenarios": [
+    "balanced",
+    "noisy_tv",
+    "cost_tradeoff"
+  ],
+  "selection_policies": [
+    "random_v1",
+    "largest_uncertainty_v1",
+    "predictive_entropy_v1",
+    "information_per_cost_v1"
+  ],
+  "assessment_budget": 12,
+  "maximum_assessments": 36,
+  "cost_unit": "assessment",
+  "max_seconds": 180,
+  "metrics": [
+    "prequential_brier",
+    "prequential_log_loss",
+    "calibration_bins",
+    "reference_probability_error",
+    "interval_coverage",
+    "false_gap",
+    "missed_gap",
+    "abstention",
+    "information",
+    "independent_groups",
+    "cpu_wall_seconds"
+  ],
+  "decision_condition": "At least five independent skill observations and posterior gap probability >=.95 or <=.05; operational interval-width abstention is reported separately.",
+  "score_mask": "First occurrence of each skill/group, identical across policies; repeated-attempt scores remain raw diagnostics only.",
+  "acceptance": {
+    "finite_probabilities": true,
+    "no_failed_runs": true,
+    "replay_and_analytic_tests_required": true,
+    "superiority_required": false,
+    "neural_improvement_claim": false
+  },
+  "comparison_notes": [
+    "Beta/add-one baselines ignore difficulty/noise; estimand mismatch is explicit in heterogeneous/noisy scenarios.",
+    "grid_difficulty and grid_noise share grid, prior and anchored difficulties; their difference ablates the supplied contamination channel.",
+    "beta_uncapped is an intentionally dependence-unaware negative control.",
+    "grid_discount versus grid_noise ablates geometric discounting; only the drift simulator changes student ground truth.",
+    "Final seeds are fixed before running; no parameter tuning against these results."
+  ]
+}

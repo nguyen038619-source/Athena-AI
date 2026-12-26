@@ -1,0 +1,351 @@
+{
+  "type": "object",
+  "properties": {
+    "evidence_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+    },
+    "scope": {
+      "type": "object",
+      "properties": {
+        "subject_model_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+        },
+        "checkpoint_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+        },
+        "subject_agent_config_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+        },
+        "evaluation_protocol_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+        },
+        "reference_distribution_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+        },
+        "metric_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+        },
+        "mode": {
+          "enum": [
+            "synthetic",
+            "empirical"
+          ]
+        },
+        "hardware_snapshot_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "difficulty_anchor_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "subject_model_id",
+        "checkpoint_id",
+        "subject_agent_config_id",
+        "evaluation_protocol_id",
+        "reference_distribution_id",
+        "metric_id",
+        "mode",
+        "hardware_snapshot_id",
+        "difficulty_anchor_id"
+      ],
+      "additionalProperties": false
+    },
+    "task": {
+      "type": "object",
+      "properties": {
+        "task_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+        },
+        "skill_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+          },
+          "minItems": 1,
+          "maxItems": 8
+        },
+        "group_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+        },
+        "reference_distribution_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+        },
+        "mapping_version": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+        },
+        "mapping_source": {
+          "enum": [
+            "human",
+            "dataset",
+            "synthetic",
+            "inferred"
+          ]
+        },
+        "difficulty": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": -20,
+              "maximum": 20
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "difficulty_anchor_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "signal_probability": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "cost": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1000000.0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "cost_unit": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+        },
+        "split": {
+          "enum": [
+            "training",
+            "development",
+            "protected_test",
+            "synthetic",
+            "unknown"
+          ]
+        },
+        "approved": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "task_id",
+        "skill_ids",
+        "group_id",
+        "reference_distribution_id",
+        "mapping_version",
+        "mapping_source",
+        "difficulty",
+        "difficulty_anchor_id",
+        "signal_probability",
+        "cost",
+        "cost_unit",
+        "split",
+        "approved"
+      ],
+      "additionalProperties": false
+    },
+    "attempt_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+    },
+    "value": {
+      "anyOf": [
+        {
+          "type": "number",
+          "minimum": 0
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "outcome_status": {
+      "type": "string"
+    },
+    "observed_at": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T.*Z$"
+    },
+    "received_at": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T.*Z$"
+    },
+    "source_type": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+    },
+    "source_ref": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+    },
+    "content_hash": {
+      "type": "string",
+      "pattern": "^([a-f0-9]{64})?$"
+    },
+    "problem_family_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+    },
+    "unit": {
+      "enum": [
+        "probability",
+        "seconds",
+        "bytes",
+        "count",
+        "unitless"
+      ]
+    },
+    "verification_status": {
+      "enum": [
+        "verified",
+        "empirical",
+        "inferred",
+        "hypothesis",
+        "unknown",
+        "invalid"
+      ]
+    },
+    "parent_ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+      }
+    },
+    "expectation_id": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "supersedes": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "adaptation_eligible": {
+      "type": "boolean"
+    },
+    "training_export_eligible": {
+      "type": "boolean"
+    },
+    "license_status": {
+      "enum": [
+        "permitted",
+        "unknown",
+        "denied"
+      ]
+    },
+    "uncertainty": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "provenance": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "minItems": 2,
+        "maxItems": 2
+      }
+    },
+    "complexity_claims_json": {
+      "type": "string"
+    },
+    "evaluation_context_json": {
+      "type": "string"
+    },
+    "schema_version": {
+      "const": "1.0.0"
+    }
+  },
+  "required": [
+    "evidence_id",
+    "scope",
+    "task",
+    "attempt_id",
+    "value",
+    "outcome_status",
+    "observed_at",
+    "received_at",
+    "source_type",
+    "source_ref",
+    "content_hash",
+    "problem_family_id",
+    "unit",
+    "verification_status",
+    "parent_ids",
+    "expectation_id",
+    "supersedes",
+    "adaptation_eligible",
+    "training_export_eligible",
+    "license_status",
+    "uncertainty",
+    "provenance",
+    "complexity_claims_json",
+    "evaluation_context_json",
+    "schema_version"
+  ],
+  "additionalProperties": false,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:athena:knowledge:evidence:1.0.0"
+}

@@ -1,0 +1,85 @@
+{
+  "schema_version": "1.0.0",
+  "mode": "synthetic_cpu_workloads",
+  "python": "3.15.2",
+  "os": "Darwin",
+  "architecture": "arm64",
+  "measurements": [
+    {
+      "kind": "grid_updates",
+      "events": 100,
+      "grid_size": 201,
+      "raw_seconds": [
+        0.030022334001841955,
+        0.030049708002479747,
+        0.03377949999412522
+      ],
+      "median_seconds": 0.030049708002479747,
+      "state_bytes": 12242
+    },
+    {
+      "kind": "grid_updates",
+      "events": 300,
+      "grid_size": 201,
+      "raw_seconds": [
+        0.09361958400404546,
+        0.09322804199473467,
+        0.0935719999979483
+      ],
+      "median_seconds": 0.0935719999979483,
+      "state_bytes": 12240
+    },
+    {
+      "kind": "grid_updates",
+      "events": 1000,
+      "grid_size": 201,
+      "raw_seconds": [
+        0.31465400000161026,
+        0.3132181659893831,
+        0.3210617090080632
+      ],
+      "median_seconds": 0.31465400000161026,
+      "state_bytes": 12246
+    },
+    {
+      "kind": "candidate_scoring",
+      "candidates": 8,
+      "grid_size": 201,
+      "raw_seconds": [
+        0.00417149999702815,
+        0.00415579199034255,
+        0.00409895800112281
+      ],
+      "median_seconds": 0.00415579199034255
+    },
+    {
+      "kind": "candidate_scoring",
+      "candidates": 24,
+      "grid_size": 201,
+      "raw_seconds": [
+        0.011780457993154414,
+        0.011773916994570754,
+        0.011787249997723848
+      ],
+      "median_seconds": 0.011780457993154414
+    },
+    {
+      "kind": "candidate_scoring",
+      "candidates": 64,
+      "grid_size": 201,
+      "raw_seconds": [
+        0.03141637500084471,
+        0.03138966600818094,
+        0.03139987499162089
+      ],
+      "median_seconds": 0.03139987499162089
+    }
+  ],
+  "sixteen_grid_states_traced_bytes": 209048,
+  "sixteen_grid_states_peak_traced_bytes": 215072,
+  "limitations": [
+    "Wall times include Python/math overhead and scheduling; no fixed performance target.",
+    "tracemalloc covers Python allocations, not process RSS or native-library allocations.",
+    "This measures the numerical engines, not a coding model or candidate program."
+  ]
+}

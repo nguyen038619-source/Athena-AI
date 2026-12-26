@@ -1,0 +1,11 @@
+{
+  "schema_version": "1.0.0",
+  "role": "source hashes used for completed preregistered comparisons",
+  "files": {
+    "athena_knowledge/mathematics.py": "36d65d6284adcb4eecce02f2325d78f3f116c4196763f17c6b6247aa99aeea85",
+    "athena_knowledge/policies.py": "f8f06141291233221e2c6090b762f45db238d980fcd57499601ec0ee8640d54a",
+    "athena_knowledge/simulation.py": "32da637280e2aa3b04f0a4ba878461a491709a3bf7c7f1937ca90f5ef89529c1",
+    "athena_knowledge/skill_gap.py": "421b8b68fda053e34a2461bcbf55784a25eb63e41f6db3e0463a5a66c380973c"
+  },
+  "note": "No neural model or external coding task execution. Policy formulas/hyperparameters were fixed before held-out seeds were evaluated."
+}

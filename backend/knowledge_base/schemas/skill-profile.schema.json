@@ -1,0 +1,152 @@
+{
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "scope": {
+      "type": "object",
+      "properties": {
+        "subject_model_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+        },
+        "checkpoint_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+        },
+        "subject_agent_config_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+        },
+        "evaluation_protocol_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+        },
+        "reference_distribution_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+        },
+        "metric_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+        },
+        "mode": {
+          "enum": [
+            "synthetic",
+            "empirical"
+          ]
+        },
+        "hardware_snapshot_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "difficulty_anchor_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "subject_model_id",
+        "checkpoint_id",
+        "subject_agent_config_id",
+        "evaluation_protocol_id",
+        "reference_distribution_id",
+        "metric_id",
+        "mode",
+        "hardware_snapshot_id",
+        "difficulty_anchor_id"
+      ],
+      "additionalProperties": false
+    },
+    "taxonomy_version": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+    },
+    "skills": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "skill_id",
+          "target",
+          "raw_attempts",
+          "effective_observations",
+          "raw_reference",
+          "policies",
+          "internal_knowledge_gap",
+          "candidate_data_gap"
+        ],
+        "properties": {
+          "target": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "policies": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "policy",
+                "status",
+                "effective_observations",
+                "posterior",
+                "prior"
+              ],
+              "properties": {
+                "status": {
+                  "enum": [
+                    "unassessed",
+                    "insufficient_evidence",
+                    "likely_below_target",
+                    "likely_meeting_target",
+                    "inconclusive",
+                    "invalid_comparison"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "schema_version",
+    "scope",
+    "taxonomy_version",
+    "skills",
+    "limitations"
+  ],
+  "additionalProperties": false,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:athena:knowledge:skill-profile:1.0.0"
+}
