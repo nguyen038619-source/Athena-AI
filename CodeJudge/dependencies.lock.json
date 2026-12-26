@@ -1,0 +1,12 @@
+{
+  "lock_version": 1,
+  "runtime": {"python": ">=3.11", "license": "PSF-2.0", "dependencies": []},
+  "build": {"backend": "codejudge_build", "dependencies": []},
+  "optional_tools": {
+    "clang++": {"version": "operator-provided; captured per analysis", "license": "Apache-2.0 WITH LLVM-exception (upstream); vendor terms may differ"},
+    "node": {"version": ">=22.18 (editor build/tests)", "license": "MIT and bundled dependency licenses"},
+    "vscode": {"version": ">=1.90", "license": "distribution-dependent; Code OSS MIT"}
+  },
+  "network_installs": false,
+  "note": "No vendored libraries, floating Python dependencies or automatically pulled runner images. Optional host binaries are not locked; exact observed versions belong in reports."
+}

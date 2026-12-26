@@ -1,0 +1,192 @@
+{
+  "complexity_claims": [
+    {
+      "assumptions": [
+        "Counted iterations use builtin range or an unchanged exact builtin container; early exits can only lower this upper bound.",
+        "Declared dimensions are finite nonnegative integers; scalar arithmetic/comparison has unit cost."
+      ],
+      "case": "worst",
+      "confidence": "conditional_upper_bound",
+      "cost_model": "python-builtins-v1; fixed-width scalar arithmetic/comparison; excludes interpreter/GC and I/O",
+      "explanation": {
+        "children": [
+          {
+            "children": [],
+            "expression": "O(1)",
+            "operation": "Assign",
+            "range": {
+              "end_column": 13,
+              "end_line": 1,
+              "start_column": 4,
+              "start_line": 1
+            }
+          },
+          {
+            "children": [
+              {
+                "children": [],
+                "expression": "O(1)",
+                "operation": "AugAssign",
+                "range": {
+                  "end_column": 18,
+                  "end_line": 3,
+                  "start_column": 8,
+                  "start_line": 3
+                }
+              }
+            ],
+            "expression": "O(n)",
+            "operation": "For",
+            "range": {
+              "end_column": 18,
+              "end_line": 3,
+              "start_column": 4,
+              "start_line": 2
+            }
+          },
+          {
+            "children": [],
+            "expression": "O(1)",
+            "operation": "Return",
+            "range": {
+              "end_column": 16,
+              "end_line": 4,
+              "start_column": 4,
+              "start_line": 4
+            }
+          }
+        ],
+        "expression": "O(n)",
+        "operation": "sequential composition",
+        "range": {
+          "end_column": 16,
+          "end_line": 4,
+          "start_column": 0,
+          "start_line": 0
+        }
+      },
+      "expression": "O(n)",
+      "method": "restricted-python-ast-v1",
+      "range": {
+        "end_column": 16,
+        "end_line": 4,
+        "start_column": 0,
+        "start_line": 0
+      },
+      "resource": "time",
+      "scope": "count",
+      "status": "inferred_under_assumptions",
+      "unsupported_constructs": [],
+      "variables": [
+        "n"
+      ]
+    },
+    {
+      "assumptions": [
+        "Counted iterations use builtin range or an unchanged exact builtin container; early exits can only lower this upper bound.",
+        "Declared dimensions are finite nonnegative integers; scalar arithmetic/comparison has unit cost."
+      ],
+      "case": "worst",
+      "confidence": "conditional_upper_bound",
+      "cost_model": "python-builtins-v1; fixed-width scalar arithmetic/comparison; excludes interpreter/GC and I/O",
+      "explanation": {
+        "children": [],
+        "expression": "O(1)",
+        "operation": "peak storage upper bound",
+        "range": {
+          "end_column": 16,
+          "end_line": 4,
+          "start_column": 0,
+          "start_line": 0
+        }
+      },
+      "expression": "O(1)",
+      "method": "restricted-python-ast-v1",
+      "range": {
+        "end_column": 16,
+        "end_line": 4,
+        "start_column": 0,
+        "start_line": 0
+      },
+      "resource": "auxiliary_space",
+      "scope": "count",
+      "status": "inferred_under_assumptions",
+      "unsupported_constructs": [],
+      "variables": []
+    }
+  ],
+  "environment": [
+    [
+      "os",
+      "<os>"
+    ],
+    [
+      "architecture",
+      "<arch>"
+    ]
+  ],
+  "findings": [],
+  "language": "python",
+  "limitations": [
+    "Static findings and inferred upper bounds do not prove correctness, tight complexity or optimality.",
+    "Ruff and clang-tidy are not integrated; no output from external analyzers is substituted.",
+    "Source snapshots are bounded; Python parsing/analysis is in-process and intended for local development, not hostile multi-tenant service use."
+  ],
+  "performance": [],
+  "policy_id": "static-v1",
+  "schema_version": "1.0.0",
+  "source_hash": "05a0bef113fa452dd3f19d4b31e477c937dab89fa23c30eb94391068ad79a566",
+  "status": "completed",
+  "structure": [
+    {
+      "details": [],
+      "kind": "function",
+      "name": "count",
+      "range": {
+        "end_column": 16,
+        "end_line": 4,
+        "start_column": 0,
+        "start_line": 0
+      },
+      "scope": "module"
+    },
+    {
+      "details": [
+        "range(n)"
+      ],
+      "kind": "loop",
+      "name": "i",
+      "range": {
+        "end_column": 18,
+        "end_line": 3,
+        "start_column": 4,
+        "start_line": 2
+      },
+      "scope": "module.count"
+    },
+    {
+      "details": [],
+      "kind": "call",
+      "name": "range",
+      "range": {
+        "end_column": 21,
+        "end_line": 2,
+        "start_column": 13,
+        "start_line": 2
+      },
+      "scope": "module.count"
+    }
+  ],
+  "test_results": [],
+  "tool_versions": [
+    [
+      "codejudge",
+      "0.1.0"
+    ],
+    [
+      "python",
+      "<runtime>"
+    ]
+  ],
+  "unsupported_metrics": []
+}

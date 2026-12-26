@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0.0",
+  "language": "python",
+  "checker": {"kind": "tokens"},
+  "limits": {"time_seconds": 1, "memory_bytes": 134217728, "output_bytes": 4096, "processes": 16},
+  "seed": 42,
+  "dimensions": {"n": 6},
+  "constraints": ["One line of whitespace-separated integers; YES iff an integer repeats. Empty input line is legal."],
+  "tests": [
+    {"id": "empty", "input": "\n", "expected": "NO\n"},
+    {"id": "single", "input": "1\n", "expected": "NO\n"},
+    {"id": "unique", "input": "-2 -1 0 1 2 3\n", "expected": "NO\n"},
+    {"id": "late-duplicate", "input": "0 1 2 3 4 0\n", "expected": "YES\n"},
+    {"id": "all-equal", "input": "7 7 7 7 7 7\n", "expected": "YES\n"},
+    {"id": "reverse", "input": "3 2 1 0 -1 -2\n", "expected": "NO\n"}
+  ]
+}

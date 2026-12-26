@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0.0",
+  "language": "python",
+  "checker": {"kind": "tokens"},
+  "limits": {"time_seconds": 1, "memory_bytes": 134217728, "output_bytes": 4096, "processes": 16},
+  "seed": 42,
+  "dimensions": {"n": 5},
+  "constraints": ["Input: one nonnegative integer n. Output: sum of integers in range(n)."],
+  "tests": [
+    {"id": "empty", "input": "0\n", "expected": "0\n"},
+    {"id": "small", "input": "5\n", "expected": "10\n"}
+  ]
+}

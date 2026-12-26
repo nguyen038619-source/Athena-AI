@@ -1,0 +1,27 @@
+{
+  "name": "athena-codejudge-local",
+  "displayName": "ATHENA CodeJudge (Local)",
+  "description": "Source-linked CodeJudge evidence using the standalone local CLI.",
+  "version": "0.1.0",
+  "publisher": "athena-local",
+  "private": true,
+  "license": "UNLICENSED",
+  "engines": {"vscode": "^1.90.0"},
+  "main": "./dist/extension.js",
+  "activationEvents": ["onCommand:codejudge.analyze", "onCommand:codejudge.runJudge"],
+  "capabilities": {"untrustedWorkspaces": {"supported": false}},
+  "contributes": {
+    "commands": [
+      {"command": "codejudge.analyze", "title": "CodeJudge: Analyze Current File"},
+      {"command": "codejudge.runJudge", "title": "CodeJudge: Run Configured Judge"}
+    ],
+    "configuration": {
+      "title": "CodeJudge",
+      "properties": {
+        "codejudge.cliPath": {"type": "string", "default": "athena-judge", "description": "CLI executable path, without arguments. No shell is used."},
+        "codejudge.problemPath": {"type": "string", "default": "", "description": "Explicit trusted ProblemSpec JSON path for the Run Configured Judge command."},
+        "codejudge.debounceMs": {"type": "number", "default": 400, "minimum": 100, "maximum": 3000}
+      }
+    }
+  }
+}

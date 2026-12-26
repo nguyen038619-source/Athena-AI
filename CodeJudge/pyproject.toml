@@ -1,0 +1,14 @@
+[build-system]
+requires = []
+build-backend = "codejudge_build"
+backend-path = ["."]
+
+[project]
+name = "athena-codejudge"
+version = "0.1.0"
+description = "Local, evidence-based static coding evaluation with fail-closed execution"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.scripts]
+athena-judge = "codejudge.cli:main"
