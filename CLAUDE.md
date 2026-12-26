@@ -1,5 +1,7 @@
 # ATHENA working contract: hackathon demo
 
+This is the shared project instruction file for Claude and Codex. Keep project instructions here rather than creating AGENTS.md.
+
 Goal: demonstrate a local coding model, controlled fine-tuning and an independent before/after evaluation. Skip work that does not support the demo.
 ATHENA Code performs coding tasks; ATHENA Train investigates improvements to its local model.
 The updated project direction supersedes the older data-discovery focus in README.md; data discovery remains a supporting subsystem.
@@ -62,4 +64,4 @@ The architecture is a target, not proof of implemented features or research resu
 - Use deterministic code for parsing, math, routing and checks rather than AI calls.
 - Decide routine reversible details without asking. Match checks to the actual change.
 - Suggest a model switch only when useful; the user decides.
-- Keep AGENTS.md and CLAUDE.md synchronized and each at most 80 lines. Merge or cut redundant rules before expanding; ask before exceeding the limit.
+- Keep CLAUDE.md at most 80 lines. Merge or cut redundant rules before expanding; ask before exceeding the limit.
