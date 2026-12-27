@@ -25,11 +25,13 @@ its complete runtime path or model-specific behavior is not verified.
 | Automatic development feedback into both knowledge engines | Implemented | Lab-owned ledger precommits forecasts, ingests verified report contracts, preserves replay and separates model/checkpoint scopes |
 | Hardware Memory Palace | Partial | macOS native inventory verified; Linux/Windows inventory and target-PC GPU suitability unverified |
 | Branch A source research / Branch B independent engineering | Partial | Typed independent-first scheduling, approved local sources and evidence-gated selection tested. A read-only GitHub reader fetches exact approved files at a pinned commit but has not been run live, does not discover repositories by itself, and is not yet fed into Branch A automatically |
-| Pre-training readiness, dataset factory and dry run | Implemented | `training_lab dry-run` reaches owner approval with no optimizer step; 50 controller records, 8 development and 13 sealed tasks. Student rows stay ineligible until an isolated judge accepts them |
+| Pre-training readiness, dataset factory and dry run | Implemented | `training_lab dry-run` reaches owner approval with no optimizer step; 74 controller records (24 in the live planning format), 8 development, 13 sealed and 6 held-out planning tasks. Student rows stay ineligible until an isolated judge accepts them |
 | Separate controller fine tuning and evaluated promotion | Partial | Prepare, approve, train, evaluate and promote tested on a character fixture; a promoted adapter is used by later proposals. No real controller has been tuned |
 | Sealed final-test service | Partial | One-shot, hash-pinned, excluded from feedback; not yet run through a real isolated judge |
 | Matched fixed-training control | Partial | Matched configuration prepared and checked; not run |
 | One-command PC training session | Partial | `training_lab pc-train` runs controller tuning, both student runs, sealed tests and a results page; tested on fixtures only, not on a real GPU |
+| Data-scientist skills for the controller | Partial | Baseline analysis with uncertainty, a five-rule planning guide, practice plans in the live format and an `analyze_experiment` agent tool; tested without a real controller |
+| Compiler network | Partial | A small network trained from scratch reads the student's hidden state and the compile tool's report, then decides on one repair. Trained and run end to end on fixtures; not yet with a real student |
 | Retention benchmark, QLoRA | Planned | LoRA is the implemented adapter method |
 | RattleCP, NNM and Monte Carlo policy exploration | Planned | Optional future research, not a verified demo dependency |
 | Improved coding-model checkpoint and before/after benchmark | Unavailable | No approved pretrained-model/GPU experiment has completed here |
@@ -186,7 +188,7 @@ The resulting candidate is independently evaluated on previously unseen programm
 Every completed intervention produces a record containing its objective, candidate or checkpoint, evidence, resource consumption, assumptions, and measured outcome.
 
 - **Student learning loop:** Approved experiments update a candidate student checkpoint. The next iteration uses the latest approved student version.
-- **Controller learning loop:** Skill Gap and Impression update the evidence store and inform ATHENA's subsequent decisions. Verified, training-eligible experiences may also be used in a separate controller fine-tuning experiment. A controller candidate is evaluated before human-approved promotion.
+- **Controller learning loop:** Skill Gap and Impression update the evidence store and inform ATHENA's subsequent decisions. Verified, training-eligible experiences may also be used in a separate controller fine-tuning experiment. A controller candidate is evaluated before promotion, which the owner approves directly or, for `pc-train`, in advance by typing `TRAIN`.
 
 Neither loop guarantees improvement. Failed interventions and regressions are retained as useful experimental evidence.
 

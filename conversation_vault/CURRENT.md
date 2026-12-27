@@ -58,7 +58,7 @@ published handoff commit is `5029878`; do not assume cloud already has this work
 
 ## Verified and limited scope
 
-- Latest pass: 165 lab tests, 73 CodeJudge, 47 knowledge, four vault, native
+- Earlier pass: 165 lab tests, 73 CodeJudge, 47 knowledge, four vault, native
   suites and desktop/gateway check passed on macOS. No torch, Docker or GPU here.
 - Before that: native build; 86 integrated lab tests; existing 73 CodeJudge, 47 knowledge and
   four vault tests passed. All nine CTest suites and final native UI/API checks
@@ -91,8 +91,19 @@ cloud memory transfer; other agents must read the checked-in handoff.
 
 ## Latest verification
 
-Current main includes master pipeline integration and PC session (`f4e4462`).
-Fresh checks: 173 lab tests passed (one skipped); all nine CTest suites passed.
-Fresh dry run stopped at owner approval with zero optimizer steps. Eight attributed
-Codex operator tool trials completed or returned explicit unavailable evidence; no
-weights changed. See TEST_RESULTS.md for exact scope and remaining target-PC limits.
+Training-path repair (2026-12-27, after the PC session at `f4e4462`). A cold-read agent
+and a final scan found faults that would have hurt the real run; all are fixed:
+controller practice now uses the live planning format and is checked on held-out plans;
+unfinished data is set aside and rebuilt; a failed sealed test is never shown as complete;
+an unusable controller plan falls back to labelled data-scientist rules; stalled steps and
+crashes stop with a results page; the judge asks for Docker's built-in seccomp profile;
+Qwen's shipped repetition penalty is turned off for plans and code.
+
+New at the owner's request: `training_lab/data_science.py` (analysis, planning guide,
+practice plans, `analyze_experiment` tool) and `training_lab/tool_network.py` (a small
+network joining the compile tool to the student's hidden state; one repair at most;
+weights live beside the adapter and the student is unchanged).
+
+Checks on macOS: 188 lab tests (one skipped: needs PyTorch), 73 CodeJudge, 47 knowledge,
+four vault, all native CTest suites, dry run with zero optimizer steps. Not exercised:
+real models, PyTorch, CUDA, real Docker, WSL2. TEST_RESULTS.md records an earlier pass.

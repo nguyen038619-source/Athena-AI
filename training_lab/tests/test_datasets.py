@@ -33,18 +33,18 @@ class DatasetTests(unittest.TestCase):
     def tearDownClass(cls): cls.fixture.cleanup()
 
     def test_exact_demo_counts_and_role_separation(self):
-        self.assertEqual(self.manifest["controller"]["records"],50)
-        self.assertEqual(self.manifest["controller"]["splits"],{"train":40,"development":10})
+        self.assertEqual(self.manifest["controller"]["records"],74)
+        self.assertEqual(self.manifest["controller"]["splits"],{"train":60,"development":14})
         self.assertEqual(self.manifest["controller"]["protected_count"],10)
         self.assertEqual(self.manifest["student"]["records"],11)
         self.assertEqual(self.manifest["student"]["eligible_records"],0)
         self.assertEqual(self.manifest["student"]["protected_count"],3)
         self.assertIsNone(self.manifest["student"]["export"])
-        self.assertEqual(len(self.manifest["controller"]["per_skill"]),10)
+        self.assertEqual(len(self.manifest["controller"]["per_skill"]),11)
 
     def test_controller_export_is_runtime_format_without_protected_content(self):
         path=self.root/"data/controller/export.json"; exported=read(path)
-        self.assertEqual(exported["role"],"controller"); self.assertEqual(len(exported["records"]),50)
+        self.assertEqual(exported["role"],"controller"); self.assertEqual(len(exported["records"]),74)
         self.assertEqual({r["split"] for r in exported["records"]},{"train","validation"})
         families={r["family"] for r in exported["records"]}
         for record in self.protected_controller["records"]:
@@ -60,7 +60,7 @@ class DatasetTests(unittest.TestCase):
     def test_character_mask_qa_is_explicitly_synthetic(self):
         qa=factory.validate_dataset(self.controller,tokenizer=CharacterTokenizer(),sequence_length=8192)
         self.assertEqual(qa["tokenization"]["status"],"passed")
-        self.assertEqual(qa["tokenization"]["checked_records"],50)
+        self.assertEqual(qa["tokenization"]["checked_records"],74)
         self.assertTrue(all(r["answer_mask_checked"] for r in qa["tokenization"]["records"]))
         self.assertEqual(qa["tokenization"]["tokenizer_kind"],"synthetic_fixture")
         self.assertFalse(qa["ready_for_training"])

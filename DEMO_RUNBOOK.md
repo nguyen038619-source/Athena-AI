@@ -74,7 +74,9 @@ build/athena lab promote RUN_ID --json
 ```
 
 `promote` is an explicit operator action with a separate permission. In the UI,
-type `PROMOTE` before using its promotion control. No automatic promotion occurs.
+type `PROMOTE` before using its promotion control. Students are never promoted
+automatically. `pc-train` may select a tuned controller that scored at least as well as
+its base; the owner approves that in advance by typing `TRAIN`.
 
 The artifact workspace is `state/runs/RUN_ID`: immutable `manifest.json`,
 `plan.json`, dataset snapshots, branch results/metrics, candidate adapter and

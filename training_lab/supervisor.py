@@ -197,7 +197,7 @@ class Supervisor:
                 flag = self.external_cancel_events.get(self.active)
                 if flag is not None and flag.is_set(): raise ValueError("CANCELLED")
                 if time.monotonic()-started > limit: raise ValueError("WORKER_RUNTIME_BUDGET_EXCEEDED")
-                self._budget(current, include_duration=operation != "final_evaluate")
+                self._budget(current, include_duration=operation not in {"final_evaluate", "compiler_network"})
                 if time.monotonic()-memory_sample > .25:
                     memory_sample = time.monotonic()
                     memory = resident_bytes(proc.pid)
@@ -243,7 +243,7 @@ class Supervisor:
                 except subprocess.TimeoutExpired: proc.kill(); proc.wait(timeout=5)
             # Protected-test code and reports never persist in candidate-visible run artifacts.
             if operation == "final_evaluate": Path(job["result"]).unlink(missing_ok=True)
-            if self.image and operation in {"evaluate", "research_evaluate", "final_evaluate"}:
+            if self.image and operation in {"evaluate", "research_evaluate", "final_evaluate", "compiler_network"}:
                 from .isolation import cleanup_job
                 cleanup_job(job["namespace"])
 
@@ -330,6 +330,12 @@ class Supervisor:
             self._launch(run_id, begin)
         return self.store.get(run_id)
 
+    def analysis(self, run_id):
+        """The data-scientist reading of this run's data and baseline."""
+        from .data_science import analyze
+        manifest = self.store.get(run_id)["manifest"]
+        return analyze(manifest["data"], read(self.store.path(run_id, "baseline/metrics.json")), manifest["config"]["hyperparameters"])
+
     def _fixed_plan(self, run_id):
         run = self.store.get(run_id); manifest = run["manifest"]; cfg = manifest["config"]
         evidence = self._evidence_ids(run)
@@ -343,7 +349,7 @@ class Supervisor:
             plan["direction"] = "local_teacher"
             from .model_artifacts import resolve_controller
             proposal = self._worker(run_id, "teacher", **resolve_controller(self.store, manifest["teacher"], self.model_root),
-                                    proposal_template=plan, proposal_evidence={"dataset": manifest["data"], "baseline_status": "recorded", "baseline_metrics": read(self.store.path(run_id, "baseline/metrics.json")),
+                                    proposal_template=plan, proposal_evidence={"analysis": self.analysis(run_id), "dataset": manifest["data"], "baseline_status": "recorded", "baseline_metrics": read(self.store.path(run_id, "baseline/metrics.json")),
                                     "objective": cfg["objective"],
                                     "development_evidence": run.get("feedback", {}).get("baseline", {"status": "not_available"}),
                                     "research": run.get("research", {"status": "not_available"}),

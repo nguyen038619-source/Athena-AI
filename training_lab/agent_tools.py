@@ -11,7 +11,7 @@ from . import integrations
 from .contracts import VERSION, bounded, canonical, fields, identifier, validate_plan
 
 TOOLS = frozenset({"list_models", "inspect_student", "inspect_controller", "analyze_code", "inspect_hardware_snapshot",
-                   "query_capability_profile", "inspect_impression", "acquire_sources", "validate_training_plan"})
+                   "query_capability_profile", "inspect_impression", "acquire_sources", "validate_training_plan", "analyze_experiment"})
 ACTORS = frozenset({"local_controller", "user_manual", "codex_operator_surrogate"})
 
 
@@ -200,6 +200,13 @@ class ToolRouter:
             from .contracts import digest
             return {"validation_status": "valid", "plan_id": valid["plan_id"], "plan_hash": digest(valid),
                     "approval_granted": False, "training_started": False}
+        if name == "analyze_experiment":
+            fields(args, ("run_id",)); run = self._run(args["run_id"])
+            from .data_science import explain_curve, paired_test
+            if not self.lab.store.path(args["run_id"], "baseline/metrics.json").is_file(): return {"status": "not_available", "reason": "BASELINE_NOT_MEASURED"}
+            comparison = run.get("comparison")
+            return {"analysis": self.lab.analysis(args["run_id"]), "loss_curve": explain_curve(run.get("metrics") or []),
+                    "before_after": paired_test(comparison["paired_tasks"]) if comparison else None, "causal_claim": False}
         raise ValueError("UNSUPPORTED_AGENT_TOOL")
 
     def invoke(self, name, arguments):

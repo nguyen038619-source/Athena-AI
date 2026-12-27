@@ -7,6 +7,8 @@ import re
 
 FORMAT = "chat-or-newline-prompt-answer-eos-v2"
 MAX_NEW_TOKENS = 512
+# Qwen ships a repetition penalty that also applies to greedy decoding. It would punish copied IDs and repeated names.
+DECODING = {"do_sample": False, "repetition_penalty": 1.0}
 CODE_INSTRUCTION = "Reply with only a complete Python 3 program that reads standard input and prints the answer."
 
 

@@ -27,7 +27,9 @@ class DockerRunner:
     def flags(self, name, limits):
         return ["docker", "run", "--pull=never", "--name", name, "--network=none", "--read-only",
                 "--label=athena.training_job="+self.namespace,
-                "--cap-drop=ALL", "--security-opt=no-new-privileges", "--user=65534:65534",
+                "--cap-drop=ALL", "--security-opt=no-new-privileges",
+                "--security-opt=seccomp=builtin",  # Docker Desktop's daemon default can be "unconfined".
+                "--user=65534:65534",
                 "--pids-limit="+str(limits.processes), "--memory="+str(limits.memory_bytes),
                 "--memory-swap="+str(limits.memory_bytes), "--cpus=1", "--ulimit", "core=0",
                 "--ulimit", "nofile=64:64", "--ulimit", "cpu="+str(max(1, int(limits.time_seconds)+1)),

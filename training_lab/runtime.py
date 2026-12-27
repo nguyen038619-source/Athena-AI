@@ -11,7 +11,7 @@ import random
 import shutil
 import time
 from .contracts import read, digest, fingerprint
-from .formatting import FORMAT, MAX_NEW_TOKENS
+from .formatting import DECODING, FORMAT, MAX_NEW_TOKENS
 from .storage import atomic
 from .model_artifacts import validate_adapter
 
@@ -77,7 +77,8 @@ class FixtureStudent:
         logits = [sum(self.a[prev][k]*self.b[k][j] for k in range(self.rank)) for j in range(len(self.alphabet))]
         maximum = max(logits)
         exp = [math.exp(x-maximum) for x in logits]
-        return [x/sum(exp) for x in exp]
+        total = sum(exp)
+        return [x/total for x in exp]
 
     def loss(self, row, lr=None):
         pairs = self.pairs(row)
@@ -118,7 +119,8 @@ class FixtureStudent:
     def generate(self, prompt, max_new_tokens=128):
         previous, out = self.vocab.get("\n", 0), []
         for _ in range(max_new_tokens):
-            previous = max(range(len(self.alphabet)), key=lambda j: self.probabilities(previous)[j])
+            chances = self.probabilities(previous)
+            previous = max(range(len(chances)), key=chances.__getitem__)
             out.append(self.alphabet[previous])
         return "".join(out)
 
@@ -280,7 +282,7 @@ def train(job, emit, boundary):
                 "elapsed_seconds": time.monotonic()-started, "seed": cfg["seed"], "fixture": cfg["mode"] == "fixture",
                 "dependencies": environment()["dependencies"], "hyperparameters": hp,
                 "adapter_fingerprint": fingerprint(out), "text_format": "fixture-newline" if cfg["mode"] == "fixture" else FORMAT,
-                "decoding": {"do_sample": False, "max_new_tokens": 128 if cfg["mode"] == "fixture" else MAX_NEW_TOKENS}}
+                "decoding": {**DECODING, "max_new_tokens": 128 if cfg["mode"] == "fixture" else MAX_NEW_TOKENS}}
     manifest["training_controls"] = controls
     manifest["token_definition"] = "answer_characters" if cfg["mode"] == "fixture" else "nonpadding_prompt_and_answer_tokens"
     manifest.update(trainable_parameters=trainable_count, total_parameters=total_count, reload_verified=False,
@@ -302,18 +304,30 @@ def generator(job):
             output = generate_fixture(prompt, max_new_tokens)
             if callable(job.get("generation_callback")): job["generation_callback"]({"input_tokens": 1, "generated_tokens": len(output), "fixture": True})
             return output
+        student = generate_fixture.__self__
+        def fixture_hidden(prompt, code):
+            rows = [student.a[student.vocab[c]] for c in prompt+"\n"+code if c in student.vocab]
+            return [sum(column)/len(rows) for column in zip(*rows)] if rows else [0.0]*student.rank
+        fixture_generate.hidden = fixture_hidden
         return fixture_generate
     import torch
-    from .formatting import prompt_ids
+    from .formatting import answer_ids, prompt_ids
     model, tokenizer = peft_model(job["base"], hp, cfg["seed"], cfg["budget"]["max_memory_bytes"], adapter=adapter)
     model.eval()
     def generate(prompt, max_new_tokens=MAX_NEW_TOKENS):
         ids = torch.tensor([prompt_ids(tokenizer, prompt, job.get("role", "student"))], device=hp["device"])
         inputs = {"input_ids": ids, "attention_mask": torch.ones_like(ids)}
-        if inputs["input_ids"].shape[1] > hp["sequence_length"]: raise ValueError("PROMPT_EXCEEDS_SEQUENCE_LENGTH")
+        if inputs["input_ids"].shape[1] > job.get("prompt_limit", hp["sequence_length"]): raise ValueError("PROMPT_EXCEEDS_SEQUENCE_LENGTH")
         with torch.no_grad():
-            output = model.generate(**inputs, do_sample=False, max_new_tokens=max_new_tokens, pad_token_id=tokenizer.pad_token_id)
+            output = model.generate(**inputs, **DECODING, max_new_tokens=max_new_tokens, pad_token_id=tokenizer.pad_token_id)
         if callable(job.get("generation_callback")):
             job["generation_callback"]({"input_tokens": int(inputs["input_ids"].shape[1]), "generated_tokens": int(output.shape[1]-inputs["input_ids"].shape[1]), "fixture": False})
         return tokenizer.decode(output[0, inputs["input_ids"].shape[1]:], skip_special_tokens=True)
+    def hidden(prompt, code):
+        """Mean last-layer state over the code: what the student itself represents about its draft."""
+        prefix = prompt_ids(tokenizer, prompt, job.get("role", "student")); answer = answer_ids(tokenizer, code) or [tokenizer.pad_token_id]
+        ids = torch.tensor([(prefix+answer)[:2048]], device=hp["device"])
+        with torch.no_grad(): states = model(input_ids=ids, output_hidden_states=True, use_cache=False).hidden_states[-1][0]
+        return states[min(len(prefix), len(states)-1):].float().mean(0).cpu().tolist()
+    generate.hidden = hidden
     return generate

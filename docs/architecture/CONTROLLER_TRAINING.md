@@ -96,7 +96,8 @@ fixture marker. Families cannot overlap SFT train/development families.
 Generated evaluation loads original and candidate in distinct processes using
 the same generation policy, task order and caps. Model prompts allowlist the
 objective, available evidence IDs, allowed actions and resource envelope;
-`expected_decision` and required-answer evidence targets are withheld. Actual
+`expected_decision` is withheld. The scenario text does list its required evidence IDs,
+so citing evidence is the easy part of a task and the decision is the real test. Actual
 input/generated token counts are recorded and bounded. Missing dependencies or
 inference errors fail explicitly; expected answers are never substituted.
 

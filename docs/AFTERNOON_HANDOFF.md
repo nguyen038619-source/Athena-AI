@@ -39,7 +39,7 @@ and replace both `provenance` values. `lab ...` is short for `build/athena lab .
 - **Dataset output is never overwritten.** To redo step 3 with different settings,
   change `name` in `data-prepare.json` and the matching paths in the other configs.
 - **Raise steps only after the smoke run.** Read the peak GPU memory and seconds per
-  step it recorded. The 40/24-step budgets are starting guesses, not measurements.
+  step it recorded. The 45/24-step budgets are starting guesses, not measurements.
 - **Using the tuned controller:** set `teacher_id` in `student-athena.json` to
   `promoted_STUDY`. A controller that scored worse than its base cannot be promoted.
 - **Student sample budget:** 16 covers the 8 development tasks for both branches.
@@ -48,6 +48,6 @@ and replace both `provenance` values. `lab ...` is short for `build/athena lab .
 ## What you may claim afterwards
 
 Only what the exported report contains: scores with denominators, steps, tokens, time
-and hardware. The corpora are tiny (50 controller, at most 9 student records; 8
+and hardware. The corpora are tiny (74 controller, at most 9 student records; 8
 development and 3 sealed tasks), so differences of one or two tasks are not evidence of
 general improvement. If the control was not run, say so.

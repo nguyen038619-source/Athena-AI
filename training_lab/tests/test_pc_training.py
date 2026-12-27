@@ -105,7 +105,12 @@ class FixtureSession(unittest.TestCase):
     def execute(self):
         actual, session = self.lab._worker, self.session
         def worker(run_id, operation, **extra):  # The judge is a stand-in; fixture training and reload are real.
+            if operation == "compiler_network":
+                return {"tasks": [{"task_id": "length_test", "valid": True, "passed": True, "code": "print(0)\n", "compiler_tool": {"attempted": True, "repaired": True}}],
+                        "metrics": {"evaluated": 1, "valid": 1, "passing": 1, "pass_at_1": 1.0, "fixture": True},
+                        "compiler_network": {"weights": {}, "summary": {"train_drafts": 4, "validation_drafts": 9, "network_correct": 8, "compiler_only_correct": 6, "decides": "network"}}}
             if operation not in self.passing: return actual(run_id, operation, **extra)
+            if operation == "final_evaluate" and self.passing[operation][0] is None: raise ValueError("ISOLATION_UNAVAILABLE")
             ok = self.passing[operation].pop(0); ident = "length_test" if operation == "evaluate" else "sealed"
             return {"tasks": [{"task_id": ident, "valid": True, "passed": ok, "code": "print(0)\n"}],
                     "metrics": {"evaluated": 1, "valid": 1, "passing": int(ok), "pass_at_1": float(ok), "fixture": True}}
@@ -114,7 +119,7 @@ class FixtureSession(unittest.TestCase):
         controller = session.controller
         # A fixture cannot generate a plan, so both student runs use the fixed plan here.
         with patch.object(self.lab, "preflight", side_effect=preflight), patch.object(self.lab, "_worker", side_effect=worker), \
-             patch.object(session, "models"), patch.object(session, "data"), patch.object(session, "controller", side_effect=lambda: controller() and None):
+             patch.object(session, "judge_ready", return_value=True), patch.object(session, "models"), patch.object(session, "data"), patch.object(session, "controller", side_effect=lambda: controller() and None):
             return pc_training.execute(session, {"gpu": "fixture"})
 
     def test_full_session_writes_labelled_results_and_resumes_without_retraining(self):
@@ -124,6 +129,8 @@ class FixtureSession(unittest.TestCase):
         self.assertEqual(result["students"]["student_athena"]["sealed_test"]["metrics"]["passing"], 1)
         page = Path(result["results_page"]).read_text(encoding="utf-8")
         self.assertIn("SYNTHETIC FIXTURE", page); self.assertIn("| Student, ATHENA-directed | 0 / 1 | 1 / 1 |", page)
+        self.assertIn("8 of 9 unseen practice drafts", page); self.assertIn("This could be chance", page); self.assertIn("share one sealed test", page)
+        self.assertEqual(result["students"]["student_control"]["sealed_test"], result["students"]["student_athena"]["sealed_test"])
         runs = len(self.lab.store.list()); again = self.execute()
         self.assertEqual((again["status"], len(self.lab.store.list())), ("complete", runs))
 
@@ -132,6 +139,50 @@ class FixtureSession(unittest.TestCase):
         result = self.execute()
         self.assertEqual(result["status"], "incomplete")
         self.assertEqual(result["students"]["student_control"]["state"], "FAILED"); self.assertTrue(result["notes"])
+
+
+    def test_failed_sealed_test_is_never_shown_as_complete(self):
+        self.passing["final_evaluate"] = [None, None]; result = self.execute(); page = Path(result["results_page"]).read_text(encoding="utf-8")
+        self.assertEqual(result["status"], "complete_except_sealed_test"); self.assertIn("FAILED: ISOLATION_UNAVAILABLE", page); self.assertIn("one-time", " ".join(result["notes"]))
+
+    def test_sealed_test_is_not_spent_while_the_judge_is_down(self):
+        run = {"run_id": "run_x", "state": "COMPLETE"}
+        with patch.object(self.session, "run_of", side_effect=lambda key: run if key == "student_athena" else None), patch.object(self.session, "judge_ready", return_value=False), \
+             patch.object(self.session.pipeline, "final_evaluate") as spent, self.assertRaisesRegex(ValueError, "ISOLATION_UNAVAILABLE"): self.session.final("student_athena")
+        spent.assert_not_called()
+
+    def test_unusable_controller_plan_falls_back_to_labelled_rules(self):
+        actual = self.session.student
+        def student(key, name, teacher=None, rules=False):
+            if key != "student_athena": return actual(key, name, teacher, rules)
+            ident = self.lab.create(self.session.config(name))["run_id"]; self.session.save(**{key: ident})
+            return self.lab.store.update(ident, "run_failed", {}, state="FAILED", error="CONTROLLER_PLAN_INVALID")
+        with patch.object(self.session, "student", side_effect=student): result = self.execute()
+        page = Path(result["results_page"]).read_text(encoding="utf-8")
+        self.assertEqual(result["status"], "complete", result["notes"]); self.assertIn("| Student, data-scientist rules | 0 / 1 | 1 / 1 |", page); self.assertIn("not an ATHENA-directed result", page)
+        plan = self.lab.store.get(self.session.state["student_rules"])["plan"]; self.assertTrue(plan["rationale"].startswith("Data-scientist rules, not the controller")); self.assertEqual(plan["direction"], "manual_fixed_plan")
+        self.assertEqual(result["students"]["student_athena"]["error"], "CONTROLLER_PLAN_INVALID")
+        runs = len(self.lab.store.list()); again = self.execute()
+        self.assertEqual((again["status"], len(self.lab.store.list())), ("complete", runs)); self.assertIn("not an ATHENA-directed result", " ".join(again["notes"]))
+
+    def test_unfinished_dataset_is_set_aside_and_rebuilt(self):
+        good = {"controller": {"export": {"records": 74}}, "student": {"export": {"records": 9}}}
+        folders = [self.root/"data/pc", self.root/"evaluation/pc"]
+        def build(manifest):
+            def prepare(body):
+                for f in folders: f.mkdir()
+                atomic(folders[0]/"manifest.json", manifest); atomic(folders[0]/"student/source.json", {"records": [{"id": "gcd_pair", "split": "train", "training_eligible": False}]})
+            return prepare
+        with patch.object(self.session, "config", return_value={"name": "pc"}), patch.object(self.session.pipeline, "prepare_data", side_effect=build(dict(good, student={"export": None}))) as prepare:
+            with self.assertRaisesRegex(ValueError, "DATASET_NOT_TRAINABLE"): self.session.data()
+            self.assertIn("gcd_pair", self.session.state["notes"][-1])
+            prepare.side_effect = build(good); self.session.data(); self.session.data(); self.assertEqual(prepare.call_count, 2)
+        self.assertEqual(self.session.state["data"], {"controller": 74, "student": 9}); self.assertEqual(len(list((self.root/"data").glob("pc.unfinished-*"))), 1)
+
+    def test_a_step_that_dies_silently_stops_the_wait_and_any_crash_is_reported(self):
+        with patch.object(pc_training, "IDLE_SECONDS", .1), self.assertRaisesRegex(ValueError, "STEP_STOPPED_WITHOUT_RESULT"): self.session.wait(lambda: {"state": "APPROVED"}, {"COMPLETE"})
+        with patch.object(self.session, "models", side_effect=KeyError("x")): result = pc_training.execute(self.session, {})
+        self.assertEqual((result["status"], result["error"]), ("incomplete", "PC_TRAINING_STEP_FAILED_KEYERROR")); self.assertTrue(Path(result["results_page"]).is_file())
 
 
 class OwnerApproval(unittest.TestCase):
@@ -166,7 +217,9 @@ class TinyRealBackend(unittest.TestCase):
                        "adapter": str(root/device/"adapter")}
                 events = []; manifest = train(job, lambda kind, payload: events.append(kind), lambda: True)
                 self.assertTrue(manifest["parameters_changed"]); self.assertEqual(events.count("optimizer_step"), 2)
-                self.assertIsInstance(generator(dict(job, load_adapter=job["adapter"]))("Add.", 4), str)
+                write = generator(dict(job, load_adapter=job["adapter"])); self.assertIsInstance(write("Add.", 4), str)
+                self.assertEqual(manifest["decoding"]["repetition_penalty"], 1.0); state = write.hidden("Add.", "print(1)"); self.assertEqual(len(state), 32); self.assertEqual(state, write.hidden("Add.", "print(1)"))
+                self.assertNotEqual(state, write.hidden("Add.", "print(2)"))
 
 
 if __name__ == "__main__": unittest.main()

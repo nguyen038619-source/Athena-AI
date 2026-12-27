@@ -185,6 +185,35 @@ class PipelineService:
         from .evaluation import ProtectedEvaluation
         return ProtectedEvaluation(self.lab.store.root, self.lab.evaluation_root)
 
+    def compiler_network(self, run_id):
+        """Give a finished student its compiler tool network. Development tasks only; weights stay unchanged."""
+        from .comparison import compare
+        from .contracts import fingerprint
+        run = self.lab.store.get(run_id)
+        if run["state"] != "COMPLETE": raise ValueError("COMPLETED_STUDENT_RUN_REQUIRED")
+        checkpoint = read(self.lab.store.path(run_id, "candidate/checkpoint_manifest.json"))
+        adapter = self.lab.store.path(run_id, "candidate/adapter")
+        if fingerprint(adapter) != checkpoint["adapter_fingerprint"]: raise ValueError("CANDIDATE_CHANGED")
+        label = "compiler-"+run_id; cancelled = threading.Event()
+        def execute():
+            try:
+                results = self.lab._worker(run_id, "compiler_network", load_adapter=str(adapter)); made = results.pop("compiler_network")
+                compared = compare(read(self.lab.store.path(run_id, "candidate/results.json")), results, [t["id"] for t in self.lab._evaluation(run)["tasks"]])
+                if fingerprint(adapter) != checkpoint["adapter_fingerprint"]: raise ValueError("CANDIDATE_CHANGED")
+                atomic(self.lab.store.path(run_id, "tools/compiler_network.json"), dict(made["weights"], adapter_fingerprint=checkpoint["adapter_fingerprint"]))
+                atomic(self.lab.store.path(run_id, "tools/results.json"), results)
+                traces = [t["compiler_tool"] for t in results["tasks"] if "compiler_tool" in t]
+                receipt = dict(made["summary"], status="completed", student_alone=compared["baseline"], with_tool=compared["candidate"], comparable=compared["comparable"],
+                               delta=compared["delta"], repairs_tried=sum(t["attempted"] for t in traces), repairs_kept=sum(t["repaired"] for t in traces), split="development")
+            except Exception as error:
+                receipt = {"status": "failed", "error": str(error) if isinstance(error, ValueError) and str(error).isupper() else "COMPILER_NETWORK_FAILED"}
+            self.lab.store.update(run_id, "compiler_network_finished", {"status": receipt["status"]}, compiler_network=receipt)
+        with self.lab.gate:
+            if self.lab.active: raise ValueError("GPU_JOB_ALREADY_ACTIVE")
+            self.lab.external_cancel_events[label] = cancelled
+            self.schedule(label, execute, cancelled.set)
+        return {"run_id": run_id, "status": "scheduled"}
+
     def final_evaluate(self, run_id, body):
         fields(body, ("protocol_id", "expected_hash", "execute"))
         if body["execute"] is not True: raise ValueError("EXPLICIT_FINAL_EVALUATION_REQUIRED")

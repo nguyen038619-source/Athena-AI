@@ -82,6 +82,7 @@ response/event says `weights_changed: false` and `training_eligible: false`.
 | `query_capability_profile` | `{scope}` or `{run_id,branch}` | Read-only existing knowledge or scoped observed feedback |
 | `inspect_impression` | `{evidence_id}` | Existing read-only impression API, with subject-model scope enforcement |
 | `acquire_sources` | `{}` or `{paths}` | Only the injected operator-approved acquisition scope |
+| `analyze_experiment` | `{run_id}` | Data-scientist reading of a run: pass rate with interval, weakest skills, loss curve, before/after sign test; no causal claim |
 | `validate_training_plan` | `{run_id,plan}` | Existing typed validation/hash only; no approval, training or promotion |
 
 Plan validation refuses an operator proposal claiming `local_teacher` direction.

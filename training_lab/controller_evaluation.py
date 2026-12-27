@@ -7,7 +7,7 @@ LIMITS = {"max_steps": 1000, "max_tokens": 1000000, "max_seconds": 3600, "max_me
 
 
 def validate_suite(suite):
-    fields(suite, ("schema_version", "role", "split", "tasks"))
+    fields(suite, ("schema_version", "role", "split", "tasks"), ("planning",))
     if suite["schema_version"] != VERSION or suite["role"] != "controller" or suite["split"] != "protected_diagnostic":
         raise ValueError("CONTROLLER_DIAGNOSTIC_SUITE_REQUIRED")
     if not isinstance(suite["tasks"], list) or not 1 <= len(suite["tasks"]) <= 32: raise ValueError("INVALID_DIAGNOSTIC_COUNT")
@@ -25,6 +25,15 @@ def validate_suite(suite):
         if task["expected_decision"] not in DECISIONS or type(task["fixture"]) is not bool: raise ValueError("INVALID_DIAGNOSTIC_POLICY")
         fields(task["budget"], LIMITS)
         for key, high in LIMITS.items(): bounded(task["budget"][key], 1, high, True)
+    planning = suite.get("planning", [])
+    if not isinstance(planning, list) or len(planning) > 32: raise ValueError("INVALID_DIAGNOSTIC_COUNT")
+    from .data_science import recommend
+    for task in planning:
+        fields(task, ("id", "family", "allowed", "evidence")); identifier(task["id"]); identifier(task["family"])
+        if task["id"] in ids: raise ValueError("DUPLICATE_DIAGNOSTIC_TASK")
+        ids.add(task["id"])
+        try: recommend(task["allowed"], task["evidence"]["analysis"])
+        except (KeyError, TypeError, ZeroDivisionError) as error: raise ValueError("INVALID_PLANNING_DIAGNOSTIC") from error
     return suite
 
 
@@ -91,7 +100,11 @@ def compare_controller(base, candidate):
                 raise ValueError("CONTROLLER_DENOMINATOR_MISMATCH")
     if base["suite_hash"] != candidate["suite_hash"] or [r["task_id"] for r in base["tasks"]] != [r["task_id"] for r in candidate["tasks"]]:
         raise ValueError("CONTROLLER_DIAGNOSTIC_MISMATCH")
-    return {"schema_version": VERSION, "role": "controller", "baseline": base, "candidate": candidate,
+    plans = [report.get("planning") for report in (base, candidate)]
+    if (plans[0] is None) != (plans[1] is None) or plans[0] and plans[0]["attempted"] != plans[1]["attempted"]: raise ValueError("CONTROLLER_DIAGNOSTIC_MISMATCH")
+    planning = {"attempted": plans[0]["attempted"], "baseline_valid": plans[0]["valid"], "candidate_valid": plans[1]["valid"],
+                "baseline_follows_guide": plans[0]["follows_guide"], "candidate_follows_guide": plans[1]["follows_guide"]} if plans[0] else None
+    return {"schema_version": VERSION, "role": "controller", "baseline": base, "planning": planning, "candidate": candidate,
             "delta": candidate["metrics"]["success_fraction"]-base["metrics"]["success_fraction"],
             "generalization_established": False, "student_improvement_established": False,
             "fixture": base["fixture"] or candidate["fixture"], "automatic_promotion": False}

@@ -11,7 +11,7 @@ from .runtime import train, generator, environment, runtime_error_code
 from .storage import atomic
 
 
-def evaluate(job, boundary):
+def evaluate(job, boundary, assist=None):
     from codejudge.contracts import SourceUnit, AnalysisRequest
     from codejudge.orchestration import analyze
     from codejudge.judging import ProblemSpec, judge
@@ -22,12 +22,13 @@ def evaluate(job, boundary):
     if not capability.available: raise ValueError("ISOLATION_UNAVAILABLE")
     evaluation = read(job["evaluation"])
     if digest(evaluation) != job["evaluation_hash"]: raise ValueError("EVALUATION_CHANGED")
-    generate = generator(job)
+    generate = generator(job); write = assist(generate) if assist else None
     tasks = evaluation["tasks"]
     results = []
     for task in tasks:
         if not boundary(): raise ValueError("CANCELLED")
-        code = unfence(generate(task["prompt"]))  # Same rule for baseline and candidate.
+        # Same rule for baseline and candidate; the compiler network is a separate, labelled measurement.
+        code, trace = write(task["prompt"]) if write else (unfence(generate(task["prompt"])), None)
         source = SourceUnit("student.py", "python", hashlib.sha256(code.encode()).hexdigest(), "utf-8", code)
         report = judge(source, ProblemSpec.from_dict(task["problem"]), analyze(AnalysisRequest(source)), authorized=True, runner=runner)
         verdicts = [r.run.verdict for r in report.test_results]
@@ -35,6 +36,7 @@ def evaluate(job, boundary):
         row = {"task_id": task["id"], "skill_ids": task["skill_ids"], "valid": valid,
                "passed": all(v == "accepted" for v in verdicts) if valid else None, "code": code,
                "report": report.to_dict(), "complexity_status": "unproven"}
+        if trace: row["compiler_tool"] = trace
         results.append(row)
     valid = [r for r in results if r["valid"]]
     per_skill = []
@@ -51,6 +53,19 @@ def evaluate(job, boundary):
             "passing": sum(r["passed"] for r in valid), "pass_at_1": sum(r["passed"] for r in valid)/len(valid) if valid else None,
             "per_skill": per_skill,
             "fixture": job["config"]["mode"] == "fixture"}}
+
+
+def compiler_network(job, boundary):
+    """Train the compiler network on this student, then measure student plus tool on the development tasks."""
+    from .tool_network import solve, train_network
+    records = read(job["dataset"])
+    if digest(records) != job["dataset_hash"]: raise ValueError("SNAPSHOT_CHANGED")
+    made = {}
+    def assist(generate):
+        network, summary = train_network(records["records"], generate.hidden, job["config"]["seed"], boundary)
+        made.update(summary=summary, weights=network.save())
+        return lambda prompt: solve(generate, network, summary["decides"], prompt)
+    return dict(evaluate(dict(job, prompt_limit=2048), boundary, assist), compiler_network=made)
 
 
 def evaluate_research(job, boundary):
@@ -113,6 +128,7 @@ def main():
         elif job["operation"] == "research_evaluate": result = evaluate_research(job, boundary)
         elif job["operation"] == "train": result = train(job, emit, boundary)
         elif job["operation"] in {"evaluate", "final_evaluate"}: result = evaluate(job, boundary)
+        elif job["operation"] == "compiler_network": result = compiler_network(job, boundary)
         elif job["operation"] == "reload":
             generate = generator(job)
             sample = generate("print", max_new_tokens=2)

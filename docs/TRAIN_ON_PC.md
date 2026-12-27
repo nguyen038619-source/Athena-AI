@@ -5,7 +5,9 @@ Do the steps in order. This file is temporary: the last step tells you when to d
 
 **What gets trained:** first the controller (the training agent, which decides how to
 train), then the student (a small coding model) twice: once with the controller choosing
-the settings and once with a fixed plan, so the two can be compared.
+the settings and once with a fixed plan, so the two can be compared. Last, a small
+compiler network is trained on the ATHENA student. It reads the student's internal state
+plus the compile tool's report and decides whether to repair a draft once.
 
 **Not tested before you:** the Mac this was written on has no GPU, Docker or PyTorch.
 The session logic passed on test fixtures only. Step 4 is the first real check.
@@ -32,10 +34,16 @@ docker info
 ```
 
 Clone the repo inside the Linux home folder (not `/mnt/c`), and run everything below from it.
+Already cloned? Run `git pull` first: earlier versions had training bugs.
 
 ## 2. Install and download (ask the owner first)
 
-Several GB in total. Needs Python 3.11 or 3.12.
+Several GB in total. Needs Python 3.11 or 3.12 (Ubuntu 24.04 has 3.12). If creating the
+environment fails, install the missing Ubuntu package and retry:
+
+```bash
+sudo apt install -y python3-venv
+```
 
 ```bash
 python3 -m venv .venv && . .venv/bin/activate && pip install -r training_lab/requirements-ml.txt
@@ -76,7 +84,7 @@ The first command trains a tiny random model for two steps to prove PyTorch, PEF
 GPU work together. It must say `OK` with **no** skipped tests.
 
 ```bash
-python -m unittest training_lab.tests.test_pc_training
+python -m unittest training_lab.tests.test_pc_training training_lab.tests.test_training_skills
 ```
 
 ```bash
@@ -87,8 +95,8 @@ Continue only when the second one says `"status": "ready"`. Otherwise fix what `
 
 ## 5. Train (ask the owner first)
 
-Tell the owner what they are approving: a 2-step controller test, a 40-step controller
-run, two student runs of up to 24 steps, and one sealed test per student. Each run is
+Tell the owner what they are approving: a 2-step controller test, a 45-step controller
+run, two student runs of up to 24 steps, a small compiler network, and one sealed test per student. Each run is
 capped at 1 hour and 8 GB. Base models are never changed. The better-or-equal controller
 is selected automatically. After a clear yes, close games and other GPU apps, stop the
 PC from sleeping, and run:
@@ -104,8 +112,12 @@ A run that was interrupted halfway starts over.
 |---|---|
 | `OUT_OF_MEMORY` | Close other GPU apps and rerun. If it repeats, stop and tell the owner. |
 | `ISOLATION` or `DOCKER` | Start Docker Desktop, redo step 3, rerun. |
-| `DATASET_NOT_TRAINABLE` | The judge rejected the student answers. Stop and tell the owner. |
-| `student-athena stopped` | Often the controller's plan was invalid. Report it as a real result. Do not write the plan yourself. |
+| `DATASET_NOT_TRAINABLE` | The notes name the rejected answers. Check Docker and rerun once: the unfinished data is set aside and rebuilt. If it repeats, stop and tell the owner. |
+| `CONTROLLER_PLAN_INVALID` | Nothing to fix. The data-scientist rules direct that student instead and the page says so. Report it as a real result. Do not write the plan yourself. |
+| `PREFLIGHT_BLOCKED` | Run `pc-check` again and fix what `blockers` lists. |
+| `MEMORY_BUDGET_EXCEEDED` | Close other apps and rerun. If it repeats, stop and tell the owner. |
+| `STEP_STOPPED_WITHOUT_RESULT`, `PC_TRAINING_STEP_FAILED` or `WORKER_FAILED` | Rerun once. If it repeats, stop and show the owner the exact error. |
+| `Compiler network not measured` | The students are still valid. Rerun to retry only this part. |
 
 ## 6. Show the results
 
@@ -122,6 +134,9 @@ Delete it only when **all** of these are true:
 2. `RESULTS.md` has real before and after scores for the controller and both students,
    with no `SYNTHETIC FIXTURE` label.
 3. The owner has seen that table in chat.
+
+`complete_except_sealed_test` means everything was trained and scored but a one-time sealed
+test failed. Show the owner that, and delete this file only if they accept the result as final.
 
 If any is false, **keep this file**. When all are true, delete this one file and nothing else.
 Keep the models, trained adapters, `.athena/pc` and all results:

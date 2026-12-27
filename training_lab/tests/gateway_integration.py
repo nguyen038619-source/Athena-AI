@@ -83,7 +83,7 @@ def main():
             status, ready = api("POST", prefix+"/readiness")
             assert status == 200 and ready["production_training_ready"] is False, ready
             status, data = api("POST", prefix+"/datasets/prepare", {"fixture_tokenizer": True})
-            assert status == 200 and data["controller"]["export"]["records"] == 50, data
+            assert status == 200 and data["controller"]["export"]["records"] == 74, data
             status, study = api("POST", prefix+"/controller/prepare", {"controller_id": "fixture-controller", "dataset": "prepared/controller/export.json",
                 "diagnostics": "prepared/controller_diagnostics.json", "config": {"mode": "fixture", "hyperparameters": {"steps": 1, "sequence_length": 2048},
                 "budget": {"max_samples": 32, "max_tokens": 65536}}})

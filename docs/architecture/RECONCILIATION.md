@@ -84,7 +84,7 @@ forecast/evaluation -> lab-owned development evidence -> optional research
 forecast/evaluation -> paired comparison -> review-only controller experience.
 An explicitly promoted adapter can seed a new bounded student intervention.
 Controller experience remains `training_eligible=false`; controller fine tuning
-is still a separate unavailable workflow, not an implicit ledger side effect.
+is a separate, separately approved workflow, not an implicit ledger side effect.
 
 Both research branches use real callbacks and provenance validation. The provided
 small demo uses owned operator proposals, not two live model research agents.

@@ -60,8 +60,11 @@ def validate_controller_export(data):
             if re.search(r"(?i)(BEGIN .*PRIVATE KEY|ak_athena_|\bsk-[A-Za-z0-9_-]{16,}|\bgh[pousr]_[A-Za-z0-9_]{20,}|(?:api_key|password|access_token)\s*[:=]\s*['\"]?\w{8})", row[key]):
                 raise ValueError("POSSIBLE_SECRET_REFUSED")
         answer = loads(row["answer"])
-        fields(answer, ("decision", "action", "evidence_ids", "budget", "hyperparameters", "rationale", "expected_outcome"))
-        if answer["decision"] not in {"approve", "reject", "request_evidence"}: raise ValueError("INVALID_CONTROLLER_TARGET")
+        from .data_science import is_plan_prompt, parse_plan_prompt, validate_practice
+        if is_plan_prompt(row["prompt"]): validate_practice(parse_plan_prompt(row["prompt"]), answer)
+        else:
+            fields(answer, ("decision", "action", "evidence_ids", "budget", "hyperparameters", "rationale", "expected_outcome"))
+            if answer["decision"] not in {"approve", "reject", "request_evidence"}: raise ValueError("INVALID_CONTROLLER_TARGET")
         family = row["family"]; normalized = "".join(row["answer"].split())
         if family in families and families[family] != row["split"] or normalized in codes: raise ValueError("CONTROLLER_DATA_LEAKAGE")
         families[family] = row["split"]; codes.add(normalized); counts[row["split"]] += 1
@@ -116,8 +119,8 @@ class ControllerTrainingService:
         cfg = controller_config(body["config"], model["model_id"], model["backend"])
         data_path = beneath(self.data_root, body["dataset"]); data = read(data_path); qa = validate_controller_export(data)
         diagnostic_path = beneath(self.evaluation_root, body["diagnostics"]); suite = validate_suite(read(diagnostic_path))
-        if set(qa["families"]) & {t["family"] for t in suite["tasks"]}: raise ValueError("CONTROLLER_DIAGNOSTIC_LEAKAGE")
-        if len(suite["tasks"])*2 > cfg["budget"]["max_samples"]: raise ValueError("CONTROLLER_DIAGNOSTIC_SAMPLE_BUDGET")
+        if set(qa["families"]) & {t["family"] for t in suite["tasks"]+suite.get("planning", [])}: raise ValueError("CONTROLLER_DIAGNOSTIC_LEAKAGE")
+        if (len(suite["tasks"])+len(suite.get("planning", [])))*2 > cfg["budget"]["max_samples"]: raise ValueError("CONTROLLER_DIAGNOSTIC_SAMPLE_BUDGET")
         versions = {}
         for name in ("torch", "transformers", "peft", "safetensors"):
             try: versions[name] = importlib.metadata.version(name)
@@ -182,6 +185,8 @@ class ControllerTrainingService:
             if body["adapter_fingerprint"] != checkpoint["adapter_fingerprint"]: raise ValueError("STALE_CONTROLLER_PROMOTION")
             if checkpoint.get("reload_verified") is not True or checkpoint.get("parameters_changed") is not True: raise ValueError("CONTROLLER_CHECKPOINT_UNVERIFIED")
             if status["evaluation"]["delta"] < 0: raise ValueError("CONTROLLER_REGRESSION_NOT_PROMOTABLE")
+            planning = status["evaluation"].get("planning")
+            if planning and planning["candidate_valid"] < planning["baseline_valid"]: raise ValueError("CONTROLLER_PLANNING_REGRESSION")
             base = prepared["model"]
             record = dict(base, model_id="promoted_"+study_id, kind="controller_candidate", role="teacher", base_id=base["model_id"],
                           adapter=str(self._path(study_id, "candidate/adapter")), checkpoint=checkpoint, promoted_at=_now(),
@@ -329,18 +334,22 @@ def _execute_worker(job_path):
     def observed(item):
         for key in usage: usage[key] += item[key]
     runtime_job["generation_callback"] = observed
-    generate = generator(runtime_job); predictions = {}; remaining = prepared["config"]["budget"]["max_tokens"]//2
-    for task in suite["tasks"]:
+    from .data_science import plan_prompt, score_plans
+    generate = generator(runtime_job); predictions = {}; plans = {}; remaining = prepared["config"]["budget"]["max_tokens"]//2
+    for task in suite["tasks"]+suite.get("planning", []):
         if not boundary(): raise ValueError("CONTROLLER_CANCELLED")
         input_reserve = 1 if prepared["fixture"] else prepared["config"]["hyperparameters"]["sequence_length"]
         cap = min(64 if prepared["fixture"] else 512, remaining-input_reserve)
         if cap < 1: raise ValueError("CONTROLLER_DIAGNOSTIC_TOKEN_BUDGET_EXCEEDED")
         before = sum(usage.values())
-        predictions[task["id"]] = unfence(generate(model_prompt(task), max_new_tokens=cap)); remaining -= sum(usage.values())-before
+        if "allowed" in task: plans[task["id"]] = generate(plan_prompt(task["allowed"], task["evidence"]), max_new_tokens=cap)
+        else: predictions[task["id"]] = unfence(generate(model_prompt(task), max_new_tokens=cap))
+        remaining -= sum(usage.values())-before
     result = score_predictions(suite, predictions, model_id=prepared["model"]["model_id"],
                              checkpoint_id=fingerprint(job["load_adapter"]) if job["load_adapter"] else prepared["base_fingerprint"],
                              source="local_model_generation")
     result["generation_usage"] = usage
+    if suite.get("planning"): result["planning"] = score_plans(suite["planning"], plans)
     return result
 
 

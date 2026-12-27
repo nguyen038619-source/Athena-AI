@@ -57,4 +57,5 @@ fix is unexercised here because PyTorch is not installed; the rest has tests:
 Known limits: GitHub reads need exact paths and their output is not passed to Branch A
 automatically; the hardware graph is reported by readiness but plans are bounded by the
 operator's budget, not by measured free memory; a promoted controller cannot yet be
-fine-tuned again; the target decision format differs from the live plan schema.
+fine-tuned again. Decision exercises use their own format; 24 added practice plans use
+the live plan format, and 6 held-out plans check it before a tuned controller is used.

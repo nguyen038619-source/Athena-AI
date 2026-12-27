@@ -73,8 +73,8 @@ Files under `data_root`:
 Files exclusively under `protected_root`:
 
 - `controller_records.json`, `student_records.json` for protected-family QA.
-- `controller_diagnostics.json` with role, protected-diagnostic split and ten
-  tasks; target decisions are withheld from generation prompts by the evaluator.
+- `controller_diagnostics.json` with role, protected-diagnostic split, ten
+  decision tasks and six held-out planning tasks; target decisions are withheld from generation prompts by the evaluator.
 - `student_diagnostics.json` with three independent CodeJudge problem contracts.
 
 Protected source roots cannot overlap writable training roots. Protected examples

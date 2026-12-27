@@ -101,7 +101,7 @@ class PipelineRoutes(unittest.TestCase):
     def test_prepared_dataset_validates_and_unknown_paths_stay_404(self):
         self.prepared()
         qa = self.post("/datasets/validate", {"path": "prepared/controller/export.json", "role": "controller", "fixture_tokenizer": True})[1]
-        self.assertEqual((qa["status"], qa["records"]), ("validated", 50))
+        self.assertEqual((qa["status"], qa["records"]), ("validated", 74))
         self.assertFalse(qa["ready_for_training"])  # A fixture tokenizer never proves production compatibility.
         self.assertEqual(self.get("/controller/missing")[0], 404)
         self.assertEqual(self.post("/unknown")[0], 404)

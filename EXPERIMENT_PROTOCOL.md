@@ -20,7 +20,7 @@
    A scaffold can inspect its unavailable baseline and manual proposal; it cannot
    train. Real modes stop before baseline if a prerequisite is unavailable.
 5. Evaluate the unchanged student under deterministic greedy decoding with at
-   most 128 new tokens per task. Model outputs receive no execution assistance.
+   most 512 new tokens per task (128 for the fixture). Model outputs receive no execution assistance.
    Both branches use the same prompts, task order, decoding and judge limits.
    Treat these tasks as a held-out development comparison. A separate
    one-shot sealed final test exists (`lab final-evaluate`); it never feeds back.

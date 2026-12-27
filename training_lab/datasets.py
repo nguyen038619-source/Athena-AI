@@ -10,6 +10,7 @@ from . import integrations
 from .contracts import canonical, digest, fields, identifier, loads, read, skill_identifier
 from .data import LICENSES
 from .storage import atomic
+from .data_science import is_plan_prompt, parse_plan_prompt, practice_plans, validate_practice, variable_part
 from .dataset_fixtures import REVISION, TOPICS, controller_cases, development_tasks, student_cases
 
 VERSION = "2.0.0"
@@ -77,6 +78,9 @@ def _decision(topic, facts, budget):
 
 def validate_controller_target(scenario, answer):
     _finite(scenario); _no_secrets(scenario)
+    if isinstance(scenario, dict) and set(scenario) == {"allowed", "evidence"}:
+        choices = validate_practice(scenario, answer); _finite(choices); _no_secrets(choices)
+        return {"method":"controller-rule-v1", "status":"accepted", "target_hash":_sha(canonical(choices)), "hypothetical":True}
     fields(scenario, ("topic","objective","facts","evidence_ids","required_evidence_ids","allowed_actions","budget","supported_adapter_modules","max_rank","hypothetical"))
     fact_types = {
       "fit_diagnosis":{"train_trend":str,"development_trend":str,"samples":int,"finite":bool},
@@ -128,7 +132,9 @@ def validate_controller_target(scenario, answer):
 
 
 def _scenario(prompt):
-    try: return loads(prompt.split("\n", 1)[1])
+    try:
+        if is_plan_prompt(prompt): return parse_plan_prompt(prompt)
+        return loads(prompt.split("\n", 1)[1])
     except (ValueError, IndexError, TypeError) as error: raise ValueError("CONTROLLER_SCENARIO_REQUIRED") from error
 
 
@@ -175,9 +181,9 @@ def _shingles(text):
 
 def _qa_pairs(records, protected):
     rows = [r for r in records+protected if r["split"] != "diagnostic"]
-    exact = near = 0
+    exact = near = 0; shingles = [_shingles(variable_part(r["prompt"])) for r in rows]
     for i, left in enumerate(rows):
-        for right in rows[i+1:]:
+        for j, right in enumerate(rows[i+1:], i+1):
             cross = left["split"] != right["split"]
             exact_pair = False
             if left["family"] == right["family"] and cross: raise ValueError("TASK_FAMILY_SPLIT_CONTAMINATION")
@@ -186,7 +192,7 @@ def _qa_pairs(records, protected):
             if left["deduplication"]["prompt_hash"] == right["deduplication"]["prompt_hash"] or left["deduplication"]["content_hash"] == right["deduplication"]["content_hash"]:
                 exact_pair = True
                 if cross: raise ValueError("EXACT_DUPLICATE_SPLIT_CONTAMINATION")
-            a, b = _shingles(left["prompt"]), _shingles(right["prompt"])
+            a, b = shingles[i], shingles[j]
             similarity = len(a & b)/len(a | b) if a | b else 1.0
             if left["role"] == "student" and right["role"] == "student" and left["answer"] and right["answer"]:
                 if left["deduplication"]["answer_hash"] == right["deduplication"]["answer_hash"]:
@@ -365,6 +371,10 @@ def prepare_demo(data_root, protected_root, *, runner=None, tokenizer=None, sequ
                                 "allowed_actions":scenario["allowed_actions"],"budget":scenario["budget"],"required_evidence_ids":scenario["required_evidence_ids"],
                                 "expected_decision":case["expected_decision"],"fixture":True})
         else: controller.append(record)
+    planning = []
+    for case in practice_plans():  # Same format as live planning; six cases stay out of training.
+        if case["split"] == "heldout": planning.append({"id":case["id"],"family":case["family"],**case["scenario"]}); continue
+        controller.append(_record(case,"controller",verification=validate_controller_target(case["scenario"],case["answer"]),eligible=True))
     student, protected_student, student_diagnostics = [], [], []
     capability = runner.capability() if runner is not None else None
     if capability is not None and capability.available:
@@ -401,7 +411,7 @@ def prepare_demo(data_root, protected_root, *, runner=None, tokenizer=None, sequ
     sqa=validate_dataset(sset,protected=sp,tokenizer=tokenizer,sequence_length=sequence_length)
     for role, source in (("controller",cset),("student",sset)): _write_new(data_root/role/"source.json",source)
     _write_new(protected_root/"controller_records.json",cp);_write_new(protected_root/"student_records.json",sp)
-    _write_new(protected_root/"controller_diagnostics.json",{"schema_version":"1.0.0","role":"controller","split":"protected_diagnostic","tasks":diagnostics})
+    _write_new(protected_root/"controller_diagnostics.json",{"schema_version":"1.0.0","role":"controller","split":"protected_diagnostic","tasks":diagnostics,"planning":planning})
     _write_new(protected_root/"student_diagnostics.json",{"schema_version":"1.0.0","tasks":student_diagnostics})
     development={"schema_version":"1.0.0","tasks":development_tasks()}
     if {t["family"] for t in development["tasks"]} & {r["family"] for r in student+protected_student}: raise ValueError("DEVELOPMENT_FAMILY_LEAKAGE")
