@@ -49,8 +49,8 @@ GPU availability; a cloud coding workspace does not establish GPU access.
   transcripts/progress and monthly archives remain Git-ignored; this sanitized
   handoff can travel with the repository. Do not assume another agent has this
   chat's full context. Read `CLAUDE.md` and the vault guide on session start.
-- The user explicitly requested committing and pushing all current project
-  changes after the vault is ready; record the actual resulting commit/push
-  status in today's work JSON after verification.
+- Project code and sanitized vault documentation were committed and pushed to
+  `origin/main` as `dc5db18`; the cloud chat can pull that revision. Private raw
+  transcripts and work records remain local and Git-ignored.
 - Daily vault maintenance is scheduled at 23:00 local time on this device.
   It needs the app/computer available; it is not a cloud synchronization job.
