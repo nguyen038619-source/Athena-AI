@@ -73,3 +73,11 @@ transcripts/progress/archives are Git-ignored and private; no hidden reasoning,
 credentials, tool dumps or attachment bytes. Daily maintenance is scheduled at
 23:00 on this device and requires the app/host available. It is not automatic
 cloud memory transfer; other agents must read the checked-in handoff.
+
+## Latest verification
+
+Current main includes master pipeline integration and PC session (`f4e4462`).
+Fresh checks: 173 lab tests passed (one skipped); all nine CTest suites passed.
+Fresh dry run stopped at owner approval with zero optimizer steps. Eight attributed
+Codex operator tool trials completed or returned explicit unavailable evidence; no
+weights changed. See TEST_RESULTS.md for exact scope and remaining target-PC limits.
