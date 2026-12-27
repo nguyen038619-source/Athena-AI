@@ -1,6 +1,6 @@
 @font-face{font-family:Lato;src:url(../ui/fonts/LatoLatin-Regular.ttf);font-weight:400}
 @font-face{font-family:Lato;src:url(../ui/fonts/LatoLatin-Bold.ttf);font-weight:700}
-:root{color-scheme:dark;--ground:#26331f;--deep:#1b2516;--tile:#35452b;--ink:#f4f2e6;--soft:#bcc7ab;--lit:#def06c;--part:#7d9440;--gap:#ff9a6e}
+:root{color-scheme:light;--ground:#efe9db;--deep:#e0d8c5;--tile:#ddd5c1;--ink:#2f2a20;--soft:#655d4b;--lit:#56762f;--on:#fffdf5;--part:#abb983;--gap:#b85a32}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--ground);color:var(--ink);font:17px/1.5 Lato,system-ui,sans-serif;display:flex;flex-direction:column}
@@ -12,7 +12,7 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);gap:5
 h1{font-size:clamp(32px,3.5vw,54px);line-height:1.08;margin:0 0 18px;text-wrap:balance}
 #text{font-size:19px;max-width:34em;margin:0 0 26px;color:var(--soft)}
 #facts{display:grid;gap:10px}
-.fact{display:flex;justify-content:space-between;gap:16px;border-top:1px solid #4a5c3d;padding-top:10px}
+.fact{display:flex;justify-content:space-between;gap:16px;border-top:1px solid #cbc1aa;padding-top:10px}
 .fact span{color:var(--soft)}.fact b{text-align:right}
 .bar{display:grid;grid-template-columns:9.5em 1fr 3.2em;gap:12px;align-items:center}
 .bar i{height:14px;background:var(--deep);border-radius:3px;overflow:hidden}
@@ -32,23 +32,23 @@ h1{font-size:clamp(32px,3.5vw,54px);line-height:1.08;margin:0 0 18px;text-wrap:b
 .tile{position:relative;height:clamp(76px,12.5vh,118px);padding:9px 10px;border:0;border-radius:4px;background:var(--tile);color:var(--ink);font:14px/1.25 Lato,sans-serif;text-align:left;display:flex;align-items:flex-start;overflow:hidden;cursor:pointer}
 .tile::before{content:"";position:absolute;inset:auto 0 0;height:var(--h);background:var(--part);transition:height .7s,background .3s}
 .tile span{position:relative}
-.tile.pass{color:#1b2516;font-weight:700}.tile.pass::before{background:var(--lit)}
+.tile.pass{color:var(--on);font-weight:700}.tile.pass::before{background:var(--lit)}
 .gap .tile:not(.pass){box-shadow:inset 0 0 0 2px var(--gap)}
 #hint{color:var(--soft);font-size:15px;margin:16px 0 0}
 nav{display:flex;gap:24px;align-items:center;background:var(--deep);padding:14px 4vw}
 button{font:700 16px Lato,sans-serif;min-height:44px;padding:0 20px;border:0;border-radius:4px;background:var(--tile);color:var(--ink);cursor:pointer}
-#play,button[aria-pressed=true]{background:var(--lit);color:#1b2516}
+#play,button[aria-pressed=true]{background:var(--lit);color:var(--on)}
 #play{width:96px;flex:none}
 :focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 #steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;flex:1}
 #steps button{width:100%;background:none;border-radius:0;border-top:4px solid var(--tile);color:var(--soft);padding:0 4px;text-align:left;font-weight:400}
 #steps .done{border-color:var(--part)}
 #steps [aria-current]{border-color:var(--lit);color:var(--ink);font-weight:700}
-dialog{width:min(820px,92vw);border:0;border-radius:6px;padding:28px;background:var(--ink);color:#1b2516}
-dialog::backdrop{background:#0f160bcc}
+dialog{width:min(820px,92vw);border:0;border-radius:6px;padding:28px;background:var(--on);color:var(--ink)}
+dialog::backdrop{background:#2f2a2099}
 dialog h2{margin:0 0 16px;font-size:26px}
 dialog h3{margin:14px 0 6px;font-size:16px}
-dialog pre{margin:0;padding:14px;background:#e2e3d0;border-radius:4px;white-space:pre-wrap;overflow-wrap:anywhere;max-height:26vh;overflow:auto;font:15px/1.45 ui-monospace,Menlo,monospace}
+dialog pre{margin:0;padding:14px;background:#eee7d6;border-radius:4px;white-space:pre-wrap;overflow-wrap:anywhere;max-height:26vh;overflow:auto;font:15px/1.45 ui-monospace,Menlo,monospace}
 dialog form{margin-top:20px}
 @media(max-width:900px){html,body{height:auto}main{grid-template-columns:minmax(0,1fr);gap:32px}nav{position:sticky;bottom:0}#steps{gap:4px}#steps button{font-size:0}#steps [aria-current]{font-size:14px}
 .row{grid-template-columns:minmax(0,1fr);gap:6px}.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}.tile{height:84px;font-size:13px}}

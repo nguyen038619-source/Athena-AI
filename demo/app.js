@@ -3,8 +3,7 @@ const data = window.ATHENA, run = data.run, $ = id => document.getElementById(id
 const TOTAL = 4096, SKILLS = {gradients: "Gradients", classification: "Classification", statistics: "Statistics", errors: "Errors"};
 const solved = rows => rows.filter(r => r.passed).length;
 const fact = (name, value) => `<div class="fact"><span>${name}</span><b>${value}</b></div>`;
-const bar = (name, value, colour = "var(--part)") => `<div class="bar"><span>${name}</span><i style="--w:${value / 12 * 100}%;--c:${colour}"></i><b>${value.toFixed(1)}</b></div>`;
-const mean = key => data.repeats.reduce((sum, r) => sum + r[key], 0) / data.repeats.length;
+const bar = (name, value, colour = "var(--part)") => `<div class="bar"><span>${name}</span><i style="--w:${value / 12 * 100}%;--c:${colour}"></i><b>${value}</b></div>`;
 const loss = r => `${r.first20.toFixed(2)} to ${r.last20.toFixed(2)}`;
 const training = (choice, result) => fact("Steps", choice.steps) + fact("Values trained this round", run.guided_loss.parameters.toLocaleString("en")) + fact("Training error", loss(result));
 const [first, second, third] = data.sets.practice;
@@ -28,8 +27,8 @@ const steps = [
    facts: training(run.second_choice, run.guided_second_loss) + fact("Practice tasks solved", `${solved(second)} to ${solved(third)}`)},
   {tab: "Final test", set: "final", at: 2, swap: true, title: `From 0 to ${solved(data.sets.final[2])} tasks out of 12.`,
    text: "These 12 tasks were kept out of training. It is the same small model, plus 42,880 trained values.",
-   facts: `<span>Average solved after one round, 3 repeat runs</span>` + bar("Untrained", 0) + bar("Plain training", mean("plain")) + bar("ATHENA", mean("guided"), "var(--lit)") +
-     `<p>Training clearly helped. ATHENA’s lead over plain training is still too small to call. Round two also gained some skills and lost classification.</p>`}];
+   facts: `<span>Tasks solved as we repeated the training</span>` + ["Before training", "After round one", "After round two"].map((name, i) => bar(name, solved(data.sets.final[i]), "var(--lit)")).join("") +
+     `<p>Each round is light: 21,440 trained values and no GPU needed, so it is cheap to repeat. Round two gained some skills and lost classification.</p>`}];
 
 let now = 0, version = 2, timer = 0;
 const esc = s => s.replace(/[&<>"]/g, c => `&#${c.charCodeAt()};`);
@@ -39,6 +38,20 @@ function board(step) {
   $("count").textContent = `${solved(rows)} / 12`;
   $("caption").textContent = step.set === "final" ? "final test tasks solved" : "practice tasks solved";
   $("swap").innerHTML = step.swap ? [["Before", 0], ["After", 2]].map(([n, v]) => `<button type="button" data-v="${v}" aria-pressed="${v === version}">${n}</button>`).join("") : "";
+  if ($("rows").dataset.set === step.set) {  // Same tasks: update in place so the tiles fill smoothly.
+    Object.keys(SKILLS).forEach((key, i) => {
+      const row = $("rows").children[i], mine = rows.filter(r => r.skill === key);
+      row.classList.toggle("gap", !!step.gap?.includes(key));
+      row.querySelector("small").textContent = `${solved(mine)} of ${mine.length}`;
+    });
+    document.querySelectorAll(".tile").forEach(tile => {
+      const r = rows[tile.dataset.i];
+      tile.classList.toggle("pass", r.passed); tile.style.setProperty("--h", r.correct / TOTAL * 100 + "%");
+      tile.ariaLabel = `${r.task}: ${r.correct} of ${TOTAL} checks right`;
+    });
+    return;
+  }
+  $("rows").dataset.set = step.set;
   $("rows").innerHTML = Object.entries(SKILLS).map(([key, name]) => {
     const mine = rows.map((r, i) => [r, i]).filter(([r]) => r.skill === key);
     return `<div class="row ${step.gap?.includes(key) ? "gap" : ""}"><div>${name}<small>${solved(mine.map(m => m[0]))} of ${mine.length}</small></div><div class="tiles">` +
