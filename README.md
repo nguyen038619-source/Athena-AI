@@ -12,6 +12,8 @@ ATHENA is a local-first, experimental AI training system for coding models. It i
 
 ## Recorded result
 
+**See it:** download the repository and open [`demo/index.html`](demo/index.html) in a browser. It replays this run step by step, offline.
+
 ATHENA's 7B teacher was asked to practice whatever its 0.5B coding student scored lowest on. It chose the training plan,
 read the development results, then chose a second round. Both models are pretrained Qwen2.5-Coder.
 
@@ -72,6 +74,7 @@ Most relevant first:
 | Folder | What it holds |
 |---|---|
 | [`teacher_model/`](teacher_model/README.md) | The teacher: planning policy, training harness, checkpoints and recorded student results |
+| [`demo/`](demo/index.html) | Offline replay of the recorded training run |
 | `training_lab/` | Supervised experiments: approvals, datasets, training, evaluation and reports |
 | [`CodeJudge/`](CodeJudge/README.md) | Checks generated code for correctness, then efficiency |
 | [`backend/knowledge_base/`](backend/knowledge_base/README.md) | Skill Gap and Impression engines |

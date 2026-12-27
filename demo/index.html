@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>ATHENA training run</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 22 12 12 22 2 12Z"/></svg>
+  <b>ATHENA</b>
+  <span>Replay of a real recorded run</span>
+</header>
+<main>
+  <section id="story" aria-live="polite">
+    <h1 id="title"></h1>
+    <p id="text"></p>
+    <div id="facts"></div>
+  </section>
+  <section id="board" aria-label="Student results by task">
+    <div id="score"><strong id="count"></strong><span id="caption"></span><div id="swap"></div></div>
+    <div id="rows"></div>
+    <p id="hint">Each tile is one coding task. It fills as more of its 4,096 checks pass. Select one to read the answer.</p>
+  </section>
+</main>
+<nav aria-label="Steps"><button id="play" type="button">Play</button><ol id="steps"></ol></nav>
+<dialog id="answer"><h2 id="task"></h2><div id="pair"></div><form method="dialog"><button>Close</button></form></dialog>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
