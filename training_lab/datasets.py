@@ -179,9 +179,19 @@ def _shingles(text):
     return {tuple(tokens[i:i+5]) for i in range(max(1, len(tokens)-4))}
 
 
+def _solution_shape(answer):
+    """The program with its own names erased, or None if it does not parse."""
+    try: tree = ast.parse(answer)
+    except SyntaxError: return None
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Name) and node.id not in {"input","print","len","range","int","map","set","sorted"}: node.id = "variable"
+    return ast.dump(tree)
+
+
 def _qa_pairs(records, protected):
     rows = [r for r in records+protected if r["split"] != "diagnostic"]
     exact = near = 0; shingles = [_shingles(variable_part(r["prompt"])) for r in rows]
+    shapes = [_solution_shape(r["answer"]) if r["role"] == "student" and r["answer"] else None for r in rows]
     for i, left in enumerate(rows):
         for j, right in enumerate(rows[i+1:], i+1):
             cross = left["split"] != right["split"]
@@ -198,13 +208,7 @@ def _qa_pairs(records, protected):
                 if left["deduplication"]["answer_hash"] == right["deduplication"]["answer_hash"]:
                     exact_pair = True
                     if cross: raise ValueError("EXACT_SOLUTION_SPLIT_CONTAMINATION")
-                try:
-                    a_tree, b_tree = ast.parse(left["answer"]), ast.parse(right["answer"])
-                    for tree in (a_tree, b_tree):
-                        for node in ast.walk(tree):
-                            if isinstance(node, ast.Name) and node.id not in {"input","print","len","range","int","map","set","sorted"}: node.id = "variable"
-                    if ast.dump(a_tree) == ast.dump(b_tree) and cross: raise ValueError("TRANSFORMED_SOLUTION_SPLIT_CONTAMINATION")
-                except SyntaxError: pass
+                if cross and shapes[i] is not None and shapes[i] == shapes[j]: raise ValueError("TRANSFORMED_SOLUTION_SPLIT_CONTAMINATION")
             if similarity >= .9:
                 near += 1
                 if cross: raise ValueError("NEAR_DUPLICATE_SPLIT_CONTAMINATION")
@@ -346,7 +350,7 @@ def validate_export(path, *, role, tokenizer=None, sequence_length=2048):
             "tokenization":tokens,"ready_for_training":set(splits)=={"train","validation"} and tokens["status"] == "passed" and tokens.get("production_compatibility_established",False)}
 
 
-def _source(origin_id): return {"kind":"owned_synthetic","origin_id":origin_id,"revision":REVISION,"license":"owned","attribution":"ATHENA data-factory authors", "hypothetical":True,"third_party_output":False}
+def _source(origin_id): return {"kind":"owned_synthetic","origin_id":origin_id,"revision":REVISION,"license":"owned","attribution":"ATHENA data-factory authors, AI-assisted", "hypothetical":True,"third_party_output":False}
 
 
 def _record(case, role, *, answer=None, verification=None, eligible=False):

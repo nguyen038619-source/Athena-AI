@@ -104,6 +104,11 @@ practice plans, `analyze_experiment` tool) and `training_lab/tool_network.py` (a
 network joining the compile tool to the student's hidden state; one repair at most;
 weights live beside the adapter and the student is unchanged).
 
-Checks on macOS: 188 lab tests (one skipped: needs PyTorch), 73 CodeJudge, 47 knowledge,
+Student data now has 64 train and 12 development examples (was 6 and 3), in
+`training_lab/student_examples.py`, AI-assisted and kept apart from the test tasks. The
+PC still judges each answer in Docker first. Student runs are up to 160 steps; the PC
+configs use the `pc-v2` data name, so an older session retrains instead of mixing data.
+
+Checks on macOS: 189 lab tests (one skipped: needs PyTorch), 73 CodeJudge, 47 knowledge,
 four vault, all native CTest suites, dry run with zero optimizer steps. Not exercised:
 real models, PyTorch, CUDA, real Docker, WSL2. TEST_RESULTS.md records an earlier pass.

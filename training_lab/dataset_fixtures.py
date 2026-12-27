@@ -1,7 +1,7 @@
 """Owned, deterministic hypothetical teaching exercises; no provider outputs."""
 import json
 
-REVISION = "athena-owned-data-factory-v1"
+REVISION = "athena-owned-data-factory-v2"
 TOPICS = (
     "fit_diagnosis", "informative_diagnostics", "targeted_curriculum", "comparable_measurements",
     "adapter_compatibility", "resource_planning", "data_vs_evaluator", "retention_regressions",
@@ -127,7 +127,8 @@ def development_tasks():
 
 
 def student_cases():
-    """Human-authored reference candidates. They are NOT accepted solutions yet."""
+    """Project-written reference candidates. They are NOT accepted solutions until the judge runs them."""
+    from .student_examples import EXAMPLES
     rows = [
       ("integer_sum", "train", "Read two integers and print their sum.", "a,b=map(int,input().split());print(a+b)\n", [("2 3\n","5\n"),("-4 4\n","0\n")]),
       ("line_reverse", "train", "Read one line and print its characters in reverse order.", "print(input()[::-1])\n", [("abc\n","cba\n"),("\n","\n")]),
@@ -141,6 +142,9 @@ def student_cases():
       ("vowel_count", "protected", "Read a lowercase line and print the number of vowels aeiou.", None, [("education\n","5\n"),("xyz\n","0\n")]),
       ("binary_value", "protected", "Read a nonempty binary numeral and print its decimal value.", None, [("101\n","5\n"),("0\n","0\n")]),
       ("prefix_total", "protected", "Read integers and print the running prefix totals.", None, [("1 2 3\n","1 3 6\n"),("-2 2\n","-2 0\n")])]
+    # Only skills the evaluation measures: one label per task would flood the controller's prompt.
+    category = dict(CATEGORY, **{row[0]: row[2] for row in EXAMPLES})
+    rows += [(name, split, prompt, answer, tests) for name, split, _, prompt, answer, tests in EXAMPLES]
     return [{"id":name,"family":"student-"+name,"split":split,"prompt":prompt,"answer":answer,
-             "skill_ids":["coding."+name,"coding."+CATEGORY[name]],"tests":[{"id":"case-"+str(i),"input":a,"expected":b} for i,(a,b) in enumerate(tests)]}
+             "skill_ids":["coding."+category[name]],"tests":[{"id":"case-"+str(i),"input":a,"expected":b} for i,(a,b) in enumerate(tests)]}
             for name,split,prompt,answer,tests in rows]

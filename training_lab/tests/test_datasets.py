@@ -36,11 +36,28 @@ class DatasetTests(unittest.TestCase):
         self.assertEqual(self.manifest["controller"]["records"],74)
         self.assertEqual(self.manifest["controller"]["splits"],{"train":60,"development":14})
         self.assertEqual(self.manifest["controller"]["protected_count"],10)
-        self.assertEqual(self.manifest["student"]["records"],11)
+        self.assertEqual(self.manifest["student"]["records"],78)
         self.assertEqual(self.manifest["student"]["eligible_records"],0)
         self.assertEqual(self.manifest["student"]["protected_count"],3)
         self.assertIsNone(self.manifest["student"]["export"])
         self.assertEqual(len(self.manifest["controller"]["per_skill"]),11)
+
+    def test_student_examples_are_right_and_stay_apart_from_the_tests(self):
+        import contextlib, io, sys
+        from unittest.mock import patch
+        from training_lab.dataset_fixtures import development_tasks, student_cases
+        cases = student_cases(); used = [c for c in cases if c["answer"]]
+        self.assertEqual([sum(c["split"] == s for c in cases) for s in ("train", "development", "protected")], [64, 12, 3])
+        measured = {s for t in development_tasks() for s in t["skill_ids"]}
+        for case in used:
+            self.assertLessEqual(set(case["skill_ids"]), measured)
+            for test in case["tests"]:  # Project-written programs only; model output is never run this way.
+                out = io.StringIO()
+                with patch.object(sys, "stdin", io.StringIO(test["input"])), contextlib.redirect_stdout(out): exec(compile(case["answer"], case["id"], "exec"), {"__name__": "__main__"})
+                self.assertEqual(out.getvalue(), test["expected"], case["id"])
+        closest = max((len(a & b)/len(a | b), case["id"], other["id"]) for case in used for other in development_tasks()+[c for c in cases if c["split"] == "protected"]
+                      for a, b in [(factory._shingles(case["prompt"]), factory._shingles(other["prompt"]))])
+        self.assertLess(closest[0], .5, closest)
 
     def test_controller_export_is_runtime_format_without_protected_content(self):
         path=self.root/"data/controller/export.json"; exported=read(path)

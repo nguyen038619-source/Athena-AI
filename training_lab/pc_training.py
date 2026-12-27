@@ -117,6 +117,10 @@ class Session:
     def data(self):
         body = self.config("data-prepare")
         folders = [root/body["name"] for root in (self.lab.data_root, self.lab.evaluation_root)]; path = folders[0]/"manifest.json"
+        if self.state.get("data") and self.state.get("data_name") != body["name"]:
+            # Runs stay in the store as history, but results must not mix two versions of the data.
+            self.state = {k: v for k, v in self.state.items() if k in ("started_at", "notes")}
+            self.note("The training data changed since the last session, so everything is trained again.")
         def trainable(): return path.exists() and all(read(path)[role]["export"] for role in ("controller", "student"))
         if not trainable():
             # An unfinished build is set aside, never deleted, so a rerun starts clean.
@@ -128,7 +132,7 @@ class Session:
             self.note("Student answers the judge did not accept: "+(", ".join(r["id"] for r in rows if r["split"] != "diagnostic" and not r["training_eligible"]) or "none; the text check failed"))
             raise ValueError("DATASET_NOT_TRAINABLE")
         manifest = read(path)
-        self.save(data={role: manifest[role]["export"]["records"] for role in ("controller", "student")})
+        self.save(data_name=body["name"], data={role: manifest[role]["export"]["records"] for role in ("controller", "student")})
 
     def study(self, key, name, evaluate):
         """One controller fine-tune. A finished study is reused, a failed one is replaced."""
@@ -307,7 +311,7 @@ def run(workspace, image, confirm):
     from .service import OwnerLock
     if confirm != "TRAIN":
         return {"status": "needs_owner_approval", "training_started": False,
-                "approval_covers": "2-step controller smoke run, 45-step controller run, two student runs of up to 24 steps, a small compiler network, and one sealed test per student.",
+                "approval_covers": "2-step controller smoke run, 45-step controller run, two student runs of up to 160 steps, a small compiler network, and one sealed test per student.",
                 "limits": "At most 1 hour and 8 GB per run. Base models are never changed.", "to_approve": "add --confirm TRAIN"}
     root = Path(workspace).resolve(); lock = OwnerLock(root/"state")
     try:

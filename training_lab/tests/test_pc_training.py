@@ -177,6 +177,8 @@ class FixtureSession(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "DATASET_NOT_TRAINABLE"): self.session.data()
             self.assertIn("gcd_pair", self.session.state["notes"][-1])
             prepare.side_effect = build(good); self.session.data(); self.session.data(); self.assertEqual(prepare.call_count, 2)
+            self.session.save(data_name="older", student_control="run_old"); self.session.data()
+            self.assertNotIn("student_control", self.session.state); self.assertIn("trained again", self.session.state["notes"][-1])
         self.assertEqual(self.session.state["data"], {"controller": 74, "student": 9}); self.assertEqual(len(list((self.root/"data").glob("pc.unfinished-*"))), 1)
 
     def test_a_step_that_dies_silently_stops_the_wait_and_any_crash_is_reported(self):

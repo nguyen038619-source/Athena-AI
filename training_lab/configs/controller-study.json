@@ -1,7 +1,7 @@
 {
   "controller_id": "controller-base",
-  "dataset": "pc-v1/controller/export.json",
-  "diagnostics": "pc-v1/controller_diagnostics.json",
+  "dataset": "pc-v2/controller/export.json",
+  "diagnostics": "pc-v2/controller_diagnostics.json",
   "config": {
     "mode": "local_peft",
     "seed": 17,

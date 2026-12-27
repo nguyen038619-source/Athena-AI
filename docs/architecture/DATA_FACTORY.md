@@ -4,7 +4,7 @@
 train either production role, scrape provider outputs, or modify statistical
 Impression/Skill Gap mathematics. The owned corpus comes from deterministic
 Python definitions in `dataset_fixtures.py`, source revision
-`athena-owned-data-factory-v1`. Its declared source license is owner-held
+`athena-owned-data-factory-v2`. Its declared source license is owner-held
 (`owned`); review distribution licensing before public release.
 
 ## Stable integration API
@@ -53,7 +53,7 @@ student. Targets are authored structured decisions, independently rechecked by
 deterministic evidence, action, schema, resource and scenario rules. Correct
 rejection/request-for-evidence decisions are positive teaching examples.
 
-The student corpus includes nine human-authored reference candidates and two
+The student corpus includes 76 project-written reference candidates (AI-assisted; 64 train, 12 development) and two
 intentionally wrong diagnostic attempts. No reference becomes a positive target
 merely because it was written by an agent. With no verified runner, student SFT
 export is explicitly blocked. A supplied runner must already advertise all

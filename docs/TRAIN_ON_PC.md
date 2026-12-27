@@ -96,7 +96,7 @@ Continue only when the second one says `"status": "ready"`. Otherwise fix what `
 ## 5. Train (ask the owner first)
 
 Tell the owner what they are approving: a 2-step controller test, a 45-step controller
-run, two student runs of up to 24 steps, a small compiler network, and one sealed test per student. Each run is
+run, two student runs of up to 160 steps, a small compiler network, and one sealed test per student. Each run is
 capped at 1 hour and 8 GB. Base models are never changed. The better-or-equal controller
 is selected automatically. After a clear yes, close games and other GPU apps, stop the
 PC from sleeping, and run:
@@ -104,6 +104,8 @@ PC from sleeping, and run:
 ```bash
 python -m training_lab pc-train --workspace .athena/pc --image $ATHENA_IMAGE --confirm TRAIN
 ```
+
+The first part runs 76 student answers in Docker, so it can take a few minutes with no output.
 
 If it stops, fix the cause and run the same command again. Finished parts are kept.
 A run that was interrupted halfway starts over.

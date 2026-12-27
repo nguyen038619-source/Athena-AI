@@ -85,9 +85,10 @@ class CompilerNetwork:
 
     def probability(self, x): return self._forward(x)[2]
 
-    def fit(self, rows, *, epochs=150, lr=.05, decay=.001):
+    def fit(self, rows, *, epochs=None, lr=.05, decay=.001):
         """Real backpropagation with plain gradient steps. rows = [(inputs, needs_repair)]."""
         if len({y for _, y in rows}) != 2: raise ValueError("COMPILER_NETWORK_NEEDS_BOTH_LABELS")
+        epochs = epochs or max(20, min(150, 9000//len(rows)))  # About 9,000 updates, however many drafts there are.
         size = len(rows[0][0]); rng = random.Random(self.seed+1)
         self.mean = [sum(x[i] for x, _ in rows)/len(rows) for i in range(size)]
         self.scale = [math.sqrt(sum((x[i]-self.mean[i])**2 for x, _ in rows)/len(rows)) or 1.0 for i in range(size)]

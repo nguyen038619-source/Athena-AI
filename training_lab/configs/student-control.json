@@ -1,12 +1,12 @@
 {
   "model_id": "student-base",
-  "dataset": "pc-v1/student/export.json",
-  "evaluation": "pc-v1/student_development.json",
+  "dataset": "pc-v2/student/export.json",
+  "evaluation": "pc-v2/student_development.json",
   "mode": "local_peft",
   "seed": 17,
   "objective": "Improve coding correctness under the approved budget.",
   "hyperparameters": {
-    "steps": 24,
+    "steps": 160,
     "learning_rate": 0.0002,
     "rank": 8,
     "sequence_length": 512,
@@ -17,14 +17,14 @@
     "device": "cuda",
     "micro_batch_size": 1,
     "gradient_accumulation_steps": 2,
-    "save_every": 6,
-    "eval_every": 6
+    "save_every": 40,
+    "eval_every": 40
   },
   "budget": {
-    "max_steps": 24,
+    "max_steps": 160,
     "max_seconds": 3600,
     "max_samples": 16,
-    "max_tokens": 200000,
+    "max_tokens": 400000,
     "max_memory_bytes": 8589934592,
     "max_disk_bytes": 2147483648
   }

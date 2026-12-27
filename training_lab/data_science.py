@@ -120,7 +120,7 @@ def practice_plans():
             tested = rng.randint(2, 9); rows.append({"skill_id": skill, "valid": tested, "passing": rng.randint(0, tested)})
         if number % 7 == 6: rows = []  # Sometimes nothing was measured.
         metrics = {"valid": sum(r["valid"] for r in rows), "passing": sum(r["passing"] for r in rows), "per_skill": rows}
-        save = rng.choice((3, 4, 6)); hp = {"steps": rng.choice((12, 18, 24, 30, 40)), "learning_rate": rng.choice((.0001, .0002, .0004)), "rank": rng.choice((4, 8, 16)),
+        most = rng.choice((12, 24, 40, 80, 120, 160)); save = max(3, most//4); hp = {"steps": most, "learning_rate": rng.choice((.0001, .0002, .0004)), "rank": rng.choice((4, 8, 16)),
               "save_every": save, "eval_every": save, "micro_batch_size": 1, "gradient_accumulation_steps": batch}
         evidence_ids = ["dataset_snapshot", "baseline_summary"]+(["development_profile"] if number % 2 else [])
         allowed = limits({"skill_ids": skills, "evidence_ids": evidence_ids, "hyperparameters": hp})
