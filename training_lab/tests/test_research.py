@@ -191,6 +191,19 @@ class CorrectnessFirstSelection(unittest.TestCase):
         wrong = judge_evidence(self.a); wrong["report"]["source_hash"] = "0"*64
         self.assertEqual(self.select(a=wrong)["candidates"][0]["reason"], "JUDGE_CANDIDATE_IDENTITY_MISMATCH")
 
+    def test_invalid_or_missing_measurements_never_produce_a_preference(self):
+        for value in (None, float("nan"), float("inf"), -1, True, "1"):
+            evidence = judge_evidence(self.a)
+            evidence["report"]["performance"][0]["value"] = value
+            report = self.select(a=evidence)
+            self.assertEqual(report["candidates"][0]["status"], "uncertain")
+            self.assertIsNone(report["preferred_candidate_id"])
+        a, b = judge_evidence(self.a), judge_evidence(self.b)
+        a["report"]["performance"] = []; b["report"]["performance"] = []
+        report = self.select(a, b)
+        self.assertEqual(report["comparison"]["status"], "uncertain")
+        self.assertIsNone(report["preferred_candidate_id"])
+
     def test_complexity_unknown_is_preserved_without_new_claims(self):
         evidence = judge_evidence(self.a); claims = deepcopy(evidence["report"]["complexity_claims"])
         report = self.select(a=evidence)

@@ -72,6 +72,8 @@ def _code_comparison(left, right):
         if len(ma) > 1 or len(mb) > 1: raise ValueError("DUPLICATE_PERFORMANCE_METRIC")
         if not ma or not mb: continue
         x, y = ma[0], mb[0]
+        if any(type(m["value"]) not in {int, float} or not math.isfinite(m["value"]) or m["value"] < 0 for m in (x, y)):
+            return {"status": "incomparable", "reason": "METRIC_MEASUREMENT_INVALID", "metrics": []}
         if x["unit"] != unit or y["unit"] != unit or x["method"] != y["method"] or x["status"] != y["status"]:
             return {"status": "incomparable", "reason": "METRIC_UNITS_OR_METHOD_DIFFER", "metrics": []}
         metrics.append({"name": name, "unit": unit, "method": x["method"], "status": x["status"],
