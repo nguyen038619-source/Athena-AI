@@ -2,6 +2,13 @@
 
 Goal: a working demo of one idea. Skip anything that won't show in it.
 
+## Conversation vault (daily, all agents)
+- On session start read `conversation_vault/CURRENT.md` and its `README.md`.
+- After meaningful work, before handoff/end, and at least once per active day: archive accessible ATHENA user/public-assistant messages and update today's work JSON and CURRENT.md. The daily scheduled maintenance supplements this; it requires an available execution host.
+- Use the vault script for stable-ID deduplication, compression and verified monthly packing. Keep two files/day, one archive/month and one rolling handoff; no per-message files or repeated summaries.
+- Record work, decisions, actual checks/evidence, blockers, next actions and source coverage. Mark missing/truncated chats and historical claims honestly; never reconstruct unavailable conversation or claim unseen work.
+- Never archive hidden reasoning, system/developer prompts, tool dumps, credentials, `.env` contents or attachment bytes. Keep raw chats/progress/archives private and Git-ignored; share only the sanitized handoff unless explicitly authorized.
+
 ## Architecture and coordination
 - README.md is the current two-model, two-research-branch, two-learning-loop reference. Read docs/architecture/RECONCILIATION.md and conversation_vault/CURRENT.md; implementation status must come from code/tests, not the diagram.
 - Keep controller proposals, immutable student bases, trusted runtime, independent evaluation and separately approved controller weight updates distinct. Preserve existing UI and statistical policies; label unavailable integrations honestly.
@@ -38,13 +45,6 @@ Goal: a working demo of one idea. Skip anything that won't show in it.
 ## Commands
 - Rehearse the pipeline (no training): `python3 -m training_lab dry-run --workspace .athena/dry-run`
 - Vault: `python3 scripts/conversation_vault.py --help` (ingest, record, show, compact, stats).
-
-## Conversation vault (daily, all agents)
-- On session start read `conversation_vault/CURRENT.md` and its `README.md`.
-- After meaningful work, before handoff/end, and at least once per active day: archive accessible ATHENA user/public-assistant messages and update today's work JSON and CURRENT.md. The daily scheduled maintenance supplements this; it requires an available execution host.
-- Use the vault script for stable-ID deduplication, compression and verified monthly packing. Keep two files/day, one archive/month and one rolling handoff; no per-message files or repeated summaries.
-- Record work, decisions, actual checks/evidence, blockers, next actions and source coverage. Mark missing/truncated chats and historical claims honestly; never reconstruct unavailable conversation or claim unseen work.
-- Never archive hidden reasoning, system/developer prompts, tool dumps, credentials, `.env` contents or attachment bytes. Keep raw chats/progress/archives private and Git-ignored; share only the sanitized handoff unless explicitly authorized.
 
 ## Setup (every new project, before any code)
 Check first, skip what exists. Ask me before installing anything.
