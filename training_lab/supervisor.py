@@ -343,7 +343,7 @@ class Supervisor:
             plan["direction"] = "local_teacher"
             from .model_artifacts import resolve_controller
             proposal = self._worker(run_id, "teacher", **resolve_controller(self.store, manifest["teacher"], self.model_root),
-                                    proposal_template=plan, proposal_evidence={"dataset": manifest["data"], "baseline_status": "recorded",
+                                    proposal_template=plan, proposal_evidence={"dataset": manifest["data"], "baseline_status": "recorded", "baseline_metrics": read(self.store.path(run_id, "baseline/metrics.json")),
                                     "objective": cfg["objective"],
                                     "development_evidence": run.get("feedback", {}).get("baseline", {"status": "not_available"}),
                                     "research": run.get("research", {"status": "not_available"}),

@@ -145,22 +145,23 @@ def _codejudge_positive(record):
         raise ValueError("VERIFIED_STUDENT_ISOLATION_REQUIRED")
 
 
-def tokenizer_qa(records, tokenizer=None, sequence_length=2048):
+def tokenizer_qa(records, tokenizer=None, sequence_length=2048, role="student"):
+    from .formatting import FORMAT, answer_ids, prompt_ids
     if type(sequence_length) is not int or not 16 <= sequence_length <= 8192: raise ValueError("INVALID_SEQUENCE_LENGTH")
     if tokenizer is None:
-        return {"status":"unavailable", "reason":"TOKENIZER_NOT_SUPPLIED", "format":"prompt-newline-answer-v1", "checked_records":0, "errors":[]}
+        return {"status":"unavailable", "reason":"TOKENIZER_NOT_SUPPLIED", "format":FORMAT, "checked_records":0, "errors":[]}
     observations, errors = [], []
     for record in records:
         try:
-            prefix = tokenizer(record["prompt"]+"\n", add_special_tokens=True)["input_ids"]
-            answer = tokenizer(record["answer"], add_special_tokens=False)["input_ids"]
+            prefix = prompt_ids(tokenizer, record["prompt"], role)
+            answer = answer_ids(tokenizer, record["answer"])
             if not isinstance(prefix, list) or not isinstance(answer, list) or not answer or any(type(v) is not int or v < 0 for v in prefix+answer): raise ValueError("INVALID_TOKENIZER_OUTPUT")
             if len(prefix)+len(answer) > sequence_length: raise ValueError("TOKEN_TRUNCATION")
             labels = [-100]*len(prefix)+answer
             if not all(v == -100 for v in labels[:len(prefix)]) or labels[len(prefix):] != answer: raise ValueError("ANSWER_MASK_INVALID")
             observations.append({"id":record["id"], "prompt_tokens":len(prefix), "answer_tokens":len(answer), "total_tokens":len(labels), "answer_mask_checked":True})
         except (KeyError, TypeError, ValueError) as error: errors.append({"id":record["id"], "code":str(error) if isinstance(error, ValueError) else "INVALID_TOKENIZER_OUTPUT"})
-    return {"status":"passed" if not errors else "failed", "format":"prompt-newline-answer-v1", "chat_template":"not_used_by_existing_runtime",
+    return {"status":"passed" if not errors else "failed", "format":FORMAT, "chat_template":"used" if getattr(tokenizer,"chat_template",None) else "not_available",
             "tokenizer_kind":"synthetic_fixture" if getattr(tokenizer,"is_test_fixture",False) else "explicit_supplied_tokenizer",
             "tokenizer_identity":getattr(tokenizer,"name_or_path",None),
             "production_compatibility_established":not getattr(tokenizer,"is_test_fixture",False) and bool(getattr(tokenizer,"name_or_path",None)),
@@ -251,7 +252,7 @@ def validate_dataset(dataset_or_path, *, role=None, protected=None, tokenizer=No
                 if record["verification"] != checked: raise ValueError("CONTROLLER_VERIFICATION_MISMATCH")
             eligible.append(record)
     pair_qa = _qa_pairs(dataset["records"], protected_rows)
-    tokens = tokenizer_qa(eligible, tokenizer, sequence_length)
+    tokens = tokenizer_qa(eligible, tokenizer, sequence_length, dataset["role"])
     split_counts = Counter(r["split"] for r in eligible)
     ready = split_counts["train"] > 0 and split_counts["development"] > 0
     return {"status":"ready_for_export" if ready and tokens["status"] != "failed" else "blocked", "role":dataset["role"], "dataset_hash":digest(dataset),
@@ -331,7 +332,7 @@ def validate_export(path, *, role, tokenizer=None, sequence_length=2048):
             if report != verification["report"]: raise ValueError("VERIFICATION_REPORT_CHANGED")
             _codejudge_positive({"answer":row["answer"],"verification":verification})
     _finite(exported); _no_secrets(exported)
-    tokens = tokenizer_qa(exported["records"], tokenizer, sequence_length)
+    tokens = tokenizer_qa(exported["records"], tokenizer, sequence_length, role)
     splits = Counter(r["split"] for r in exported["records"])
     if type(manifest["records"]) is not int or manifest["records"] != len(ids) or manifest["splits"] != dict(splits): raise ValueError("DATASET_EXPORT_COUNT_MISMATCH")
     _qa_pairs([dict(r,role=role,deduplication=_fingerprints(r["prompt"],r["answer"])) for r in exported["records"]],[])

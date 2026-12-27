@@ -29,6 +29,7 @@ its complete runtime path or model-specific behavior is not verified.
 | Separate controller fine tuning and evaluated promotion | Partial | Prepare, approve, train, evaluate and promote tested on a character fixture; a promoted adapter is used by later proposals. No real controller has been tuned |
 | Sealed final-test service | Partial | One-shot, hash-pinned, excluded from feedback; not yet run through a real isolated judge |
 | Matched fixed-training control | Partial | Matched configuration prepared and checked; not run |
+| One-command PC training session | Partial | `training_lab pc-train` runs controller tuning, both student runs, sealed tests and a results page; tested on fixtures only, not on a real GPU |
 | Retention benchmark, QLoRA | Planned | LoRA is the implemented adapter method |
 | RattleCP, NNM and Monte Carlo policy exploration | Planned | Optional future research, not a verified demo dependency |
 | Improved coding-model checkpoint and before/after benchmark | Unavailable | No approved pretrained-model/GPU experiment has completed here |

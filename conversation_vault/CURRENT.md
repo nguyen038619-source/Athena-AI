@@ -24,7 +24,12 @@ Three isolated worker branches then delivered research contracts/selection,
 lab-owned knowledge feedback and immutable promoted-adapter continuation. They
 were reviewed/cherry-picked; coordinator owns shared supervisor/UI/API/CLI wiring.
 
-Latest branch: `coord/master-pipeline-pretraining` (local, not pushed). It finishes
+Latest branch: `coord/pc-training`. Owner decided on 2026-12-27 to train on the Windows PC,
+not in the cloud. It fixes the real-model path (chat format, end token, code-fence handling,
+container start-up time, controller plan choices, GPU memory) and adds `pc-check`/`pc-train`.
+The PC agent follows `docs/TRAIN_ON_PC.md`, which is deleted only after real results show.
+
+Merged to `main`: `coord/master-pipeline-pretraining`. It finishes
 the owner's master pre-training pass: dataset factory, separate controller
 training/promotion, agent tools, readiness, sealed tests, dry run and PC configs.
 Read `docs/architecture/MASTER_PIPELINE.md` (delivery, defects, limits) and
@@ -57,7 +62,7 @@ published handoff commit is `5029878`; do not assume cloud already has this work
 
 ## Standing constraints and next steps
 
-Review the pre-training branch, then follow the handoff on the target PC with explicitly
+Follow the PC training instructions on the target PC with explicitly
 approved compute/model/data/plan for a real experiment. No paid compute, large
 laptop downloads/training, base overwrite, evaluator manipulation, fictional
 metrics, automatic promotion or third-party pushes. Keep source prompt files in

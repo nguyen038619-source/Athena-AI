@@ -6,7 +6,8 @@ import sys
 import threading
 import time
 from .contracts import read, canonical, digest
-from .runtime import train, generator, environment
+from .formatting import unfence
+from .runtime import train, generator, environment, runtime_error_code
 from .storage import atomic
 
 
@@ -26,7 +27,7 @@ def evaluate(job, boundary):
     results = []
     for task in tasks:
         if not boundary(): raise ValueError("CANCELLED")
-        code = generate(task["prompt"])
+        code = unfence(generate(task["prompt"]))  # Same rule for baseline and candidate.
         source = SourceUnit("student.py", "python", hashlib.sha256(code.encode()).hexdigest(), "utf-8", code)
         report = judge(source, ProblemSpec.from_dict(task["problem"]), analyze(AnalysisRequest(source)), authorized=True, runner=runner)
         verdicts = [r.run.verdict for r in report.test_results]
@@ -119,7 +120,7 @@ def main():
         else: raise ValueError("UNSUPPORTED_WORKER_JOB")
         atomic(job["result"], {"ok": True, "result": result})
     except Exception as error:
-        code = str(error) if isinstance(error, ValueError) and str(error).isupper() and len(str(error)) < 128 else "WORKER_FAILED_"+type(error).__name__.upper()
+        code = str(error) if isinstance(error, ValueError) and str(error).isupper() and len(str(error)) < 128 else runtime_error_code(error)
         # Do not log dependency exception messages, model content or environment values.
         atomic(job["result"], {"ok": False, "error": code})
         return 1

@@ -10,6 +10,10 @@ Rehearse first, anywhere (tested; fixtures only, stops at approval with 0 optimi
 python3 -m training_lab dry-run --workspace .athena/dry-run
 ```
 
+**Shortcut:** `python -m training_lab pc-train` runs steps 2-11 in one resumable session after a
+typed `--confirm TRAIN`, without the native app. It promotes the tuned controller by itself if it
+did not score worse. The manual steps below stay available.
+
 | # | Step | Command | Status |
 |---|---|---|---|
 | 1 | Start services | `python3 -m training_lab launch --workspace WS --image sha256:IMAGE_ID` | Tested without `--image` |

@@ -74,5 +74,5 @@ If a step fails, tell me and keep building.
 - Read user-provided prompt/reference files from their original location. Do not download, copy or save them into the ATHENA project folder unless I explicitly ask to include them. Use a temporary directory outside the project when needed. If saving a temporary prompt file inside ATHENA is unavoidable, delete it immediately after finishing implementation.
 
 ## AI model execution
-- All work involving local AI models, including model downloads, loading, inference, fine-tuning and training, must run in the cloud. Local sessions must never download, load, run or train AI models on the user's computer. If cloud execution is unavailable, stop model execution work and report the blocker; never fall back to the local machine.
+- Real AI model work (downloads, loading, inference, fine-tuning, training) runs only on the owner's Windows PC (RTX 3060 Ti), after the owner approves it there, or in the cloud. Never on the Mac or any other local machine. If neither is available, stop and report the blocker.
 - This is the final standing-rule addition to this file; do not add further rules unless the user explicitly requests them.

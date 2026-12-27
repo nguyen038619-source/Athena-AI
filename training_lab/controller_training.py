@@ -303,9 +303,10 @@ def _execute_worker(job_path):
     if prepared["role"] != "controller" or prepared["model"].get("role") not in {"teacher", "controller"}: raise ValueError("CONTROLLER_MODEL_REQUIRED")
     if fingerprint(prepared["base"]) != prepared["base_fingerprint"] or digest(read(job["dataset"])) != prepared["dataset_hash"]:
         raise ValueError("CONTROLLER_INPUT_CHANGED")
+    from .formatting import unfence
     from .runtime import generator, train
     runtime_job = {"config": prepared["config"], "base": prepared["base"], "base_fingerprint": prepared["base_fingerprint"],
-                   "dataset": job["dataset"], "dataset_hash": prepared["dataset_hash"], "adapter": job["adapter"]}
+                   "dataset": job["dataset"], "dataset_hash": prepared["dataset_hash"], "adapter": job["adapter"], "role": "controller"}
     def boundary(): return read(job["control"])["action"] != "cancel"
     sequence = 0
     def emit(kind, payload):
@@ -335,7 +336,7 @@ def _execute_worker(job_path):
         cap = min(64 if prepared["fixture"] else 512, remaining-input_reserve)
         if cap < 1: raise ValueError("CONTROLLER_DIAGNOSTIC_TOKEN_BUDGET_EXCEEDED")
         before = sum(usage.values())
-        predictions[task["id"]] = generate(model_prompt(task), max_new_tokens=cap); remaining -= sum(usage.values())-before
+        predictions[task["id"]] = unfence(generate(model_prompt(task), max_new_tokens=cap)); remaining -= sum(usage.values())-before
     result = score_predictions(suite, predictions, model_id=prepared["model"]["model_id"],
                              checkpoint_id=fingerprint(job["load_adapter"]) if job["load_adapter"] else prepared["base_fingerprint"],
                              source="local_model_generation")

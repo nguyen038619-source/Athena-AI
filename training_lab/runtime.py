@@ -11,6 +11,7 @@ import random
 import shutil
 import time
 from .contracts import read, digest, fingerprint
+from .formatting import FORMAT, MAX_NEW_TOKENS
 from .storage import atomic
 from .model_artifacts import validate_adapter
 
@@ -132,12 +133,13 @@ def peft_model(base, hp, seed, memory_bytes, adapter=None, training=False):
     torch.manual_seed(seed)
     tokenizer = AutoTokenizer.from_pretrained(base, local_files_only=True, trust_remote_code=False)
     if tokenizer.pad_token_id is None: tokenizer.pad_token = tokenizer.eos_token
-    dtype = torch.float32 if hp["device"] == "cpu" else torch.float16
+    if hp["device"] == "cuda" and not torch.cuda.is_available(): raise ValueError("CUDA_UNAVAILABLE")
+    dtype = torch.float32 if hp["device"] == "cpu" else torch.bfloat16 if torch.cuda.is_bf16_supported() else torch.float16
     if hp["device"] == "cuda":
-        if not torch.cuda.is_available(): raise ValueError("CUDA_UNAVAILABLE")
         torch.cuda.set_per_process_memory_fraction(min(1.0, memory_bytes/torch.cuda.get_device_properties(0).total_memory))
     model = AutoModelForCausalLM.from_pretrained(base, local_files_only=True, trust_remote_code=False,
-                                               use_safetensors=True, torch_dtype=dtype).to(hp["device"])
+                                               use_safetensors=True, torch_dtype=dtype,
+                                               device_map={"": hp["device"]})  # Straight to the GPU: no second copy in RAM.
     if adapter: model = PeftModel.from_pretrained(model, adapter, is_trainable=training, local_files_only=True)
     elif training:
         # Keep adapters in fp32 for stable unscaled AdamW updates on fp16 bases.
@@ -146,6 +148,10 @@ def peft_model(base, hp, seed, memory_bytes, adapter=None, training=False):
     if training:
         for parameter in model.parameters():
             if parameter.requires_grad: parameter.data = parameter.data.float()
+        if hp["device"] == "cuda":
+            # Recompute activations instead of storing them, so an 8 GB card keeps headroom.
+            model.enable_input_require_grads(); model.config.use_cache = False
+            model.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
     return model, tokenizer
 
 
@@ -219,11 +225,14 @@ def train(job, emit, boundary):
         emit("student_loaded", {"trainable_parameters": trainable_count,
                                 "total_parameters": total_count,
                                 "tokenizer": str(tokenizer.name_or_path), "device": hp["device"]})
+        from .formatting import answer_ids, prompt_ids
+        if tokenizer.eos_token_id is None: raise ValueError("TOKENIZER_END_TOKEN_REQUIRED")
+        role = job.get("role", "student")
         optimizer = torch.optim.AdamW(parameters, lr=hp["learning_rate"])
         def encode(row):
             # Encode prefix and answer separately so masking cannot depend on a BPE boundary.
-            prefix = tokenizer(row["prompt"]+"\n", add_special_tokens=True)["input_ids"]
-            answer = tokenizer(row["answer"], add_special_tokens=False)["input_ids"]
+            prefix = prompt_ids(tokenizer, row["prompt"], role)
+            answer = answer_ids(tokenizer, row["answer"])
             ids = prefix+answer
             # A cut-off answer would silently become a wrong training target.
             if not answer or len(ids) > hp["sequence_length"]: raise ValueError("ANSWER_TRUNCATED")
@@ -270,7 +279,8 @@ def train(job, emit, boundary):
                 "dataset_hash": job["dataset_hash"], "parameters_changed": changed, "steps": hp["steps"], "tokens": tokens,
                 "elapsed_seconds": time.monotonic()-started, "seed": cfg["seed"], "fixture": cfg["mode"] == "fixture",
                 "dependencies": environment()["dependencies"], "hyperparameters": hp,
-                "adapter_fingerprint": fingerprint(out), "decoding": {"do_sample": False, "max_new_tokens": 128}}
+                "adapter_fingerprint": fingerprint(out), "text_format": "fixture-newline" if cfg["mode"] == "fixture" else FORMAT,
+                "decoding": {"do_sample": False, "max_new_tokens": 128 if cfg["mode"] == "fixture" else MAX_NEW_TOKENS}}
     manifest["training_controls"] = controls
     manifest["token_definition"] = "answer_characters" if cfg["mode"] == "fixture" else "nonpadding_prompt_and_answer_tokens"
     manifest.update(trainable_parameters=trainable_count, total_parameters=total_count, reload_verified=False,
@@ -294,10 +304,12 @@ def generator(job):
             return output
         return fixture_generate
     import torch
+    from .formatting import prompt_ids
     model, tokenizer = peft_model(job["base"], hp, cfg["seed"], cfg["budget"]["max_memory_bytes"], adapter=adapter)
     model.eval()
-    def generate(prompt, max_new_tokens=128):
-        inputs = tokenizer(prompt+"\n", return_tensors="pt").to(hp["device"])
+    def generate(prompt, max_new_tokens=MAX_NEW_TOKENS):
+        ids = torch.tensor([prompt_ids(tokenizer, prompt, job.get("role", "student"))], device=hp["device"])
+        inputs = {"input_ids": ids, "attention_mask": torch.ones_like(ids)}
         if inputs["input_ids"].shape[1] > hp["sequence_length"]: raise ValueError("PROMPT_EXCEEDS_SEQUENCE_LENGTH")
         with torch.no_grad():
             output = model.generate(**inputs, do_sample=False, max_new_tokens=max_new_tokens, pad_token_id=tokenizer.pad_token_id)

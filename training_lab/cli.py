@@ -149,6 +149,9 @@ def main(argv=None):
     init = sub.add_parser("init-fixture"); init.add_argument("--workspace", required=True)
     smoke = sub.add_parser("fixture-smoke"); smoke.add_argument("--workspace", required=True)
     dry = sub.add_parser("dry-run"); dry.add_argument("--workspace", required=True)
+    for name in ("pc-check", "pc-train"):
+        p = sub.add_parser(name); p.add_argument("--workspace", required=True); p.add_argument("--image", required=True)
+        if name == "pc-train": p.add_argument("--confirm", default="", help="Owner approval: type TRAIN to allow real weight updates")
     for name in PIPELINE_CONFIG:
         p = sub.add_parser(name); p.add_argument("--config", required=name != "readiness")
     for name in ("controller-status", "controller-events", "controller-approve", "controller-start", "controller-evaluate", "controller-promote", "controller-cancel", "session", "session-cancel"):
@@ -178,6 +181,11 @@ def main(argv=None):
     try:
         if args.command == "init-fixture": result = fixture_init(args.workspace)
         elif args.command == "dry-run": result = dry_run(args.workspace)
+        elif args.command in {"pc-check", "pc-train"}:
+            from . import pc_training
+            result = pc_training.check(args.workspace, args.image) if args.command == "pc-check" else pc_training.run(args.workspace, args.image, args.confirm)
+            print(json.dumps(result, indent=2, allow_nan=False))
+            return 0 if result["status"] in {"ready", "complete"} else 1
         elif args.command in PIPELINE_CONFIG or args.command.startswith(("controller-", "session", "final-")): result = pipeline_request(args)
         elif args.command == "fixture-smoke":
             # A real backward/update/reload test. Deliberately bypasses the experiment

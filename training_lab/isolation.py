@@ -22,6 +22,7 @@ class DockerRunner:
         self.image = image
         self.namespace = namespace or uuid.uuid4().hex
         self._capability = IsolationCapability(False, "docker", None, frozenset(), "ISOLATION_NOT_PROBED")
+        self.startup_seconds = 0.0
 
     def flags(self, name, limits):
         return ["docker", "run", "--pull=never", "--name", name, "--network=none", "--read-only",
@@ -38,7 +39,7 @@ class DockerRunner:
         try:
             if not shutil.which("docker") or not isinstance(self.image, str) or not re.fullmatch(r"sha256:[0-9a-f]{64}", self.image):
                 raise ValueError(reason)
-            info = json.loads(subprocess.check_output(["docker", "info", "--format", "{{json .}}"], timeout=5, stderr=subprocess.DEVNULL))
+            info = json.loads(subprocess.check_output(["docker", "info", "--format", "{{json .}}"], timeout=15, stderr=subprocess.DEVNULL))
             if info.get("OSType") != "linux" or not any("seccomp" in v for v in info.get("SecurityOptions", [])):
                 raise ValueError("DOCKER_SECCOMP_REQUIRED")
             subprocess.run(["docker", "image", "inspect", self.image], check=True, timeout=5, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
@@ -55,11 +56,13 @@ except OSError: pass
 assert not os.path.exists('/var/run/docker.sock')
 print('ISOLATION_PROBE_OK')
 """
-            name = "athena-probe-" + uuid.uuid4().hex
+            name = "athena-probe-" + uuid.uuid4().hex; started = time.monotonic()
             try:
                 result = subprocess.run(self.flags(name, limits)+["--entrypoint=python3", self.image, "-I", "-c", code],
                                         capture_output=True, timeout=15)
                 if result.returncode or result.stdout.strip() != b"ISOLATION_PROBE_OK": raise ValueError("ISOLATION_PROBE_FAILED")
+                # Container start-up is not the program's fault: allow twice the measured cost, at most 10 s.
+                self.startup_seconds = min(10.0, 2*(time.monotonic()-started))
             finally: self.remove(name)
             self._capability = IsolationCapability(True, "docker-python", str(info.get("ServerVersion")), REQUIRED_GUARANTEES)
         except (OSError, subprocess.SubprocessError, ValueError) as error:
@@ -108,7 +111,7 @@ print('ISOLATION_PROBE_OK')
             while proc.poll() is None:
                 if cancel is not None and cancel.is_set(): verdict, reason = "inconclusive", "CANCELLED"; break
                 if too_much.is_set(): verdict = "output_limit"; break
-                if time.monotonic()-started > limits.time_seconds: verdict = "timeout"; break
+                if time.monotonic()-started > limits.time_seconds+self.startup_seconds: verdict = "timeout"; break
                 time.sleep(0.01)
             if proc.poll() is None: self.remove(name); proc.kill()
             proc.wait(timeout=5)
@@ -116,6 +119,8 @@ print('ISOLATION_PROBE_OK')
             if too_much.is_set(): verdict = "output_limit"
             if verdict == "accepted" and proc.returncode:
                 verdict = "runtime_error" if proc.returncode not in {125, 126, 127} else "infrastructure_error"
+                if proc.returncode == 152: verdict = "timeout"  # SIGXCPU: the CPU-time limit still applies in full.
+                elif proc.returncode == 137: reason = "CPU_OR_MEMORY_LIMIT_KILLED"
             return CapturedRun(RunResult(verdict, exit_status=proc.returncode, wall_seconds=time.monotonic()-started,
                                          output_truncated=too_much.is_set(), reason=reason), bytes(output))
         finally:
