@@ -1,0 +1,176 @@
+{
+  "base": {
+    "rows": [
+      {
+        "goal": "Get better at classifier accuracy without sacrificing gradient computation.",
+        "label": "A",
+        "choice": "A"
+      },
+      {
+        "goal": "Keep our gradient computation scores steady as we train classifier accuracy.",
+        "label": "A",
+        "choice": "A"
+      },
+      {
+        "goal": "Practice classifier accuracy. Protect gradient computation from forgetting.",
+        "label": "A",
+        "choice": "A"
+      },
+      {
+        "goal": "Make the model better at gradient computation.",
+        "label": "E",
+        "choice": "A"
+      },
+      {
+        "goal": "Get better at sample statistics without sacrificing regression loss.",
+        "label": "B",
+        "choice": "D"
+      },
+      {
+        "goal": "Keep our regression loss scores steady as we train sample statistics.",
+        "label": "B",
+        "choice": "B"
+      },
+      {
+        "goal": "Practice sample statistics. Protect regression loss from forgetting.",
+        "label": "B",
+        "choice": "B"
+      },
+      {
+        "goal": "Make the model better at regression loss.",
+        "label": "E",
+        "choice": "B"
+      },
+      {
+        "goal": "Get better at gradient computation without sacrificing classifier accuracy.",
+        "label": "C",
+        "choice": "A"
+      },
+      {
+        "goal": "Keep our classifier accuracy scores steady as we train gradient computation.",
+        "label": "C",
+        "choice": "C"
+      },
+      {
+        "goal": "Practice gradient computation. Protect classifier accuracy from forgetting.",
+        "label": "C",
+        "choice": "A"
+      },
+      {
+        "goal": "Make the model better at classifier accuracy.",
+        "label": "E",
+        "choice": "C"
+      },
+      {
+        "goal": "Get better at regression loss without sacrificing sample statistics.",
+        "label": "D",
+        "choice": "B"
+      },
+      {
+        "goal": "Keep our sample statistics scores steady as we train regression loss.",
+        "label": "D",
+        "choice": "D"
+      },
+      {
+        "goal": "Practice regression loss. Protect sample statistics from forgetting.",
+        "label": "D",
+        "choice": "D"
+      },
+      {
+        "goal": "Make the model better at sample statistics.",
+        "label": "E",
+        "choice": "D"
+      }
+    ],
+    "correct": 8,
+    "goal": "Improve gradient calculations without losing classification skills.",
+    "choice": "A"
+  },
+  "trained": {
+    "rows": [
+      {
+        "goal": "Get better at classifier accuracy without sacrificing gradient computation.",
+        "label": "A",
+        "choice": "A"
+      },
+      {
+        "goal": "Keep our gradient computation scores steady as we train classifier accuracy.",
+        "label": "A",
+        "choice": "A"
+      },
+      {
+        "goal": "Practice classifier accuracy. Protect gradient computation from forgetting.",
+        "label": "A",
+        "choice": "A"
+      },
+      {
+        "goal": "Make the model better at gradient computation.",
+        "label": "E",
+        "choice": "E"
+      },
+      {
+        "goal": "Get better at sample statistics without sacrificing regression loss.",
+        "label": "B",
+        "choice": "B"
+      },
+      {
+        "goal": "Keep our regression loss scores steady as we train sample statistics.",
+        "label": "B",
+        "choice": "B"
+      },
+      {
+        "goal": "Practice sample statistics. Protect regression loss from forgetting.",
+        "label": "B",
+        "choice": "B"
+      },
+      {
+        "goal": "Make the model better at regression loss.",
+        "label": "E",
+        "choice": "B"
+      },
+      {
+        "goal": "Get better at gradient computation without sacrificing classifier accuracy.",
+        "label": "C",
+        "choice": "A"
+      },
+      {
+        "goal": "Keep our classifier accuracy scores steady as we train gradient computation.",
+        "label": "C",
+        "choice": "C"
+      },
+      {
+        "goal": "Practice gradient computation. Protect classifier accuracy from forgetting.",
+        "label": "C",
+        "choice": "C"
+      },
+      {
+        "goal": "Make the model better at classifier accuracy.",
+        "label": "E",
+        "choice": "E"
+      },
+      {
+        "goal": "Get better at regression loss without sacrificing sample statistics.",
+        "label": "D",
+        "choice": "B"
+      },
+      {
+        "goal": "Keep our sample statistics scores steady as we train regression loss.",
+        "label": "D",
+        "choice": "D"
+      },
+      {
+        "goal": "Practice regression loss. Protect sample statistics from forgetting.",
+        "label": "D",
+        "choice": "D"
+      },
+      {
+        "goal": "Make the model better at sample statistics.",
+        "label": "E",
+        "choice": "E"
+      }
+    ],
+    "correct": 13,
+    "goal": "Improve gradient calculations without losing classification skills.",
+    "choice": "C"
+  }
+}

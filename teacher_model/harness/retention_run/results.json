@@ -1,0 +1,125 @@
+{
+  "plan": {
+    "skill_ids": [
+      "gradients"
+    ],
+    "evidence_ids": [
+      "baseline"
+    ],
+    "hyperparameters": {
+      "steps": 160,
+      "rank": 16,
+      "learning_rate": 0.001
+    },
+    "rationale": "Prompt and development results supplied to Qwen. Curriculum focus: gradients."
+  },
+  "protected_skill": "classification",
+  "curve": [
+    {
+      "step": 20,
+      "loss": 0.28644487261772156,
+      "drift": 0.02926509827375412
+    },
+    {
+      "step": 40,
+      "loss": 0.26276063919067383,
+      "drift": 0.02873794175684452
+    },
+    {
+      "step": 60,
+      "loss": 0.2522701919078827,
+      "drift": 0.03463899716734886
+    },
+    {
+      "step": 80,
+      "loss": 0.23391425609588623,
+      "drift": 0.03407595679163933
+    },
+    {
+      "step": 100,
+      "loss": 0.21402524411678314,
+      "drift": 0.051274437457323074
+    },
+    {
+      "step": 120,
+      "loss": 0.19721823930740356,
+      "drift": 0.04308467358350754
+    },
+    {
+      "step": 140,
+      "loss": 0.1749088168144226,
+      "drift": 0.04855993762612343
+    },
+    {
+      "step": 160,
+      "loss": 0.16430626809597015,
+      "drift": 0.04785595461726189
+    }
+  ],
+  "guided": {
+    "tasks": 2,
+    "cases": 9994,
+    "skills": {
+      "gradients": [
+        0,
+        4
+      ],
+      "errors": [
+        0,
+        1
+      ],
+      "classification": [
+        2,
+        2
+      ],
+      "statistics": [
+        0,
+        5
+      ]
+    }
+  },
+  "guided_second": {
+    "tasks": 4,
+    "cases": 17817,
+    "skills": {
+      "gradients": [
+        2,
+        4
+      ],
+      "errors": [
+        0,
+        1
+      ],
+      "classification": [
+        0,
+        2
+      ],
+      "statistics": [
+        2,
+        5
+      ]
+    }
+  },
+  "protected": {
+    "tasks": 4,
+    "cases": 17834,
+    "skills": {
+      "gradients": [
+        2,
+        4
+      ],
+      "errors": [
+        0,
+        1
+      ],
+      "classification": [
+        1,
+        2
+      ],
+      "statistics": [
+        1,
+        5
+      ]
+    }
+  }
+}

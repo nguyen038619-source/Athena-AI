@@ -1,0 +1,437 @@
+{
+  "base": {
+    "rows": [
+      {
+        "goal": "Train on prediction errors and make sure our gradient descent performance does not drop.",
+        "label": "A",
+        "choice": "B"
+      },
+      {
+        "goal": "Gradient descent should stay intact as we get better at prediction errors.",
+        "label": "A",
+        "choice": "A"
+      },
+      {
+        "goal": "Train on classification accuracy and make sure our gradient descent performance does not drop.",
+        "label": "A",
+        "choice": "A"
+      },
+      {
+        "goal": "Gradient descent should stay intact as we get better at classification accuracy.",
+        "label": "A",
+        "choice": "A"
+      },
+      {
+        "goal": "Train on statistics and make sure our gradient descent performance does not drop.",
+        "label": "A",
+        "choice": "A"
+      },
+      {
+        "goal": "Gradient descent should stay intact as we get better at statistics.",
+        "label": "A",
+        "choice": "A"
+      },
+      {
+        "goal": "Could we study gradient descent next?",
+        "label": "E",
+        "choice": "A"
+      },
+      {
+        "goal": "Train on gradient descent and make sure our prediction errors performance does not drop.",
+        "label": "B",
+        "choice": "B"
+      },
+      {
+        "goal": "Prediction errors should stay intact as we get better at gradient descent.",
+        "label": "B",
+        "choice": "B"
+      },
+      {
+        "goal": "Train on classification accuracy and make sure our prediction errors performance does not drop.",
+        "label": "B",
+        "choice": "B"
+      },
+      {
+        "goal": "Prediction errors should stay intact as we get better at classification accuracy.",
+        "label": "B",
+        "choice": "B"
+      },
+      {
+        "goal": "Train on statistics and make sure our prediction errors performance does not drop.",
+        "label": "B",
+        "choice": "B"
+      },
+      {
+        "goal": "Prediction errors should stay intact as we get better at statistics.",
+        "label": "B",
+        "choice": "B"
+      },
+      {
+        "goal": "Could we study prediction errors next?",
+        "label": "E",
+        "choice": "B"
+      },
+      {
+        "goal": "Train on gradient descent and make sure our classification accuracy performance does not drop.",
+        "label": "C",
+        "choice": "A"
+      },
+      {
+        "goal": "Classification accuracy should stay intact as we get better at gradient descent.",
+        "label": "C",
+        "choice": "C"
+      },
+      {
+        "goal": "Train on prediction errors and make sure our classification accuracy performance does not drop.",
+        "label": "C",
+        "choice": "B"
+      },
+      {
+        "goal": "Classification accuracy should stay intact as we get better at prediction errors.",
+        "label": "C",
+        "choice": "C"
+      },
+      {
+        "goal": "Train on statistics and make sure our classification accuracy performance does not drop.",
+        "label": "C",
+        "choice": "E"
+      },
+      {
+        "goal": "Classification accuracy should stay intact as we get better at statistics.",
+        "label": "C",
+        "choice": "C"
+      },
+      {
+        "goal": "Could we study classification accuracy next?",
+        "label": "E",
+        "choice": "C"
+      },
+      {
+        "goal": "Train on gradient descent and make sure our statistics performance does not drop.",
+        "label": "D",
+        "choice": "A"
+      },
+      {
+        "goal": "Statistics should stay intact as we get better at gradient descent.",
+        "label": "D",
+        "choice": "D"
+      },
+      {
+        "goal": "Train on prediction errors and make sure our statistics performance does not drop.",
+        "label": "D",
+        "choice": "B"
+      },
+      {
+        "goal": "Statistics should stay intact as we get better at prediction errors.",
+        "label": "D",
+        "choice": "D"
+      },
+      {
+        "goal": "Train on classification accuracy and make sure our statistics performance does not drop.",
+        "label": "D",
+        "choice": "C"
+      },
+      {
+        "goal": "Statistics should stay intact as we get better at classification accuracy.",
+        "label": "D",
+        "choice": "D"
+      },
+      {
+        "goal": "Could we study statistics next?",
+        "label": "E",
+        "choice": "D"
+      }
+    ],
+    "correct": 17
+  },
+  "replay_first": {
+    "rows": [
+      {
+        "goal": "Train on prediction errors and make sure our gradient descent performance does not drop.",
+        "label": "A",
+        "choice": "B"
+      },
+      {
+        "goal": "Gradient descent should stay intact as we get better at prediction errors.",
+        "label": "A",
+        "choice": "A"
+      },
+      {
+        "goal": "Train on classification accuracy and make sure our gradient descent performance does not drop.",
+        "label": "A",
+        "choice": "C"
+      },
+      {
+        "goal": "Gradient descent should stay intact as we get better at classification accuracy.",
+        "label": "A",
+        "choice": "A"
+      },
+      {
+        "goal": "Train on statistics and make sure our gradient descent performance does not drop.",
+        "label": "A",
+        "choice": "A"
+      },
+      {
+        "goal": "Gradient descent should stay intact as we get better at statistics.",
+        "label": "A",
+        "choice": "A"
+      },
+      {
+        "goal": "Could we study gradient descent next?",
+        "label": "E",
+        "choice": "E"
+      },
+      {
+        "goal": "Train on gradient descent and make sure our prediction errors performance does not drop.",
+        "label": "B",
+        "choice": "B"
+      },
+      {
+        "goal": "Prediction errors should stay intact as we get better at gradient descent.",
+        "label": "B",
+        "choice": "B"
+      },
+      {
+        "goal": "Train on classification accuracy and make sure our prediction errors performance does not drop.",
+        "label": "B",
+        "choice": "C"
+      },
+      {
+        "goal": "Prediction errors should stay intact as we get better at classification accuracy.",
+        "label": "B",
+        "choice": "B"
+      },
+      {
+        "goal": "Train on statistics and make sure our prediction errors performance does not drop.",
+        "label": "B",
+        "choice": "D"
+      },
+      {
+        "goal": "Prediction errors should stay intact as we get better at statistics.",
+        "label": "B",
+        "choice": "D"
+      },
+      {
+        "goal": "Could we study prediction errors next?",
+        "label": "E",
+        "choice": "E"
+      },
+      {
+        "goal": "Train on gradient descent and make sure our classification accuracy performance does not drop.",
+        "label": "C",
+        "choice": "C"
+      },
+      {
+        "goal": "Classification accuracy should stay intact as we get better at gradient descent.",
+        "label": "C",
+        "choice": "C"
+      },
+      {
+        "goal": "Train on prediction errors and make sure our classification accuracy performance does not drop.",
+        "label": "C",
+        "choice": "C"
+      },
+      {
+        "goal": "Classification accuracy should stay intact as we get better at prediction errors.",
+        "label": "C",
+        "choice": "C"
+      },
+      {
+        "goal": "Train on statistics and make sure our classification accuracy performance does not drop.",
+        "label": "C",
+        "choice": "D"
+      },
+      {
+        "goal": "Classification accuracy should stay intact as we get better at statistics.",
+        "label": "C",
+        "choice": "C"
+      },
+      {
+        "goal": "Could we study classification accuracy next?",
+        "label": "E",
+        "choice": "E"
+      },
+      {
+        "goal": "Train on gradient descent and make sure our statistics performance does not drop.",
+        "label": "D",
+        "choice": "A"
+      },
+      {
+        "goal": "Statistics should stay intact as we get better at gradient descent.",
+        "label": "D",
+        "choice": "D"
+      },
+      {
+        "goal": "Train on prediction errors and make sure our statistics performance does not drop.",
+        "label": "D",
+        "choice": "D"
+      },
+      {
+        "goal": "Statistics should stay intact as we get better at prediction errors.",
+        "label": "D",
+        "choice": "D"
+      },
+      {
+        "goal": "Train on classification accuracy and make sure our statistics performance does not drop.",
+        "label": "D",
+        "choice": "C"
+      },
+      {
+        "goal": "Statistics should stay intact as we get better at classification accuracy.",
+        "label": "D",
+        "choice": "D"
+      },
+      {
+        "goal": "Could we study statistics next?",
+        "label": "E",
+        "choice": "E"
+      }
+    ],
+    "correct": 20
+  },
+  "replay": {
+    "rows": [
+      {
+        "goal": "Train on prediction errors and make sure our gradient descent performance does not drop.",
+        "label": "A",
+        "choice": "B"
+      },
+      {
+        "goal": "Gradient descent should stay intact as we get better at prediction errors.",
+        "label": "A",
+        "choice": "A"
+      },
+      {
+        "goal": "Train on classification accuracy and make sure our gradient descent performance does not drop.",
+        "label": "A",
+        "choice": "C"
+      },
+      {
+        "goal": "Gradient descent should stay intact as we get better at classification accuracy.",
+        "label": "A",
+        "choice": "A"
+      },
+      {
+        "goal": "Train on statistics and make sure our gradient descent performance does not drop.",
+        "label": "A",
+        "choice": "D"
+      },
+      {
+        "goal": "Gradient descent should stay intact as we get better at statistics.",
+        "label": "A",
+        "choice": "A"
+      },
+      {
+        "goal": "Could we study gradient descent next?",
+        "label": "E",
+        "choice": "E"
+      },
+      {
+        "goal": "Train on gradient descent and make sure our prediction errors performance does not drop.",
+        "label": "B",
+        "choice": "A"
+      },
+      {
+        "goal": "Prediction errors should stay intact as we get better at gradient descent.",
+        "label": "B",
+        "choice": "B"
+      },
+      {
+        "goal": "Train on classification accuracy and make sure our prediction errors performance does not drop.",
+        "label": "B",
+        "choice": "C"
+      },
+      {
+        "goal": "Prediction errors should stay intact as we get better at classification accuracy.",
+        "label": "B",
+        "choice": "B"
+      },
+      {
+        "goal": "Train on statistics and make sure our prediction errors performance does not drop.",
+        "label": "B",
+        "choice": "D"
+      },
+      {
+        "goal": "Prediction errors should stay intact as we get better at statistics.",
+        "label": "B",
+        "choice": "B"
+      },
+      {
+        "goal": "Could we study prediction errors next?",
+        "label": "E",
+        "choice": "E"
+      },
+      {
+        "goal": "Train on gradient descent and make sure our classification accuracy performance does not drop.",
+        "label": "C",
+        "choice": "C"
+      },
+      {
+        "goal": "Classification accuracy should stay intact as we get better at gradient descent.",
+        "label": "C",
+        "choice": "C"
+      },
+      {
+        "goal": "Train on prediction errors and make sure our classification accuracy performance does not drop.",
+        "label": "C",
+        "choice": "C"
+      },
+      {
+        "goal": "Classification accuracy should stay intact as we get better at prediction errors.",
+        "label": "C",
+        "choice": "C"
+      },
+      {
+        "goal": "Train on statistics and make sure our classification accuracy performance does not drop.",
+        "label": "C",
+        "choice": "C"
+      },
+      {
+        "goal": "Classification accuracy should stay intact as we get better at statistics.",
+        "label": "C",
+        "choice": "C"
+      },
+      {
+        "goal": "Could we study classification accuracy next?",
+        "label": "E",
+        "choice": "E"
+      },
+      {
+        "goal": "Train on gradient descent and make sure our statistics performance does not drop.",
+        "label": "D",
+        "choice": "D"
+      },
+      {
+        "goal": "Statistics should stay intact as we get better at gradient descent.",
+        "label": "D",
+        "choice": "D"
+      },
+      {
+        "goal": "Train on prediction errors and make sure our statistics performance does not drop.",
+        "label": "D",
+        "choice": "D"
+      },
+      {
+        "goal": "Statistics should stay intact as we get better at prediction errors.",
+        "label": "D",
+        "choice": "D"
+      },
+      {
+        "goal": "Train on classification accuracy and make sure our statistics performance does not drop.",
+        "label": "D",
+        "choice": "C"
+      },
+      {
+        "goal": "Statistics should stay intact as we get better at classification accuracy.",
+        "label": "D",
+        "choice": "D"
+      },
+      {
+        "goal": "Could we study statistics next?",
+        "label": "E",
+        "choice": "E"
+      }
+    ],
+    "correct": 21
+  }
+}
