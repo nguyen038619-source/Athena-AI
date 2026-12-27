@@ -13,8 +13,8 @@ a repository or runs its install/build scripts.
 from training_lab.agent_tools import Actor, ToolScope, ToolRouter, AgentSession
 
 actor = Actor.from_dict({
-    "actor_type": "codex_operator_surrogate",
-    "actor_id": "codex-operator",
+    "actor_type": "operator_surrogate",
+    "actor_id": "operator-surrogate",
     "model_id": None,
 })
 router = ToolRouter(lab, actor, scope=approved_tool_scope, acquirer=approved_acquirer,
@@ -24,7 +24,7 @@ result = session.invoke("inspect_student", {"model_id": registered_student_id})
 ```
 
 `Actor` has exactly `actor_type`, `actor_id` and `model_id`. The supported types
-are `local_controller`, `user_manual` and `codex_operator_surrogate`. A local
+are `local_controller`, `user_manual` and `operator_surrogate`. A local
 controller requires a registered controller identity, authorized artifact and
 available runtime dependencies. Operator actors cannot claim a local model ID.
 The surrogate is explicitly an external coding-tool operator, not a trained

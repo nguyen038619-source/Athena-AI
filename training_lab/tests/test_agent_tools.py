@@ -173,7 +173,7 @@ class AgentToolTests(unittest.TestCase):
         fixture_init(self.root)
         self.lab = Supervisor(self.root/"state", self.root/"models", self.root/"data", self.root/"evaluation")
         self.lab.register(read(self.root/"register.json"))
-        self.actor = {"actor_type": "codex_operator_surrogate", "actor_id": "codex-operator", "model_id": None}
+        self.actor = {"actor_type": "operator_surrogate", "actor_id": "operator-surrogate", "model_id": None}
         self.tool_scope = {"tools": sorted(TOOLS), "model_ids": ["fixture-student"], "run_ids": [], "allow_inline_code": True}
 
     def tearDown(self): self.lab.close(); self.lab.store.db.close(); self.temp.cleanup()
@@ -185,7 +185,7 @@ class AgentToolTests(unittest.TestCase):
             with self.assertRaises(ValueError): Actor.from_dict(invalid)
         router = self.router(); result = AgentSession(router).invoke("inspect_student", {"model_id": "fixture-student"})
         self.assertEqual(result["status"], "completed")
-        self.assertEqual(result["actor"]["actor_type"], "codex_operator_surrogate")
+        self.assertEqual(result["actor"]["actor_type"], "operator_surrogate")
         self.assertFalse(result["weights_changed"]); self.assertFalse(result["training_eligible"])
         self.assertEqual([e["type"] for e in router.events], ["tool_call_requested", "tool_call_completed"])
 
@@ -239,7 +239,7 @@ class AgentToolTests(unittest.TestCase):
         result = AgentSession(router).run(controller, objective="Inspect the student")
         self.assertEqual(result["status"], "completed"); self.assertEqual(result["steps"], 2)
         self.assertEqual(len(result["results"]), 1); self.assertEqual(len(calls), 2)
-        self.assertEqual(result["actor"]["actor_type"], "codex_operator_surrogate")
+        self.assertEqual(result["actor"]["actor_type"], "operator_surrogate")
 
     def test_hidden_reasoning_field_rejected_and_never_logged(self):
         router = self.router()

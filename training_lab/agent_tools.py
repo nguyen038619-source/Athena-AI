@@ -12,7 +12,7 @@ from .contracts import VERSION, bounded, canonical, fields, identifier, validate
 
 TOOLS = frozenset({"list_models", "inspect_student", "inspect_controller", "analyze_code", "inspect_hardware_snapshot",
                    "query_capability_profile", "inspect_impression", "acquire_sources", "validate_training_plan", "analyze_experiment"})
-ACTORS = frozenset({"local_controller", "user_manual", "codex_operator_surrogate"})
+ACTORS = frozenset({"local_controller", "user_manual", "operator_surrogate"})
 
 
 @dataclass(frozen=True)

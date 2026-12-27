@@ -16,7 +16,7 @@ measured before/after evaluation, not invented improvement claims.
 
 ## What the owner asked for (condensed prompts, 2026-12-27)
 
-1. Continue Codex's master pre-training work and check the README matches the code.
+1. Continue the master pre-training work and check the README matches the code.
 2. Push it, then merge into `main`. Work from `main` now.
 3. Free cloud options were considered, then dropped: train on the owner's Windows PC.
 4. Make the pipeline around the model ready to act as a training agent, and put all

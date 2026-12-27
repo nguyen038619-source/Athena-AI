@@ -2,7 +2,7 @@
 
 Scope: implement infrastructure, prepare/review datasets/configurations, and
 exercise tools before the owner's model-training session. No production student
-or specialist-controller fine tuning is authorized during this pass. Codex tool
+or specialist-controller fine tuning is authorized during this pass. Tool
 trials are attributed to an external operator surrogate, not a trained ATHENA
 model, and never automatically become training examples.
 
@@ -39,8 +39,8 @@ exercises must remain distinguishable from real model or coding benchmarks.
 
 ## Delivered
 
-Codex implemented the three worker modules and the first coordinator pass. Claude Code
-then integrated them on `coord/master-pipeline-pretraining`, wired the API, both CLIs
+The three worker modules and first coordinator pass were integrated on
+`coord/master-pipeline-pretraining`. That work wired the API, both CLIs
 and one additive UI panel, and added controller promotion, the development suite, the
 dry run and the target-PC templates.
 

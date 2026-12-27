@@ -22,7 +22,7 @@ for normal commits. Never force-add raw chats or upload them without an explicit
 request. Consequently a cloud checkout receives the handoff after it is pushed,
 not the private transcript archive.
 
-Capture public messages using `codex_app.list_threads` / `read_thread`, only for
+Capture public messages using the host app's `list_threads` / `read_thread` tools, only for
 the ATHENA project or explicitly authorized conversation IDs. Paginate both
 `page.nextCursor` (turns) and `nextItemCursor` (items); item-page responses have
 top-level `items` and `turnId`. Whitelist `userMessage` and `agentMessage` with
