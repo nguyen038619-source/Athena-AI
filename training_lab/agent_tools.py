@@ -103,9 +103,10 @@ class ToolRouter:
         if model.get("role") not in {"teacher", "controller"}: raise ValueError("LOCAL_CONTROLLER_ROLE_REQUIRED")
         if model.get("backend") != "local_peft": raise ValueError("LOCAL_CONTROLLER_RUNTIME_UNAVAILABLE")
         try:
-            from .model_artifacts import inspect_model
+            from .model_artifacts import inspect_model, resolve_controller
             from .contracts import beneath
             inspect_model(beneath(self.lab.model_root, model["path"]), expected_fingerprint=model["fingerprint"])
+            if model.get("kind", "base") != "base": resolve_controller(self.lab.store, model, self.lab.model_root)
         except (OSError, ValueError, KeyError) as error: raise ValueError("LOCAL_CONTROLLER_ARTIFACT_UNAVAILABLE") from error
         if any(importlib.util.find_spec(name) is None for name in ("torch", "transformers", "peft")):
             raise ValueError("LOCAL_CONTROLLER_DEPENDENCY_UNAVAILABLE")

@@ -75,9 +75,13 @@ Response Gateway::route(const GatewayRequest &request, const std::string &id) {
     if (request.path.rfind("/v1/training-lab", 0) == 0) {
         if (request.method != "GET" && request.method != "POST")
             throw ApiError(405, "METHOD_NOT_ALLOWED", "Training Lab supports GET and POST.");
-        require_scope(identity, request.method == "GET" || request.path.find("/knowledge/") != std::string::npos
+        require_scope(identity, request.method == "GET" || request.path.rfind("/v1/training-lab/knowledge/", 0) == 0
                                     ? "lab:read" : "lab:operate");
-        if (request.path.ends_with("/approve")) require_scope(identity, "lab:approve");
+        // Controller weight updates and one-shot sealed tests need the owner's approval permission.
+        const bool controller_start = request.path.rfind("/v1/training-lab/controller/", 0) == 0 &&
+                                      request.path.ends_with("/start");
+        if (request.path.ends_with("/approve") || request.path.ends_with("/final-evaluate") || controller_start)
+            require_scope(identity, "lab:approve");
         if (request.path.ends_with("/promote")) require_scope(identity, "lab:promote");
         if (request.method == "POST" && request.path == "/v1/training-lab/models")
             require_scope(identity, "models:write");

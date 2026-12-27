@@ -6,7 +6,11 @@ def _generate_json(job, prompt):
     from .runtime import peft_model
     import torch
     hp = job["config"]["hyperparameters"]
-    model, tokenizer = peft_model(job["teacher_base"], hp, job["config"]["seed"], job["config"]["budget"]["max_memory_bytes"])
+    adapter = job.get("teacher_adapter")
+    if adapter:
+        from .contracts import fingerprint
+        if fingerprint(adapter) != job["teacher_adapter_fingerprint"]: raise ValueError("CONTROLLER_CANDIDATE_CHANGED")
+    model, tokenizer = peft_model(job["teacher_base"], hp, job["config"]["seed"], job["config"]["budget"]["max_memory_bytes"], adapter=adapter)
     model.eval()
     if tokenizer.chat_template:
         prompt = tokenizer.apply_chat_template([{"role": "user", "content": prompt}], tokenize=False, add_generation_prompt=True)

@@ -23,6 +23,7 @@ def validate_input(data, cfg):
 def run(lab, run_id):
     from .research import OwnedSourceProvider, ExternalBranch, run_research, select_candidates
     from .contracts import read
+    from .model_artifacts import resolve_controller
     from .storage import atomic
     state = lab.store.get(run_id); cfg = state["manifest"]["config"]
     data = read(lab.store.path(run_id, "research/input.json"))
@@ -35,7 +36,7 @@ def run(lab, run_id):
         return value
     def proposal(payload, key, origin):
         if not cfg.get("teacher_id"): return deepcopy(data[key])
-        return lab._worker(run_id, "research_proposal", teacher_base=str(lab.model_root/state["manifest"]["teacher"]["path"]),
+        return lab._worker(run_id, "research_proposal", **resolve_controller(lab.store, state["manifest"]["teacher"], lab.model_root),
             research_payload=payload, candidate_template=data[key], branch_origin=origin,
             job_timeout_seconds=remaining(), generation_max_tokens=max(1, min(1024, budget.max_tokens//2)),
             development_evidence=lab.store.get(run_id).get("feedback", {}).get("baseline", {"status": "not_available"}))["candidate"]

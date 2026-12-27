@@ -27,6 +27,41 @@ class OwnerLock:
     def close(self): self.stream.close()
 
 
+def pipeline_route(lab, method, path, body):
+    """Pre-training operations. None means the path belongs to the run routes."""
+    service = lab.pipeline()
+    if path == "/readiness":
+        if method == "POST": return 200, service.readiness(body)
+        saved = lab.store.root/"readiness.json"
+        if not saved.is_file(): return 200, {"status": "not_available", "reason": "READINESS_NOT_RUN"}
+        from .contracts import read
+        return 200, read(saved)
+    if path == "/controller" and method == "GET": return 200, {"studies": service.studies()}
+    if method == "POST":
+        if path == "/datasets/prepare": return 200, service.prepare_data(body)
+        match = re.fullmatch(r"/datasets/(validate|manifest|export)", path)
+        if match: return 200, service.dataset(match[1], body)
+        if path == "/controller/prepare": return 201, service.controller().prepare(body)
+        if path == "/tools": return 200, service.tool_call(body)
+        if path == "/agent": return 202, service.start_agent(body)
+        if path == "/protected": return 201, service.protected().register(body)
+        match = re.fullmatch(r"/sessions/([A-Za-z0-9_-]{1,96})/cancel", path)
+        if match: fields(body, ()); return 200, service.cancel_session(match[1])
+        match = re.fullmatch(r"/controller/([A-Za-z0-9_-]{1,96})/(approve|start|evaluate|promote|cancel)", path)
+        if match: return 200, service.controller_action(match[1], match[2], body)
+        match = re.fullmatch(r"/runs/([A-Za-z0-9_-]{1,96})/final-evaluate", path)
+        if match: return 202, service.final_evaluate(match[1], body)
+        return None
+    match = re.fullmatch(r"/sessions/([A-Za-z0-9_-]{1,96})", path)
+    if match: return 200, service.session(match[1])
+    match = re.fullmatch(r"/controller/([A-Za-z0-9_-]{1,96})(?:/events/([0-9]{1,15}))?", path)
+    if match:
+        controller = service.controller()
+        if not (controller.root/match[1]/"status.json").is_file(): return 404, {"error": {"code": "CONTROLLER_STUDY_NOT_FOUND"}}
+        return 200, controller.events(match[1], int(match[2])) if match[2] else controller.status(match[1])
+    return None
+
+
 def route(lab, method, path, body):
     prefix = "/v1/training-lab"
     if path == prefix+"/status" and method == "GET":
@@ -41,6 +76,8 @@ def route(lab, method, path, body):
         fields(body, ("scope",)); return 200, lab.knowledge.profile(body["scope"])
     if path == prefix+"/knowledge/impression" and method == "POST":
         fields(body, ("evidence_id",)); return 200, lab.knowledge.impression(body["evidence_id"])
+    result = pipeline_route(lab, method, path[len(prefix):], body) if path.startswith(prefix+"/") else None
+    if result is not None: return result
     artifact_match = re.fullmatch(re.escape(prefix)+r"/runs/([A-Za-z0-9_-]{1,96})/artifact/([a-z-]+)", path)
     if artifact_match and method == "GET":
         run_id, artifact = artifact_match.groups(); lab.store.get(run_id)

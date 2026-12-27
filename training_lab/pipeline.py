@@ -97,6 +97,7 @@ class PipelineService:
         identifier(study_id)
         service = self.controller()
         if action == "approve": return service.approve(study_id, body)
+        if action == "promote": return service.promote(study_id, body)
         if action == "cancel": fields(body, ()); return service.cancel(study_id)
         if action == "start":
             fields(body, ("preparation_hash", "execute"))
@@ -136,6 +137,7 @@ class PipelineService:
     def start_agent(self, body):
         fields(body, ("run_id", "controller_id"), ("max_steps", "max_seconds"))
         from .agent_tools import Actor, ToolRouter, AgentSession
+        from .model_artifacts import resolve_controller
         run = self.lab.store.get(body["run_id"]); model = self.lab.store.model(body["controller_id"])
         if model.get("role") != "teacher" or model.get("backend") != "local_peft": raise ValueError("LOCAL_CONTROLLER_REQUIRED")
         max_steps = bounded(body.get("max_steps", 8), 1, 16, True); max_seconds = bounded(body.get("max_seconds", 60), 1, 300)
@@ -147,7 +149,7 @@ class PipelineService:
                 actor = Actor.from_dict({"actor_type": "local_controller", "actor_id": session_id, "model_id": body["controller_id"]})
                 session = AgentSession(ToolRouter(self.lab, actor), max_steps=max_steps, max_seconds=max_seconds, cancel=cancelled)
                 def callback(context):
-                    return self.lab._worker(body["run_id"], "agent_turn", teacher_base=str(beneath(self.lab.model_root, model["path"])),
+                    return self.lab._worker(body["run_id"], "agent_turn", **resolve_controller(self.lab.store, model, self.lab.model_root),
                         agent_context=context, job_timeout_seconds=max_seconds)["action"]
                 callback.model_id = body["controller_id"]
                 result = session.run(callback, objective=run["manifest"]["config"]["objective"], context={"run_id":body["run_id"]})

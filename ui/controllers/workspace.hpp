@@ -31,6 +31,7 @@ class Workspace : public Rml::EventListener {
     Json history_ = Json::array();
     std::optional<size_t> credential_count_;
     std::string lab_run_, lab_plan_id_, lab_plan_hash_;
+    std::string lab_study_, lab_study_hash_, lab_study_adapter_;
     unsigned long long lab_cursor_ = 0;
     Json lab_events_ = Json::array();
     bool lab_fetch_events_ = false;

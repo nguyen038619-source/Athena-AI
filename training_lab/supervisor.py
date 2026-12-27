@@ -14,7 +14,7 @@ from .contracts import (VERSION, PHASES, TERMINAL, config, fields, identifier, b
                         beneath, fingerprint, digest, read, loads, validate_plan)
 from .data import snapshot
 from .storage import Store, atomic, now
-from .limits import resident_bytes
+from .limits import directory_bytes, resident_bytes
 
 
 class Supervisor:
@@ -249,7 +249,7 @@ class Supervisor:
 
     def _budget(self, run, include_duration=True):
         cfg = run["manifest"]["config"]; path = self.store.path(run["run_id"])
-        if sum(p.stat().st_size for p in path.rglob("*") if p.is_file()) > cfg["budget"]["max_disk_bytes"]:
+        if directory_bytes(path) > cfg["budget"]["max_disk_bytes"]:
             raise ValueError("DISK_BUDGET_EXCEEDED")
         if include_duration and run.get("started_wall") and time.time()-run["started_wall"] > cfg["budget"]["max_seconds"]:
             raise ValueError("RUN_DURATION_BUDGET_EXCEEDED")
@@ -265,8 +265,9 @@ class Supervisor:
         resolved = resolve_student(self.store, cfg["model_id"], self.model_root, state_root=self.store.root)
         if resolved["starting_adapter_fingerprint"] != manifest["model"].get("starting_adapter_fingerprint"):
             raise ValueError("STARTING_ADAPTER_CHANGED")
-        if cfg.get("teacher_id") and fingerprint(beneath(self.model_root, manifest["teacher"]["path"])) != manifest["teacher"]["fingerprint"]:
-            raise ValueError("TEACHER_CHANGED")
+        if cfg.get("teacher_id"):
+            from .model_artifacts import resolve_controller
+            resolve_controller(self.store, manifest["teacher"], self.model_root)
         from .isolation import DockerRunner
         isolation = DockerRunner(self.image).probe()
         atomic(self.store.path(run_id, "control.json"), {"action": "run"})
@@ -340,7 +341,8 @@ class Supervisor:
         if cfg.get("teacher_id"):
             # Proposal inference runs after baseline inference has exited, before training.
             plan["direction"] = "local_teacher"
-            proposal = self._worker(run_id, "teacher", teacher_base=str(beneath(self.model_root, manifest["teacher"]["path"])),
+            from .model_artifacts import resolve_controller
+            proposal = self._worker(run_id, "teacher", **resolve_controller(self.store, manifest["teacher"], self.model_root),
                                     proposal_template=plan, proposal_evidence={"dataset": manifest["data"], "baseline_status": "recorded",
                                     "objective": cfg["objective"],
                                     "development_evidence": run.get("feedback", {}).get("baseline", {"status": "not_available"}),

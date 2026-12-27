@@ -10,7 +10,7 @@ from . import integrations
 from .contracts import canonical, digest, fields, identifier, loads, read, skill_identifier
 from .data import LICENSES
 from .storage import atomic
-from .dataset_fixtures import REVISION, TOPICS, controller_cases, student_cases
+from .dataset_fixtures import REVISION, TOPICS, controller_cases, development_tasks, student_cases
 
 VERSION = "2.0.0"
 ROLES = {"student", "controller"}
@@ -402,11 +402,15 @@ def prepare_demo(data_root, protected_root, *, runner=None, tokenizer=None, sequ
     _write_new(protected_root/"controller_records.json",cp);_write_new(protected_root/"student_records.json",sp)
     _write_new(protected_root/"controller_diagnostics.json",{"schema_version":"1.0.0","role":"controller","split":"protected_diagnostic","tasks":diagnostics})
     _write_new(protected_root/"student_diagnostics.json",{"schema_version":"1.0.0","tasks":student_diagnostics})
+    development={"schema_version":"1.0.0","tasks":development_tasks()}
+    if {t["family"] for t in development["tasks"]} & {r["family"] for r in student+protected_student}: raise ValueError("DEVELOPMENT_FAMILY_LEAKAGE")
+    _write_new(protected_root/"student_development.json",development)
     ce=export_dataset(cset,data_root/"controller/export.json",role="controller",protected=cp,tokenizer=tokenizer,sequence_length=sequence_length) if cqa["ready_for_export"] else None
     se=export_dataset(sset,data_root/"student/export.json",role="student",protected=sp,tokenizer=tokenizer,sequence_length=sequence_length) if sqa["ready_for_export"] else None
     manifest={"schema_version":VERSION,"source_revision":REVISION,"source_kind":"owned_synthetic","hypothetical":True,
               "controller":dict(dataset_manifest(cset),qa=cqa,export=ce,protected_count=len(protected_controller),protected_hash=digest(cp)),
               "student":dict(dataset_manifest(sset),qa=sqa,export=se,protected_count=len(protected_student),protected_hash=digest(sp)),
+              "student_development":{"tasks":len(development["tasks"]),"hash":digest(development),"use":"iterative_development_only"},
               "protected_root":str(protected_root),"limitations":["No real model training performed.","Controller scenarios are hypothetical and deterministic, not measured model outcomes.",
               "Unverified student reference solutions remain diagnostic-only until independently accepted by a verified isolated CodeJudge runner."]}
     _write_new(data_root/"manifest.json",manifest)

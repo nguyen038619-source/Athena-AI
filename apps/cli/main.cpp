@@ -66,6 +66,7 @@ int main(int argc, char **argv) {
     Options opts;
     std::string lab_config, lab_plan_id, lab_plan_hash;
     long long lab_after = 0;
+    bool lab_execute = false;
     hardware_palace::CliOptions hardware_options;
     auto *hardware = app.add_subcommand("hardware", "Local hardware graph, read-only counters and explicit characterization");
     hardware->fallthrough();
@@ -101,6 +102,28 @@ int main(int argc, char **argv) {
             item->add_option("--plan-hash", lab_plan_hash)->required();
         }
         if (command == "events") item->add_option("--after", lab_after)->check(CLI::NonNegativeNumber);
+    }
+    // Pre-training pipeline: name -> resource. A config file is the exact JSON request body.
+    static const std::map<std::string, std::string> pipeline_posts = {
+        {"readiness", "/readiness"}, {"data-prepare", "/datasets/prepare"}, {"data-validate", "/datasets/validate"},
+        {"data-manifest", "/datasets/manifest"}, {"data-export", "/datasets/export"},
+        {"controller-prepare", "/controller/prepare"}, {"tool", "/tools"}, {"agent", "/agent"},
+        {"protected-register", "/protected"}};
+    for (const auto &[name, resource] : pipeline_posts) {
+        auto *item = leaf(lab, name, "pipeline-" + name, "Pre-training pipeline via the authenticated gateway");
+        auto *option = item->add_option("--config", lab_config, "JSON request file");
+        if (name != "readiness") option->required();
+    }
+    leaf(lab, "controller-list", "pipeline-controller-list", "List controller studies");
+    for (const std::string name : {"controller-status", "controller-approve", "controller-start", "controller-evaluate",
+                                   "controller-promote", "controller-cancel", "session", "final-evaluate"}) {
+        auto *item = leaf(lab, name, "pipeline-" + name, "Pre-training pipeline via the authenticated gateway");
+        item->add_option("id", opts.id)->required();
+        if (name == "controller-approve" || name == "controller-start" || name == "controller-promote" || name == "final-evaluate")
+            item->add_option("--hash", lab_plan_hash, "Exact hash being approved")->required();
+        if (name == "final-evaluate") item->add_option("--protocol-id", lab_plan_id)->required();
+        if (name == "controller-start" || name == "final-evaluate")
+            item->add_flag("--execute", lab_execute, "Owner confirmation that this really runs");
     }
     leaf(cfg, "show", "config-show", "Show non-secret configuration");
     auto *set = leaf(cfg, "set", "config-set", "Set endpoint, project, environment or timeout");
@@ -246,7 +269,36 @@ int main(int argc, char **argv) {
             auto text = opts.data == "-" ? read_stdin() : opts.data;
             body = parse_payload(text);
         }
-        if (selected.rfind("lab-", 0) == 0) {
+        if (selected.rfind("pipeline-", 0) == 0) {
+            auto command = selected.substr(9);
+            path = "/v1/training-lab";
+            auto post = pipeline_posts.find(command);
+            if (post != pipeline_posts.end()) {
+                method = "POST"; path += post->second;
+                if (!lab_config.empty()) {
+                    std::ifstream input(lab_config, std::ios::binary);
+                    if (!input) throw ApiError(400, "INVALID_REQUEST", "Cannot read lab configuration.");
+                    std::string raw(65537, '\0'); input.read(raw.data(), raw.size()); raw.resize(input.gcount());
+                    body = parse_payload(raw);
+                }
+            } else if (command == "controller-list") path += "/controller";
+            else {
+                if (!std::regex_match(opts.id, std::regex("[A-Za-z0-9_-]{1,96}")))
+                    throw ApiError(400, "INVALID_REQUEST", "Invalid identifier.");
+                if (command == "session") path += "/sessions/" + opts.id;
+                else if (command == "final-evaluate") {
+                    method = "POST"; path += "/runs/" + opts.id + "/final-evaluate";
+                    body = {{"protocol_id", lab_plan_id}, {"expected_hash", lab_plan_hash}, {"execute", lab_execute}};
+                } else {
+                    auto verb = command.substr(11); // after "controller-"
+                    path += "/controller/" + opts.id;
+                    if (verb != "status") { method = "POST"; path += "/" + verb; }
+                    if (verb == "approve" || verb == "start") body = {{"preparation_hash", lab_plan_hash}};
+                    if (verb == "start") body["execute"] = lab_execute;
+                    if (verb == "promote") body = {{"adapter_fingerprint", lab_plan_hash}};
+                }
+            }
+        } else if (selected.rfind("lab-", 0) == 0) {
             auto command = selected.substr(4);
             path = "/v1/training-lab";
             if (command == "status") path += "/status";

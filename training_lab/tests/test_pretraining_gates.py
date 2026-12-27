@@ -33,6 +33,16 @@ class Gates(unittest.TestCase):
         self.assertTrue(sample["total_bytes"] is None or sample["total_bytes"] > 0)
         self.assertTrue(sample["available_bytes"] is None or sample["available_bytes"] >= 0)
 
+    def test_disk_accounting_survives_files_renamed_mid_scan(self):
+        from training_lab.limits import directory_bytes
+        folder = self.root/"scan"; folder.mkdir(); (folder/"kept").write_bytes(b"1234"); (folder/"gone.tmp").write_bytes(b"12")
+        original = Path.is_file
+        def racing(path, **kwargs):
+            found = original(path, **kwargs)
+            if path.name == "gone.tmp" and found: path.unlink()
+            return found
+        with patch.object(Path, "is_file", racing): self.assertEqual(directory_bytes(folder), 4)
+
     def test_controller_dataset_cannot_enter_student_path(self):
         data = read(self.root/"data/owned.json"); data["role"] = "controller"; atomic(self.root/"data/owned.json", data)
         with self.assertRaisesRegex(ValueError, "STUDENT_DATASET_REQUIRED"): self.lab.create(read(self.root/"scaffold.json"))

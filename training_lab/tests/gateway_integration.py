@@ -78,6 +78,23 @@ def main():
             assert status == 201
             assert api("POST", path+"/approve", {}, key=operator["secret"])[0] == 403
             assert api("POST", path+"/promote", {}, key=operator["secret"])[0] == 403
+            # Pre-training pipeline through the same authenticated boundary; nothing trains.
+            assert api("POST", prefix+"/models", dict(read(workspace/"register.json"), model_id="fixture-controller", role="controller"))[0] == 201
+            status, ready = api("POST", prefix+"/readiness")
+            assert status == 200 and ready["production_training_ready"] is False, ready
+            status, data = api("POST", prefix+"/datasets/prepare", {"fixture_tokenizer": True})
+            assert status == 200 and data["controller"]["export"]["records"] == 50, data
+            status, study = api("POST", prefix+"/controller/prepare", {"controller_id": "fixture-controller", "dataset": "prepared/controller/export.json",
+                "diagnostics": "prepared/controller_diagnostics.json", "config": {"mode": "fixture", "hyperparameters": {"steps": 1, "sequence_length": 2048},
+                "budget": {"max_samples": 32, "max_tokens": 65536}}})
+            assert status == 201 and study["state"] == "PREPARED", study
+            start = {"preparation_hash": study["preparation_hash"], "execute": True}
+            assert api("POST", prefix+"/controller/"+study["study_id"]+"/start", start, key=operator["secret"])[0] == 403
+            assert api("POST", path+"/final-evaluate", {}, key=operator["secret"])[0] == 403
+            assert api("POST", prefix+"/controller/"+study["study_id"]+"/start", start)[1]["error"]["code"] == "CONTROLLER_APPROVAL_REQUIRED"
+            for command in (["lab", "controller-status", study["study_id"]], ["lab", "controller-list"], ["lab", "readiness"]):
+                result = subprocess.run([str(build/"athena"), "--endpoint", endpoint, "--json"]+command, env=env, capture_output=True)
+                assert result.returncode == 0, result.stderr.decode()[-500:]
             if "--desktop" in sys.argv:
                 desktop = build/"athena-desktop.app/Contents/MacOS/athena-desktop"
                 ui_env = dict(env, ATHENA_BASE_URL=endpoint, ATHENA_UI_TEST_GATEWAY="1", ATHENA_UI_TEST_LAB="1")
@@ -87,7 +104,7 @@ def main():
             assert api("POST", path+"/cancel")[1]["state"] == "CANCELLED"
             report = api("GET", path+"/report")[1]
             assert report["state"] == "CANCELLED" and (workspace/"state/runs"/run_id/"events.jsonl").exists()
-            print("Gateway, auth scopes, native CLI, scaffold lifecycle, approval rejection, event reconnect and report export passed."+
+            print("Gateway, auth scopes, native CLI, scaffold lifecycle, approval rejection, event reconnect, report export and pre-training pipeline passed."+
                   (" Native desktop controls passed." if "--desktop" in sys.argv else ""))
         finally:
             gateway.terminate(); gateway.wait(timeout=5)

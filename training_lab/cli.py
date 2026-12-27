@@ -61,6 +61,43 @@ def fixture_init(root):
     return {"status": "created", "fixture": True, "workspace": str(root.resolve()), "config": str((root/"scaffold.json").resolve())}
 
 
+def dry_run(root):
+    """Walk every pre-training stage on fixtures and stop at the owner's training approval."""
+    from .supervisor import Supervisor
+    import time
+    root = Path(root).resolve()
+    if not (root/"register.json").exists(): fixture_init(root)
+    lab = Supervisor(root/"state", root/"models", root/"data", root/"evaluation"); stages = []
+    def stage(name, value): stages.append(dict(stage=name, **value))
+    try:
+        known = {m["model_id"] for m in lab.store.models()}
+        for ident, role in (("fixture-student", "student"), ("fixture-controller", "controller")):
+            if ident not in known: lab.register(dict(read(root/"register.json"), model_id=ident, role=role))
+        stage("models", {"status": "completed", "student": "fixture-student", "controller": "fixture-controller"})
+        service = lab.pipeline()
+        ready = service.readiness({"controller_id": "fixture-controller", "student_id": "fixture-student"})
+        stage("readiness", {"status": "completed", "production_training_ready": ready["production_training_ready"],
+                            "blocked": [c["reason"] for c in ready["checks"] if c["status"] == "blocked"]})
+        data = service.prepare_data({"fixture_tokenizer": True})
+        stage("datasets", {"status": "completed", "controller_export_records": data["controller"]["export"]["records"],
+                           "student_export_records": data["student"]["export"]["records"] if data["student"]["export"] else 0,
+                           "student_export": "ready" if data["student"]["export"] else "blocked_until_isolated_codejudge_acceptance",
+                           "development_tasks": data["student_development"]["tasks"]})
+        study = service.controller().prepare({"controller_id": "fixture-controller", "dataset": "prepared/controller/export.json",
+            "diagnostics": "prepared/controller_diagnostics.json", "config": {"mode": "fixture",
+            "hyperparameters": {"steps": 2, "sequence_length": 2048}, "budget": {"max_samples": 32, "max_tokens": 65536}}})
+        stage("controller_study", {"status": study["state"], "study_id": study["study_id"], "preparation_hash": study["preparation_hash"]})
+        run = lab.create(read(root/"research-run.json")); lab.command(run["run_id"], "start", {})
+        deadline = time.monotonic()+30
+        while lab.store.get(run["run_id"])["state"] not in {"AWAITING_APPROVAL", "FAILED", "BUDGET_EXCEEDED"} and time.monotonic() < deadline: time.sleep(.03)
+        run = lab.store.get(run["run_id"])
+        stage("student_run", {"status": run["state"], "run_id": run["run_id"], "error": run.get("error")})
+        reached = study["state"] == "PREPARED" and run["state"] == "AWAITING_APPROVAL"
+        return {"status": "stopped_at_owner_approval" if reached else "incomplete", "fixture": True, "production_training_started": False,
+                "optimizer_steps": len(run["metrics"]), "stages": stages}
+    finally: lab.close(); lab.store.db.close()
+
+
 def request(endpoint, method, path, body=None):
     from urllib.parse import urlparse
     parsed = urlparse(endpoint)
@@ -79,12 +116,50 @@ def request(endpoint, method, path, body=None):
         raise ValueError(result.get("error", {}).get("code", "GATEWAY_REQUEST_FAILED")) from None
 
 
+PIPELINE_CONFIG = {"readiness": "/readiness", "data-prepare": "/datasets/prepare", "data-validate": "/datasets/validate",
+                   "data-manifest": "/datasets/manifest", "data-export": "/datasets/export", "controller-prepare": "/controller/prepare",
+                   "tool": "/tools", "agent": "/agent", "protected-register": "/protected"}
+
+
+def pipeline_request(args):
+    from .contracts import identifier
+    name = args.command
+    if name in PIPELINE_CONFIG:
+        return request(args.endpoint, "POST", PIPELINE_CONFIG[name], read(args.config) if args.config else {})
+    if name == "controller-list": return request(args.endpoint, "GET", "/controller")
+    identifier(args.id)
+    if name == "final-evaluate":
+        return request(args.endpoint, "POST", "/runs/"+args.id+"/final-evaluate",
+                       {"protocol_id": args.protocol_id, "expected_hash": args.protocol_hash, "execute": args.execute})
+    if name == "session": return request(args.endpoint, "GET", "/sessions/"+args.id)
+    if name == "session-cancel": return request(args.endpoint, "POST", "/sessions/"+args.id+"/cancel")
+    path, action = "/controller/"+args.id, name.removeprefix("controller-")
+    if action == "status": return request(args.endpoint, "GET", path)
+    if action == "events": return request(args.endpoint, "GET", path+"/events/"+str(args.after))
+    body = {"preparation_hash": args.hash} if action in {"approve", "start"} else {}
+    if action == "start": body["execute"] = args.execute
+    if action == "promote": body = {"adapter_fingerprint": args.adapter_hash}
+    return request(args.endpoint, "POST", path+"/"+action, body)
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(prog="python -m training_lab")
     parser.add_argument("--endpoint", default="http://127.0.0.1:8090")
     sub = parser.add_subparsers(dest="command", required=True)
     init = sub.add_parser("init-fixture"); init.add_argument("--workspace", required=True)
     smoke = sub.add_parser("fixture-smoke"); smoke.add_argument("--workspace", required=True)
+    dry = sub.add_parser("dry-run"); dry.add_argument("--workspace", required=True)
+    for name in PIPELINE_CONFIG:
+        p = sub.add_parser(name); p.add_argument("--config", required=name != "readiness")
+    for name in ("controller-status", "controller-events", "controller-approve", "controller-start", "controller-evaluate", "controller-promote", "controller-cancel", "session", "session-cancel"):
+        p = sub.add_parser(name); p.add_argument("id")
+        if name in {"controller-approve", "controller-start"}: p.add_argument("--hash", required=True)
+        if name == "controller-promote": p.add_argument("--adapter-hash", required=True)
+        if name == "controller-start": p.add_argument("--execute", action="store_true", help="Owner confirmation: this performs real weight updates")
+        if name == "controller-events": p.add_argument("--after", type=int, default=0)
+    sub.add_parser("controller-list")
+    p = sub.add_parser("final-evaluate"); p.add_argument("id"); p.add_argument("--protocol-id", required=True)
+    p.add_argument("--protocol-hash", required=True); p.add_argument("--execute", action="store_true")
     for name in ("serve", "launch"):
         p = sub.add_parser(name); p.add_argument("--workspace", required=True); p.add_argument("--port", type=int, default=8091)
         p.add_argument("--image", help="Already installed immutable sha256 Docker image ID; never pulled")
@@ -102,6 +177,8 @@ def main(argv=None):
     args = parser.parse_args(argv)
     try:
         if args.command == "init-fixture": result = fixture_init(args.workspace)
+        elif args.command == "dry-run": result = dry_run(args.workspace)
+        elif args.command in PIPELINE_CONFIG or args.command.startswith(("controller-", "session", "final-")): result = pipeline_request(args)
         elif args.command == "fixture-smoke":
             # A real backward/update/reload test. Deliberately bypasses the experiment
             # lifecycle and never claims independent code evaluation or run completion.

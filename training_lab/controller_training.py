@@ -14,8 +14,9 @@ import sys
 import threading
 import time
 import uuid
-from .contracts import VERSION, beneath, bounded, config, digest, fields, fingerprint, identifier, loads, read
+from .contracts import VERSION, beneath, bounded, config, digest, fields, fingerprint, identifier, loads, read, skill_identifier
 from .controller_evaluation import compare_controller, model_prompt, score_predictions, validate_suite
+from .limits import directory_bytes
 from .model_artifacts import inspect_model
 from .storage import atomic
 
@@ -53,7 +54,7 @@ def validate_controller_export(data):
             raise ValueError("CONTROLLER_DATA_NOT_ELIGIBLE")
         if not isinstance(row["source_revision"], str) or not row["source_revision"]: raise ValueError("PROVENANCE_REQUIRED")
         if not isinstance(row["skill_ids"], list) or not row["skill_ids"]: raise ValueError("SKILL_IDS_REQUIRED")
-        for skill in row["skill_ids"]: identifier(skill)
+        for skill in row["skill_ids"]: skill_identifier(skill)
         for key in ("prompt", "answer"):
             if not isinstance(row[key], str) or not 1 <= len(row[key]) <= 16000: raise ValueError("INVALID_CONTROLLER_TEXT")
             if re.search(r"(?i)(BEGIN .*PRIVATE KEY|ak_athena_|\bsk-[A-Za-z0-9_-]{16,}|\bgh[pousr]_[A-Za-z0-9_]{20,}|(?:api_key|password|access_token)\s*[:=]\s*['\"]?\w{8})", row[key]):
@@ -171,6 +172,23 @@ class ControllerTrainingService:
             atomic(self._path(study_id, "approval.json"), approval)
             return self._update(study_id, state="APPROVED", approval=approval)
 
+    def promote(self, study_id, body):
+        """Owner decision: make an evaluated adapter selectable as a new controller version."""
+        fields(body, ("adapter_fingerprint",))
+        with self.lock:
+            prepared, status = self._pinned(study_id)
+            if status["state"] != "COMPLETE" or not status["evaluation"]: raise ValueError("EVALUATED_CONTROLLER_REQUIRED")
+            checkpoint = status["checkpoint"]
+            if body["adapter_fingerprint"] != checkpoint["adapter_fingerprint"]: raise ValueError("STALE_CONTROLLER_PROMOTION")
+            if checkpoint.get("reload_verified") is not True or checkpoint.get("parameters_changed") is not True: raise ValueError("CONTROLLER_CHECKPOINT_UNVERIFIED")
+            if status["evaluation"]["delta"] < 0: raise ValueError("CONTROLLER_REGRESSION_NOT_PROMOTABLE")
+            base = prepared["model"]
+            record = dict(base, model_id="promoted_"+study_id, kind="controller_candidate", role="teacher", base_id=base["model_id"],
+                          adapter=str(self._path(study_id, "candidate/adapter")), checkpoint=checkpoint, promoted_at=_now(),
+                          diagnostic_delta=status["evaluation"]["delta"], generalization_established=False)
+            self.store.register(record)
+            return self._update(study_id, promoted_model_id=record["model_id"])
+
     def cancel(self, study_id):
         with self.lock:
             status = self.status(study_id)
@@ -202,7 +220,7 @@ class ControllerTrainingService:
                     from .limits import resident_bytes
                     sampled = time.monotonic(); memory = resident_bytes(process.pid)
                     if memory is not None and memory > budget["max_memory_bytes"]: raise ValueError("CONTROLLER_MEMORY_BUDGET_EXCEEDED")
-                if sum(p.stat().st_size for p in (self.root/study_id).rglob("*") if p.is_file()) > budget["max_disk_bytes"]:
+                if directory_bytes(self.root/study_id) > budget["max_disk_bytes"]:
                     raise ValueError("CONTROLLER_DISK_BUDGET_EXCEEDED")
                 time.sleep(.03)
             result = read(job["result"])

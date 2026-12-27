@@ -5,6 +5,16 @@ import subprocess
 import sys
 
 
+def directory_bytes(path):
+    """Total file size; atomic writers may rename a temporary file while we look."""
+    total = 0
+    for item in Path(path).rglob("*"):
+        try:
+            if item.is_file(): total += item.stat().st_size
+        except FileNotFoundError: continue
+    return total
+
+
 def resident_bytes(pid):
     try:
         if sys.platform.startswith("linux"):

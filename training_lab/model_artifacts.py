@@ -114,3 +114,19 @@ def resolve_student(store, model_id, model_root, *, state_root=None):
         return dict(parent, model_id=current, starting_adapter=str(adapter), starting_adapter_fingerprint=actual,
                     lineage=parent["lineage"]+[current], hyperparameters=hp, model_record=record)
     return resolve(model_id)
+
+
+def resolve_controller(store, record_or_id, model_root):
+    """Worker inputs for a controller base or an owner-promoted adapter, re-verified on every use."""
+    record = store.model(record_or_id) if isinstance(record_or_id, str) else record_or_id
+    if record.get("role") != "teacher": raise ValueError("CONTROLLER_MODEL_REQUIRED")
+    base = beneath(model_root, record["path"])
+    if fingerprint(base) != record["fingerprint"]: raise ValueError("TEACHER_CHANGED")
+    job = {"teacher_base": str(base)}
+    if record.get("kind", "base") == "base": return job
+    if record["kind"] != "controller_candidate" or not record.get("promoted_at"): raise ValueError("EXPLICIT_PROMOTION_REQUIRED")
+    checkpoint = record["checkpoint"]
+    if checkpoint.get("role") != "controller" or checkpoint.get("base_fingerprint") != record["fingerprint"]: raise ValueError("CHECKPOINT_BASE_MISMATCH")
+    adapter = _authorized_adapter(record["adapter"], store.root)
+    if fingerprint(adapter) != checkpoint["adapter_fingerprint"]: raise ValueError("CONTROLLER_CANDIDATE_CHANGED")
+    return dict(job, teacher_adapter=str(adapter), teacher_adapter_fingerprint=checkpoint["adapter_fingerprint"])

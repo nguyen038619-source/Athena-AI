@@ -104,6 +104,28 @@ def controller_cases():
     return cases
 
 
+# Shared categories let a development-suite gap point at related training records.
+CATEGORY = {"integer_sum":"arithmetic","gcd_pair":"arithmetic","factorial":"arithmetic","binary_value":"arithmetic",
+            "line_reverse":"strings","balanced_round":"strings","run_lengths":"strings","palindrome":"strings","vowel_count":"strings",
+            "distinct_values":"collections","sorted_unique":"collections","prefix_total":"collections"}
+
+
+def development_tasks():
+    """Reusable development evaluation; families are disjoint from training and sealed tests."""
+    rows = [
+      ("digit_sum","arithmetic","Read a nonnegative integer and print the sum of its decimal digits.",[("1234\n","10\n"),("0\n","0\n"),("999\n","27\n")]),
+      ("prime_check","arithmetic","Read an integer n greater than 0 and print PRIME if it is a prime number, otherwise print OTHER.",[("2\n","PRIME\n"),("1\n","OTHER\n"),("49\n","OTHER\n"),("97\n","PRIME\n")]),
+      ("power_mod","arithmetic","Read three positive integers b, e and m and print b to the power e modulo m.",[("2 10 1000\n","24\n"),("7 3 5\n","3\n")]),
+      ("word_count","strings","Read a line and print how many whitespace-separated words it contains.",[("a quick test\n","3\n"),("\n","0\n")]),
+      ("swap_case","strings","Read a line and print it with uppercase letters made lowercase and lowercase letters made uppercase.",[("Hello World\n","hELLO wORLD\n"),("a1B\n","A1b\n")]),
+      ("maximum_gap","collections","Read at least two integers on one line and print the largest difference between neighbours after sorting.",[("1 9 4\n","5\n"),("3 3\n","0\n")]),
+      ("second_largest","collections","Read integers with at least two distinct values and print the second largest distinct value.",[("5 1 5 3\n","3\n"),("-1 -2\n","-2\n")]),
+      ("most_frequent","collections","Read integers on one line and print the value occurring most often, choosing the smallest value on ties.",[("4 4 2 2 9\n","2\n"),("7\n","7\n")])]
+    return [{"id":"dev-"+name,"family":"development-"+name,"prompt":prompt,"skill_ids":["coding."+category],"license":"owned",
+             "problem":{"schema_version":"1.0.0","language":"python","tests":[{"id":"case-"+str(i),"input":a,"expected":b} for i,(a,b) in enumerate(tests)]}}
+            for name,category,prompt,tests in rows]
+
+
 def student_cases():
     """Human-authored reference candidates. They are NOT accepted solutions yet."""
     rows = [
@@ -120,5 +142,5 @@ def student_cases():
       ("binary_value", "protected", "Read a nonempty binary numeral and print its decimal value.", None, [("101\n","5\n"),("0\n","0\n")]),
       ("prefix_total", "protected", "Read integers and print the running prefix totals.", None, [("1 2 3\n","1 3 6\n"),("-2 2\n","-2 0\n")])]
     return [{"id":name,"family":"student-"+name,"split":split,"prompt":prompt,"answer":answer,
-             "skill_ids":["coding."+name],"tests":[{"id":"case-"+str(i),"input":a,"expected":b} for i,(a,b) in enumerate(tests)]}
+             "skill_ids":["coding."+name,"coding."+CATEGORY[name]],"tests":[{"id":"case-"+str(i),"input":a,"expected":b} for i,(a,b) in enumerate(tests)]}
             for name,split,prompt,answer,tests in rows]
