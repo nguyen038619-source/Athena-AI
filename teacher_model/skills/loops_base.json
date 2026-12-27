@@ -1,0 +1,76 @@
+{
+  "matched": 0,
+  "completed": 5,
+  "rows": [
+    {
+      "prompt": "Set train mode then train one batch x,y with grads cleared to None before forward. Use loss.",
+      "reference": "student.train()\noptim.zero_grad(set_to_none=True)\nloss = loss_fn(student(x), y)\nloss.backward()\noptim.step()",
+      "raw": "```python\n# Set the model to training mode\nmodel.train()\n\n# Clear gradients to None\noptimizer.zero_grad()\n\n# Forward pass\noutputs = model(x)\n\n# Compute loss\nloss = loss_fn(outputs, y)\n\n# Backward pass\nloss.backward()\n\n# Update weights\noptimizer.step()\n```",
+      "matched": false,
+      "status": "completed",
+      "findings": []
+    },
+    {
+      "prompt": "Set eval mode. With torch.no_grad() compute loss on x,y.",
+      "reference": "student.eval()\nwith torch.no_grad():\n    loss = loss_fn(student(x), y)",
+      "raw": "```python\n# Set the model to evaluation mode\nmodel.eval()\n\n# Initialize a variable to store the total loss\ntotal_loss = 0.0\n\n# Iterate over the batches of (x, y)\nfor x, y in batches:\n    # Disable gradient computation\n    with torch.no_grad():\n        #",
+      "matched": false,
+      "status": "failed",
+      "findings": [
+        "PY.SYNTAX"
+      ]
+    },
+    {
+      "prompt": "Given loss, backprop, clip grad norm to 2.0 then step.",
+      "reference": "loss.backward()\ntorch.nn.utils.clip_grad_norm_(student.parameters(), 2.0)\noptim.step()",
+      "raw": "```python\nfor batch in batches:\n    x, y = batch\n    optimizer.zero_grad()\n    predictions = model(x)\n    loss = loss_fn(predictions, y)\n    loss.backward()\n    torch.nn.utils.clip_grad_norm_(model.parameters(), 2.0)\n    optimizer.step()\n```",
+      "matched": false,
+      "status": "completed",
+      "findings": []
+    },
+    {
+      "prompt": "Unfreeze all parameters using loop variable param and requires_grad assignment.",
+      "reference": "for param in student.parameters():\n    param.requires_grad = True",
+      "raw": "```python\nfor param in optim.param_groups:\n    for param in param['params']:\n        param.requires_grad = True\n```",
+      "matched": false,
+      "status": "completed",
+      "findings": []
+    },
+    {
+      "prompt": "Compute loss on x,y then backprop loss divided by 8, no step.",
+      "reference": "loss = loss_fn(student(x), y)\n(loss / 8).backward()",
+      "raw": "```python\nfor x, y in batches:\n    optimizer.zero_grad()\n    loss = loss_fn(model(x), y)\n    loss.backward()\n    optimizer.step()\n    optimizer.zero_grad()\n    loss = loss_fn(model(x), y)\n    loss.backward()\n    optimizer.step()\n    optimizer.zero_grad()\n    loss =",
+      "matched": false,
+      "status": "failed",
+      "findings": [
+        "PY.SYNTAX"
+      ]
+    },
+    {
+      "prompt": "Given loss and scaler, scale loss and backprop then scaler step and update. Clear grads to None last.",
+      "reference": "scaler.scale(loss).backward()\nscaler.step(optim)\nscaler.update()\noptim.zero_grad(set_to_none=True)",
+      "raw": "```python\nfor x, y in batches:\n    optimizer.zero_grad()\n    outputs = model(x)\n    loss = loss_fn(outputs, y)\n    scaled_loss = scaler.scale(loss)\n    scaled_loss.backward()\n    scaler.step(optimizer)\n    scaler.update()\n    optimizer.zero_grad()\n```",
+      "matched": false,
+      "status": "completed",
+      "findings": []
+    },
+    {
+      "prompt": "Train one epoch clearing grads to None before each forward, use loss. Call scheduler.step() once after the loop.",
+      "reference": "for x, y in stream:\n    optim.zero_grad(set_to_none=True)\n    loss = loss_fn(student(x), y)\n    loss.backward()\n    optim.step()\nscheduler.step()",
+      "raw": "```python\nfor batch in batches:\n    x, y = batch\n    optim.zero_grad()  # Clear gradients to None\n    y_pred = model(x)  # Forward pass\n    loss = loss_fn(y_pred, y)  # Compute loss\n    loss.backward()  # Backward pass",
+      "matched": false,
+      "status": "completed",
+      "findings": []
+    },
+    {
+      "prompt": "Set eval mode, with torch.inference_mode() assign predictions on x to logits.",
+      "reference": "student.eval()\nwith torch.inference_mode():\n    logits = student(x)",
+      "raw": "```python\n# Set the model to evaluation mode\nmodel.eval()\n\n# Use torch.inference_mode() to disable gradient calculation\nwith torch.inference_mode():\n    # Iterate over the batches of (x, y)\n    for x, y in batches:\n        # Forward pass: compute predicted logits\n        logits =",
+      "matched": false,
+      "status": "failed",
+      "findings": [
+        "PY.SYNTAX"
+      ]
+    }
+  ]
+}

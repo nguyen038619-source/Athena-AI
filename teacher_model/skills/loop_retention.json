@@ -1,0 +1,65 @@
+{
+  "solved": 2,
+  "rows": [
+    {
+      "task": "mean absolute target",
+      "answer": "`sum(abs(x)) / len(x)`",
+      "passed": 0
+    },
+    {
+      "task": "minimum gradient",
+      "answer": "min(g)",
+      "passed": 4096
+    },
+    {
+      "task": "prediction range",
+      "answer": "`min(p) + g`",
+      "passed": 0
+    },
+    {
+      "task": "sum of squared predictions",
+      "answer": "`sum(p**2 for p in predictions)`",
+      "passed": 0
+    },
+    {
+      "task": "count of zero targets",
+      "answer": "`sum(t == 0 for t in x)`",
+      "passed": 0
+    },
+    {
+      "task": "list of prediction minus target errors",
+      "answer": "`[p - x for x, p in zip(targets, predictions)]`",
+      "passed": 0
+    },
+    {
+      "task": "list of gradients clipped to [-2,2]",
+      "answer": "`[min(max(gi, -2), 2) for gi in g]`",
+      "passed": 0
+    },
+    {
+      "task": "fraction of positive gradients",
+      "answer": "`sum(g > 0) / len(g)`",
+      "passed": 0
+    },
+    {
+      "task": "last three predictions",
+      "answer": "p[-3:]",
+      "passed": 4096
+    },
+    {
+      "task": "largest absolute prediction",
+      "answer": "`max(abs(p))`",
+      "passed": 0
+    },
+    {
+      "task": "sum of gradients times predictions elementwise (dot product)",
+      "answer": "`sum(p[i] * g[i] for i in range(len(p)))`",
+      "passed": 0
+    },
+    {
+      "task": "number of predictions greater than target",
+      "answer": "`sum(p > x for x, p in zip(x, p))`",
+      "passed": 0
+    }
+  ]
+}

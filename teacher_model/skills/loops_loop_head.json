@@ -1,0 +1,76 @@
+{
+  "matched": 0,
+  "completed": 5,
+  "rows": [
+    {
+      "prompt": "Set train mode then train one batch x,y with grads cleared to None before forward. Use loss.",
+      "reference": "student.train()\noptim.zero_grad(set_to_none=True)\nloss = loss_fn(student(x), y)\nloss.backward()\noptim.step()",
+      "raw": "set training mode on the network:\nnet.train()\nfor x, y in stream:\n    clear the gradient buffers:\n    opt.zero_grad(set_to_none=True)\n    perform the forward pass:\n    loss = loss_fn(net(x), y)\n    perform the backpropagation:\n    loss.backward()\n    perform the optimization:",
+      "matched": false,
+      "status": "failed",
+      "findings": [
+        "PY.SYNTAX"
+      ]
+    },
+    {
+      "prompt": "Set eval mode. With torch.no_grad() compute loss on x,y.",
+      "reference": "student.eval()\nwith torch.no_grad():\n    loss = loss_fn(student(x), y)",
+      "raw": "Set the model's evaluation mode using the `.eval()` method. Use the context manager `torch.no_grad()` to disable gradient calculation, which is useful during evaluation. Compute the loss on the input and ground truth using the provided loss function.\n\nExample:\nmodel.eval()\nwith torch.no_grad():\n    loss = loss_fn(model",
+      "matched": false,
+      "status": "failed",
+      "findings": [
+        "PY.SYNTAX"
+      ]
+    },
+    {
+      "prompt": "Given loss, backprop, clip grad norm to 2.0 then step.",
+      "reference": "loss.backward()\ntorch.nn.utils.clip_grad_norm_(student.parameters(), 2.0)\noptim.step()",
+      "raw": "for x, y in stream:\n    loss = loss_fn(model(x), y)\n    loss.backward()\n    torch.nn.utils.clip_grad_norm_(model.parameters(), 2.0)\n    optim.step()\n    optim.zero_grad()",
+      "matched": false,
+      "status": "completed",
+      "findings": []
+    },
+    {
+      "prompt": "Unfreeze all parameters using loop variable param and requires_grad assignment.",
+      "reference": "for param in student.parameters():\n    param.requires_grad = True",
+      "raw": "for param in optim.param_groups:\n    for param in param['params']:\n        param.requires_grad = True",
+      "matched": false,
+      "status": "completed",
+      "findings": []
+    },
+    {
+      "prompt": "Compute loss on x,y then backprop loss divided by 8, no step.",
+      "reference": "loss = loss_fn(student(x), y)\n(loss / 8).backward()",
+      "raw": "loss = loss_fn(module(x), y)\n(loss / 8).backward()",
+      "matched": false,
+      "status": "completed",
+      "findings": []
+    },
+    {
+      "prompt": "Given loss and scaler, scale loss and backprop then scaler step and update. Clear grads to None last.",
+      "reference": "scaler.scale(loss).backward()\nscaler.step(optim)\nscaler.update()\noptim.zero_grad(set_to_none=True)",
+      "raw": "scaler.scale(loss).backward()\nscaler.step(optimizer)\nscaler.update()\noptimizer.zero_grad(set_to_none=True)",
+      "matched": false,
+      "status": "completed",
+      "findings": []
+    },
+    {
+      "prompt": "Train one epoch clearing grads to None before each forward, use loss. Call scheduler.step() once after the loop.",
+      "reference": "for x, y in stream:\n    optim.zero_grad(set_to_none=True)\n    loss = loss_fn(student(x), y)\n    loss.backward()\n    optim.step()\nscheduler.step()",
+      "raw": "for x, y in stream:\n    optimizer.zero_grad(set_to_none=True)\n    loss = loss_fn(model(x), y)\n    loss.backward()\n    optimizer.step()\nscheduler.step()",
+      "matched": false,
+      "status": "completed",
+      "findings": []
+    },
+    {
+      "prompt": "Set eval mode, with torch.inference_mode() assign predictions on x to logits.",
+      "reference": "student.eval()\nwith torch.inference_mode():\n    logits = student(x)",
+      "raw": "Set the PyTorch module into evaluation mode using the `.eval()` method. This is important for layers like dropout and batch normalization that behave differently during training and evaluation.\n\nUse the context manager `torch.inference_mode()` to disable gradient calculation and other training-specific behaviors, which can save memory and speed up inference.\n\nAssign",
+      "matched": false,
+      "status": "failed",
+      "findings": [
+        "PY.SYNTAX"
+      ]
+    }
+  ]
+}

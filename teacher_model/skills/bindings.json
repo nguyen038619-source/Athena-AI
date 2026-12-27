@@ -1,0 +1,113 @@
+{
+  "base": {
+    "matches": 0,
+    "rows": [
+      {
+        "code": "student.train()\noptim.zero_grad()\noutputs = student(x)\nloss = loss_fn(outputs, y)\nloss.backward()\noptim.step()",
+        "matched": false
+      },
+      {
+        "code": null,
+        "matched": false
+      },
+      {
+        "code": "for batch in stream:\n    x, y = batch\n    optim.zero_grad()\n    predictions = student(x)\n    loss = loss_fn(predictions, y)\n    loss.backward()\n    torch.nn.utils.clip_grad_norm_(student.parameters(), 2.0)\n    optim.step()",
+        "matched": false
+      },
+      {
+        "code": "for param in optim.param_groups:\n    for param in param['params']:\n        param.requires_grad = True",
+        "matched": false
+      },
+      {
+        "code": null,
+        "matched": false
+      },
+      {
+        "code": "for x, y in stream:\n    optim.zero_grad()\n    outputs = student(x)\n    loss = loss_fn(outputs, y)\n    scaled_loss = scaler.scale(loss)\n    scaled_loss.backward()\n    scaler.step(optim)\n    scaler.update()\n    optim.zero_grad()",
+        "matched": false
+      },
+      {
+        "code": "for batch in stream:\n    x, y = batch\n    optim.zero_grad()\n    y_pred = student(x)\n    loss = loss_fn(y_pred, y)\n    loss.backward()",
+        "matched": false
+      },
+      {
+        "code": null,
+        "matched": false
+      }
+    ]
+  },
+  "contrast": {
+    "matches": 0,
+    "rows": [
+      {
+        "code": null,
+        "matched": false
+      },
+      {
+        "code": "student.eval()\nwith torch.no_grad():\n    for x_batch, y_batch in stream:\n        output_batch = student(x_batch)\n        loss_batch = loss_fn(output_batch, y_batch)",
+        "matched": false
+      },
+      {
+        "code": null,
+        "matched": false
+      },
+      {
+        "code": "",
+        "matched": false
+      },
+      {
+        "code": null,
+        "matched": false
+      },
+      {
+        "code": null,
+        "matched": false
+      },
+      {
+        "code": "for batch in stream:\n    optim.zero_grad()\n    output = student(batch['x'])\n    loss = loss_fn(output, batch['y'])\n    loss.backward()\n    optim.step()\nscheduler.step()",
+        "matched": false
+      },
+      {
+        "code": "with torch.inference_mode():\n    for x in stream:\n        logits",
+        "matched": false
+      }
+    ]
+  },
+  "loop_head": {
+    "matches": 3,
+    "rows": [
+      {
+        "code": null,
+        "matched": false
+      },
+      {
+        "code": null,
+        "matched": false
+      },
+      {
+        "code": "for x, y in stream:\n    loss = loss_fn(student(x), y)\n    loss.backward()\n    torch.nn.utils.clip_grad_norm_(student.parameters(), 2.0)\n    optim.step()\n    optim.zero_grad()",
+        "matched": false
+      },
+      {
+        "code": "for param in optim.param_groups:\n    for param in param['params']:\n        param.requires_grad = True",
+        "matched": false
+      },
+      {
+        "code": "loss = loss_fn(student(x), y)\n(loss / 8).backward()",
+        "matched": true
+      },
+      {
+        "code": "scaler.scale(loss).backward()\nscaler.step(optim)\nscaler.update()\noptim.zero_grad(set_to_none=True)",
+        "matched": true
+      },
+      {
+        "code": "for x, y in stream:\n    optim.zero_grad(set_to_none=True)\n    loss = loss_fn(student(x), y)\n    loss.backward()\n    optim.step()\nscheduler.step()",
+        "matched": true
+      },
+      {
+        "code": null,
+        "matched": false
+      }
+    ]
+  }
+}
