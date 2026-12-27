@@ -15,6 +15,21 @@ from .storage import atomic
 from .model_artifacts import validate_adapter
 
 
+def training_controls(hp):
+    from .contracts import bounded
+    controls = {"micro_batch_size": hp.get("micro_batch_size", 1), "gradient_accumulation_steps": hp.get("gradient_accumulation_steps", 1),
+                "save_every": hp.get("save_every", 1), "eval_every": hp.get("eval_every", 1)}
+    bounded(controls["micro_batch_size"], 1, 4, True); bounded(controls["gradient_accumulation_steps"], 1, 16, True)
+    for key in ("save_every", "eval_every"): bounded(controls[key], 1, hp["steps"], True)
+    return controls
+
+
+def runtime_error_code(error):
+    if isinstance(error, MemoryError): return "HOST_OUT_OF_MEMORY"
+    if "out of memory" in str(error).lower() or "outofmemory" in type(error).__name__.lower(): return "TRAINING_OUT_OF_MEMORY"
+    return "WORKER_FAILED_"+type(error).__name__.upper()
+
+
 def environment():
     packages = {}
     for name in ("torch", "transformers", "peft", "safetensors"):
@@ -78,6 +93,24 @@ class FixtureStudent:
                     for j in range(len(p)): self.b[k][j] -= lr*old[k]*delta[j]
         return total/max(1, len(pairs)), len(pairs)
 
+    def optimizer_step(self, rows, lr):
+        pairs = [pair for row in rows for pair in self.pairs(row)]
+        if not pairs: raise ValueError("NO_ANSWER_TOKENS")
+        da = [[0.0 for _ in range(self.rank)] for _ in self.a]
+        db = [[0.0 for _ in self.alphabet] for _ in range(self.rank)]
+        loss = 0.0
+        for previous, target in pairs:
+            p = self.probabilities(previous); loss -= math.log(max(p[target], 1e-30))
+            delta = [value-(index == target) for index, value in enumerate(p)]
+            for rank in range(self.rank):
+                da[previous][rank] += sum(delta[j]*self.b[rank][j] for j in range(len(p)))
+                for j in range(len(p)): db[rank][j] += self.a[previous][rank]*delta[j]
+        for i in range(len(self.a)):
+            for rank in range(self.rank): self.a[i][rank] -= lr*da[i][rank]/len(pairs)
+        for rank in range(self.rank):
+            for j in range(len(self.alphabet)): self.b[rank][j] -= lr*db[rank][j]/len(pairs)
+        return loss/len(pairs), len(pairs)
+
     def save(self, path):
         atomic(Path(path)/"adapter.json", {"alphabet": self.alphabet, "a": self.a, "b": self.b})
 
@@ -131,9 +164,11 @@ def starting_adapter(job, *, training=False):
 
 def train(job, emit, boundary):
     cfg = job["config"]; hp = cfg["hyperparameters"]
+    controls = training_controls(hp)
     records = read(job["dataset"])["records"]
     train_rows = [r for r in records if r["split"] == "train"]
     val_rows = [r for r in records if r["split"] == "validation"]
+    if not train_rows or not val_rows: raise ValueError("TRAIN_VALIDATION_REQUIRED")
     out = Path(job["adapter"])
     parent = starting_adapter(job, training=True)
     if parent and (out.parent.resolve().is_relative_to(Path(parent).resolve()) or Path(parent).resolve().is_relative_to(out.parent.resolve())):
@@ -143,6 +178,10 @@ def train(job, emit, boundary):
     if fingerprint(job["base"]) != job["base_fingerprint"]: raise ValueError("BASE_CHANGED")
     started = time.monotonic(); tokens = 0
     previous = None
+    examples_per_step = controls["micro_batch_size"]*controls["gradient_accumulation_steps"]
+    def step_rows(step):
+        start = (step-1)*examples_per_step
+        return [train_rows[(start+i)%len(train_rows)] for i in range(examples_per_step)]
     def save_step(step, save):
         nonlocal previous
         step_dir = out.parent/"checkpoints"/("step_%06d" % step)
@@ -152,19 +191,21 @@ def train(job, emit, boundary):
         previous = step_dir
     if cfg["mode"] == "fixture":
         student = FixtureStudent(job["base"], hp["rank"], cfg["seed"], parent)
+        if any(len(formatted(row)) > hp["sequence_length"] for row in records): raise ValueError("FIXTURE_SEQUENCE_TOO_LONG")
         before = digest([student.a, student.b])
-        emit("student_loaded", {"trainable_parameters": sum(map(len, student.a))+sum(map(len, student.b)),
-                                "total_parameters": len(student.alphabet)**2+sum(map(len, student.a))+sum(map(len, student.b)),
+        trainable_count = sum(map(len, student.a))+sum(map(len, student.b)); total_count = trainable_count
+        emit("student_loaded", {"trainable_parameters": trainable_count,
+                                "total_parameters": total_count,
                                 "tokenizer": "fixture-character-v1", "device": "cpu"})
         for step in range(1, hp["steps"]+1):
             if not boundary(): return None
-            row = train_rows[(step-1)%len(train_rows)]
-            count = len(student.pairs(row))
+            rows = step_rows(step)
+            count = sum(len(student.pairs(row)) for row in rows)
             if tokens+count > cfg["budget"]["max_tokens"]: raise ValueError("TOKEN_BUDGET_EXCEEDED")
             tick = time.monotonic()
-            loss, count = student.loss(row, hp["learning_rate"]); tokens += count
-            validation = sum(student.loss(r)[0] for r in val_rows)/len(val_rows)
-            save_step(step, student.save)
+            loss, count = student.optimizer_step(rows, hp["learning_rate"]); tokens += count
+            validation = sum(student.loss(r)[0] for r in val_rows)/len(val_rows) if step % controls["eval_every"] == 0 or step == hp["steps"] else None
+            if step % controls["save_every"] == 0 or step == hp["steps"]: save_step(step, student.save)
             emit("optimizer_step", {"step": step, "tokens": tokens, "training_loss": loss, "validation_loss": validation,
                                     "step_seconds": time.monotonic()-tick, "gpu_memory_bytes": None})
         changed = before != digest([student.a, student.b])
@@ -174,34 +215,46 @@ def train(job, emit, boundary):
         parameters = [p for p in model.parameters() if p.requires_grad]
         if not parameters: raise ValueError("NO_TRAINABLE_PARAMETERS")
         before = [p.detach().cpu().clone() for p in parameters]
-        emit("student_loaded", {"trainable_parameters": sum(p.numel() for p in parameters),
-                                "total_parameters": sum(p.numel() for p in model.parameters()),
+        trainable_count = sum(p.numel() for p in parameters); total_count = sum(p.numel() for p in model.parameters())
+        emit("student_loaded", {"trainable_parameters": trainable_count,
+                                "total_parameters": total_count,
                                 "tokenizer": str(tokenizer.name_or_path), "device": hp["device"]})
         optimizer = torch.optim.AdamW(parameters, lr=hp["learning_rate"])
-        def batch(row):
+        def encode(row):
             # Encode prefix and answer separately so masking cannot depend on a BPE boundary.
             prefix = tokenizer(row["prompt"]+"\n", add_special_tokens=True)["input_ids"]
             answer = tokenizer(row["answer"], add_special_tokens=False)["input_ids"]
             ids = (prefix+answer)[:hp["sequence_length"]]
             if len(prefix) >= len(ids): raise ValueError("ANSWER_TRUNCATED")
-            x = torch.tensor([ids], device=hp["device"])
-            labels = x.clone(); labels[:, :len(prefix)] = -100
-            return {"input_ids": x, "attention_mask": torch.ones_like(x), "labels": labels}
+            return ids, [-100]*len(prefix)+ids[len(prefix):]
+        def batch(rows):
+            encoded = [encode(row) for row in rows]; width = max(len(ids) for ids, _ in encoded)
+            return {"input_ids": torch.tensor([ids+[tokenizer.pad_token_id]*(width-len(ids)) for ids, _ in encoded], device=hp["device"]),
+                    "attention_mask": torch.tensor([[1]*len(ids)+[0]*(width-len(ids)) for ids, _ in encoded], device=hp["device"]),
+                    "labels": torch.tensor([labels+[-100]*(width-len(labels)) for _, labels in encoded], device=hp["device"])}
         # Validate every record before performing any optimizer update.
-        for row in records: batch(row)
+        for row in records: encode(row)
         for step in range(1, hp["steps"]+1):
             if not boundary(): return None
-            incoming = batch(train_rows[(step-1)%len(train_rows)])
-            count = int(incoming["attention_mask"].sum().item())
+            rows = step_rows(step)
+            count = sum(len(encode(row)[0]) for row in rows)
             if tokens+count > cfg["budget"]["max_tokens"]: raise ValueError("TOKEN_BUDGET_EXCEEDED")
             tick = time.monotonic(); model.train(); optimizer.zero_grad(set_to_none=True)
-            loss = model(**incoming).loss
-            if not torch.isfinite(loss): raise ValueError("NONFINITE_TRAINING_LOSS")
-            loss.backward(); torch.nn.utils.clip_grad_norm_(parameters, 1.0); optimizer.step()
+            losses = []
+            for accumulation in range(controls["gradient_accumulation_steps"]):
+                offset = accumulation*controls["micro_batch_size"]
+                incoming = batch(rows[offset:offset+controls["micro_batch_size"]])
+                loss = model(**incoming).loss
+                if not torch.isfinite(loss): raise ValueError("NONFINITE_TRAINING_LOSS")
+                losses.append(float(loss.item())); (loss/controls["gradient_accumulation_steps"]).backward()
+            torch.nn.utils.clip_grad_norm_(parameters, 1.0); optimizer.step()
             tokens += count; model.eval()
-            with torch.no_grad(): validation = sum(float(model(**batch(r)).loss.item()) for r in val_rows)/len(val_rows)
-            save_step(step, lambda p: model.save_pretrained(p, safe_serialization=True))
-            emit("optimizer_step", {"step": step, "tokens": tokens, "training_loss": float(loss.item()), "validation_loss": validation,
+            validation = None
+            if step % controls["eval_every"] == 0 or step == hp["steps"]:
+                with torch.no_grad(): validation = sum(float(model(**batch([r])).loss.item()) for r in val_rows)/len(val_rows)
+            if step % controls["save_every"] == 0 or step == hp["steps"]:
+                save_step(step, lambda p: model.save_pretrained(p, safe_serialization=True))
+            emit("optimizer_step", {"step": step, "tokens": tokens, "training_loss": sum(losses)/len(losses), "validation_loss": validation,
                                     "step_seconds": time.monotonic()-tick,
                                     "gpu_memory_bytes": torch.cuda.max_memory_allocated() if hp["device"] == "cuda" else None})
         changed = any(not torch.equal(a, b.detach().cpu()) for a, b in zip(before, parameters))
@@ -217,6 +270,11 @@ def train(job, emit, boundary):
                 "elapsed_seconds": time.monotonic()-started, "seed": cfg["seed"], "fixture": cfg["mode"] == "fixture",
                 "dependencies": environment()["dependencies"], "hyperparameters": hp,
                 "adapter_fingerprint": fingerprint(out), "decoding": {"do_sample": False, "max_new_tokens": 128}}
+    manifest["training_controls"] = controls
+    manifest["token_definition"] = "answer_characters" if cfg["mode"] == "fixture" else "nonpadding_prompt_and_answer_tokens"
+    manifest.update(trainable_parameters=trainable_count, total_parameters=total_count, reload_verified=False,
+                    parameter_representation="stored_rank_factors_with_conceptual_zero_base" if cfg["mode"] == "fixture" else "loaded_model_tensors")
+    if cfg["mode"] == "fixture": manifest["conceptual_zero_base_elements"] = len(student.alphabet)**2
     if parent:
         manifest.update(starting_adapter_fingerprint=job["starting_adapter_fingerprint"],
                         lineage=list(job.get("lineage", [cfg["model_id"]])))
@@ -228,7 +286,12 @@ def generator(job):
     cfg = job["config"]; hp = cfg["hyperparameters"]
     adapter = job.get("load_adapter") or starting_adapter(job)
     if cfg["mode"] == "fixture":
-        return FixtureStudent(job["base"], hp["rank"], cfg["seed"], adapter).generate
+        generate_fixture = FixtureStudent(job["base"], hp["rank"], cfg["seed"], adapter).generate
+        def fixture_generate(prompt, max_new_tokens=128):
+            output = generate_fixture(prompt, max_new_tokens)
+            if callable(job.get("generation_callback")): job["generation_callback"]({"input_tokens": 1, "generated_tokens": len(output), "fixture": True})
+            return output
+        return fixture_generate
     import torch
     model, tokenizer = peft_model(job["base"], hp, cfg["seed"], cfg["budget"]["max_memory_bytes"], adapter=adapter)
     model.eval()
@@ -236,5 +299,7 @@ def generator(job):
         inputs = tokenizer(prompt+"\n", return_tensors="pt", truncation=True, max_length=hp["sequence_length"]).to(hp["device"])
         with torch.no_grad():
             output = model.generate(**inputs, do_sample=False, max_new_tokens=max_new_tokens, pad_token_id=tokenizer.pad_token_id)
+        if callable(job.get("generation_callback")):
+            job["generation_callback"]({"input_tokens": int(inputs["input_ids"].shape[1]), "generated_tokens": int(output.shape[1]-inputs["input_ids"].shape[1]), "fixture": False})
         return tokenizer.decode(output[0, inputs["input_ids"].shape[1]:], skip_special_tokens=True)
     return generate
