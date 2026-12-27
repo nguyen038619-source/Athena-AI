@@ -182,6 +182,7 @@ def main(argv=None):
         teach.add_argument("--"+field, required=True)
     teach.add_argument("--train", action="store_true", help="Run both bounded student fits after planning")
     teach.add_argument("--second-pass", action="store_true", help="Request a second teacher plan after development evaluation")
+    teach.add_argument("--policy", choices=("original","adaptive"), default="adaptive")
     args = parser.parse_args(argv)
     try:
         if args.command == "teach":

@@ -26,16 +26,22 @@ def plan(choice):
                steps=choice['steps'],rank=choice['rank'],learning_rate=choice['rate'],
                rationale='Prompt and development results supplied to Qwen. Curriculum focus: '+focus+'.'))
 
-def decide(model,goal,counts):
+def decide(model,goal,counts,adaptive=False):
     tokens=model.tokenize(chat(prompt(goal,counts)).encode(),special=True)
     if len(tokens)>944: raise ValueError('GOAL_TOO_LONG')
     grammar=LlamaGrammar.from_string(GRAMMAR,verbose=False)
-    raw=model(tokens,grammar=grammar,max_tokens=80,temperature=0,repeat_penalty=1.0)['choices'][0]['text']
-    return loads(raw)
+    from llama_cpp import LogitsProcessorList
+    from .feedback import Detector,resolve
+    detector=Detector() if adaptive else None
+    raw=model(tokens,logits_processor=LogitsProcessorList([detector]) if adaptive else None,grammar=grammar,max_tokens=80,temperature=0,repeat_penalty=1.0)['choices'][0]['text']
+    choice=loads(raw)
+    if not adaptive: return choice
+    model.routing=dict(raw_choice=choice,feedback_score=detector.score)
+    return resolve(choice,counts,detector.score)
 
-def teacher(path,folder):
+def teacher(path,folder,adaptive=False):
     file=folder/'policy.gguf'
-    with np.load(ROOT/'policy.npz',allow_pickle=False) as d: export(file,d,True)
+    with np.load(ROOT/('policy_v2.npz' if adaptive else 'policy.npz'),allow_pickle=False) as d: export(file,d,True)
     return Llama(model_path=str(path),lora_path=str(file),n_ctx=1024,n_threads=10,n_threads_batch=12,verbose=False)
 
 def run(args):
@@ -46,13 +52,15 @@ def run(args):
             if hashlib.file_digest(f,'sha256').hexdigest()!=expected: raise ValueError('WRONG_BASE_MODEL')
     folder=Path(args.output)
     folder.mkdir(parents=True,exist_ok=False)
-    report=dict(goal=args.goal,teacher_sha256=SHA,student_sha256=STUDENT,seed=4242)
+    adaptive=getattr(args,'policy','adaptive')=='adaptive'
+    report=dict(policy='adaptive' if adaptive else 'original',goal=args.goal,teacher_sha256=SHA,student_sha256=STUDENT,seed=4242)
     def save():
         (folder/'report.json').write_text(json.dumps(report,indent=2),encoding='utf8')
     report['development']=evaluate(args.student,folder,'base',True)
-    model=teacher(args.teacher,folder)
-    try: report['teacher_choice']=decide(model,args.goal,report['development']['skills'])
+    model=teacher(args.teacher,folder,adaptive)
+    try: report['teacher_choice']=decide(model,args.goal,report['development']['skills'],adaptive)
     finally: model.close()
+    if adaptive: report['routing']=model.routing
     save()
     report['plan']=plan(report['teacher_choice'])
     save()
@@ -69,9 +77,10 @@ def run(args):
             report['uniform_loss']=train(d,folder,report['plan'],True)
             if args.second_pass:
                 report['feedback']=evaluate(args.student,folder,'guided',True)
-                model=teacher(args.teacher,folder)
-                try: choice=decide(model,args.goal,report['feedback']['skills'])
+                model=teacher(args.teacher,folder,adaptive)
+                try: choice=decide(model,args.goal,report['feedback']['skills'],adaptive)
                 finally: model.close()
+                if adaptive: report['second_routing']=model.routing
                 report['second_choice']=choice
                 follow=plan(choice)
                 report['second_plan']=follow
@@ -91,5 +100,7 @@ def run(args):
     report['promoted']=False
     save()
     return report
+
+
 
 

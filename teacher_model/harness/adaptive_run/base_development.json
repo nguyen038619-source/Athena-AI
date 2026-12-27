@@ -1,0 +1,86 @@
+[
+  {
+    "task": "mean prediction",
+    "skill": "statistics",
+    "answer": "```python\nimport numpy as np\n\ndef compute_mean_prediction(targets, predictions, gradients):\n    \"\"\"\n    Compute the mean prediction of a list of targets and predictions.\n\n    Parameters:\n    targets (list of float): A list of target values.\n    predictions (list of float): A list of predicted values.\n    gradients",
+    "correct": 0,
+    "passed": false
+  },
+  {
+    "task": "gradient range",
+    "skill": "gradients",
+    "answer": "To compute the gradient range for a list of numeric lists `targets`, `predictions`, and `gradients`, you can follow these steps:\n\n1. **Ensure the lists are nonempty**: If any of the lists are empty, you will get an error when trying to compute the gradient range.\n2. **Calculate the",
+    "correct": 0,
+    "passed": false
+  },
+  {
+    "task": "largest absolute target",
+    "skill": "statistics",
+    "answer": "To compute the largest absolute target from the given lists `x`, `predictions`, and `gradients`, you can use the following Python expression:\n\n```python\nimport numpy as np\n\ndef largest_absolute_target(x, predictions, gradients):\n    \"\"\"\n    Compute the largest absolute target from the given lists x, predictions, and",
+    "correct": 0,
+    "passed": false
+  },
+  {
+    "task": "count of negative gradients",
+    "skill": "gradients",
+    "answer": "To compute the count of negative gradients in a list of numeric lists, you can iterate through each list and check if any gradient is negative. Here's a Python expression that accomplishes this:\n\n```python\ndef count_negative_gradients(targets, predictions, gradients):\n    count = 0\n    for target, prediction, gradient",
+    "correct": 0,
+    "passed": false
+  },
+  {
+    "task": "number of correct classifications",
+    "skill": "classification",
+    "answer": "To compute the number of correct classifications between the targets \\( x \\), predictions \\( p \\), and gradients \\( g \\), you can use the following Python expression:\n\n```python\n# Number of correct classifications\ncorrect_classifications = len([x == p for x, p, g in zip(targets, predictions, gradients",
+    "correct": 0,
+    "passed": false
+  },
+  {
+    "task": "mean squared gradient",
+    "skill": "gradients",
+    "answer": "```python\nimport numpy as np\n\ndef compute_mean_squared_gradient(targets, predictions, gradients):\n    \"\"\"\n    Compute the mean squared gradient of the model's predictions with respect to the targets.\n\n    Parameters:\n    targets (list of float): The actual values of the targets.\n    predictions (list of float): The predicted",
+    "correct": 0,
+    "passed": false
+  },
+  {
+    "task": "sum of absolute errors",
+    "skill": "errors",
+    "answer": "```python\ndef compute_absolute_errors(targets, predictions, gradients):\n    \"\"\"\n    Compute the sum of absolute errors between targets and predictions.\n\n    Args:\n    targets (list of float): The actual values.\n    predictions (list of float): The predicted values.\n    gradients (list of float): The gradients of the predictions",
+    "correct": 0,
+    "passed": false
+  },
+  {
+    "task": "list of squared residuals",
+    "skill": "errors",
+    "answer": "To compute the list of squared residuals for the given lists `targets`, `predictions`, and `gradients`, you can use the following Python expression:\n\n```python\ndef compute_squared_residuals(targets, predictions, gradients):\n    # Ensure both lists have the same length\n    if len(targets) != len(predictions) or",
+    "correct": 0,
+    "passed": false
+  },
+  {
+    "task": "sorted targets",
+    "skill": "statistics",
+    "answer": "```python\nsorted_targets = sorted(targets)\n```",
+    "correct": 0,
+    "passed": false
+  },
+  {
+    "task": "list of gradients multiplied by 0.1",
+    "skill": "gradients",
+    "answer": "```python\ngradients = [0.1 * g for g in gradients]\n```",
+    "correct": 0,
+    "passed": false
+  },
+  {
+    "task": "fraction of negative predictions",
+    "skill": "classification",
+    "answer": "To compute the fraction of negative predictions, you can use the following Python expression:\n\n```python\nfraction_negative_predictions = sum(p < 0) / len(p)\n```\n\nThis expression calculates the number of negative predictions by summing up the elements in the `predictions` list that are less than 0. It then",
+    "correct": 0,
+    "passed": false
+  },
+  {
+    "task": "first three targets",
+    "skill": "statistics",
+    "answer": "```python\ntargets = [x, predictions, gradients]\n```",
+    "correct": 0,
+    "passed": false
+  }
+]

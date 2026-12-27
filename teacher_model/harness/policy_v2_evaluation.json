@@ -1,0 +1,728 @@
+{
+  "scores": {
+    "direct": 16,
+    "feedback": 2
+  },
+  "rows": [
+    {
+      "category": "direct",
+      "goal": "Show the student how to keep large gradients bounded during optimization",
+      "counts": {
+        "gradients": [
+          1,
+          4
+        ],
+        "errors": [
+          2,
+          4
+        ],
+        "classification": [
+          3,
+          4
+        ],
+        "statistics": [
+          0,
+          4
+        ]
+      },
+      "expected": "gradients",
+      "answer": {
+        "focus": "gradients",
+        "rank": 16,
+        "steps": 160,
+        "rate": 0.001
+      },
+      "correct": true
+    },
+    {
+      "category": "direct",
+      "goal": "Learn Python expressions for a single step of stochastic gradient descent",
+      "counts": {
+        "gradients": [
+          2,
+          4
+        ],
+        "errors": [
+          3,
+          4
+        ],
+        "classification": [
+          0,
+          4
+        ],
+        "statistics": [
+          1,
+          4
+        ]
+      },
+      "expected": "gradients",
+      "answer": {
+        "focus": "gradients",
+        "rank": 16,
+        "steps": 160,
+        "rate": 0.001
+      },
+      "correct": true
+    },
+    {
+      "category": "direct",
+      "goal": "Please prioritize calculating the magnitude of the gradient",
+      "counts": {
+        "gradients": [
+          3,
+          4
+        ],
+        "errors": [
+          0,
+          4
+        ],
+        "classification": [
+          1,
+          4
+        ],
+        "statistics": [
+          2,
+          4
+        ]
+      },
+      "expected": "gradients",
+      "answer": {
+        "focus": "gradients",
+        "rank": 16,
+        "steps": 160,
+        "rate": 0.001
+      },
+      "correct": true
+    },
+    {
+      "category": "direct",
+      "goal": "I need an implementation of the root mean square loss for a regressor",
+      "counts": {
+        "gradients": [
+          0,
+          4
+        ],
+        "errors": [
+          1,
+          4
+        ],
+        "classification": [
+          2,
+          4
+        ],
+        "statistics": [
+          3,
+          4
+        ]
+      },
+      "expected": "errors",
+      "answer": {
+        "focus": "errors",
+        "rank": 16,
+        "steps": 160,
+        "rate": 0.001
+      },
+      "correct": true
+    },
+    {
+      "category": "direct",
+      "goal": "Make the agent better at coding residuals between predicted and true values",
+      "counts": {
+        "gradients": [
+          1,
+          4
+        ],
+        "errors": [
+          2,
+          4
+        ],
+        "classification": [
+          3,
+          4
+        ],
+        "statistics": [
+          0,
+          4
+        ]
+      },
+      "expected": "errors",
+      "answer": {
+        "focus": "errors",
+        "rank": 16,
+        "steps": 160,
+        "rate": 0.001
+      },
+      "correct": true
+    },
+    {
+      "category": "direct",
+      "goal": "Teach the student to measure how far its numeric guesses are from the truth",
+      "counts": {
+        "gradients": [
+          2,
+          4
+        ],
+        "errors": [
+          3,
+          4
+        ],
+        "classification": [
+          0,
+          4
+        ],
+        "statistics": [
+          1,
+          4
+        ]
+      },
+      "expected": "errors",
+      "answer": {
+        "focus": "errors",
+        "rank": 16,
+        "steps": 160,
+        "rate": 0.001
+      },
+      "correct": true
+    },
+    {
+      "category": "direct",
+      "goal": "Improve Python expressions for evaluating a classifier against integer labels",
+      "counts": {
+        "gradients": [
+          3,
+          4
+        ],
+        "errors": [
+          0,
+          4
+        ],
+        "classification": [
+          1,
+          4
+        ],
+        "statistics": [
+          2,
+          4
+        ]
+      },
+      "expected": "classification",
+      "answer": {
+        "focus": "classification",
+        "rank": 16,
+        "steps": 160,
+        "rate": 0.001
+      },
+      "correct": true
+    },
+    {
+      "category": "direct",
+      "goal": "Help the student compute the percentage of correctly identified classes",
+      "counts": {
+        "gradients": [
+          0,
+          4
+        ],
+        "errors": [
+          1,
+          4
+        ],
+        "classification": [
+          2,
+          4
+        ],
+        "statistics": [
+          3,
+          4
+        ]
+      },
+      "expected": "classification",
+      "answer": {
+        "focus": "classification",
+        "rank": 16,
+        "steps": 160,
+        "rate": 0.001
+      },
+      "correct": true
+    },
+    {
+      "category": "direct",
+      "goal": "Convert probability scores into 0 or 1 predictions",
+      "counts": {
+        "gradients": [
+          1,
+          4
+        ],
+        "errors": [
+          2,
+          4
+        ],
+        "classification": [
+          3,
+          4
+        ],
+        "statistics": [
+          0,
+          4
+        ]
+      },
+      "expected": "classification",
+      "answer": {
+        "focus": "classification",
+        "rank": 16,
+        "steps": 160,
+        "rate": 0.001
+      },
+      "correct": true
+    },
+    {
+      "category": "direct",
+      "goal": "Teach the learner to describe the spread of a numerical dataset",
+      "counts": {
+        "gradients": [
+          2,
+          4
+        ],
+        "errors": [
+          3,
+          4
+        ],
+        "classification": [
+          0,
+          4
+        ],
+        "statistics": [
+          1,
+          4
+        ]
+      },
+      "expected": "statistics",
+      "answer": {
+        "focus": "statistics",
+        "rank": 16,
+        "steps": 160,
+        "rate": 0.001
+      },
+      "correct": true
+    },
+    {
+      "category": "direct",
+      "goal": "Calculate minima and maxima over training samples",
+      "counts": {
+        "gradients": [
+          3,
+          4
+        ],
+        "errors": [
+          0,
+          4
+        ],
+        "classification": [
+          1,
+          4
+        ],
+        "statistics": [
+          2,
+          4
+        ]
+      },
+      "expected": "statistics",
+      "answer": {
+        "focus": "statistics",
+        "rank": 16,
+        "steps": 160,
+        "rate": 0.001
+      },
+      "correct": true
+    },
+    {
+      "category": "direct",
+      "goal": "Improve code for computing arithmetic averages",
+      "counts": {
+        "gradients": [
+          0,
+          4
+        ],
+        "errors": [
+          1,
+          4
+        ],
+        "classification": [
+          2,
+          4
+        ],
+        "statistics": [
+          3,
+          4
+        ]
+      },
+      "expected": "statistics",
+      "answer": {
+        "focus": "statistics",
+        "rank": 16,
+        "steps": 160,
+        "rate": 0.001
+      },
+      "correct": true
+    },
+    {
+      "category": "direct",
+      "goal": "I need the same amount of training for every topic you support",
+      "counts": {
+        "gradients": [
+          1,
+          4
+        ],
+        "errors": [
+          2,
+          4
+        ],
+        "classification": [
+          3,
+          4
+        ],
+        "statistics": [
+          0,
+          4
+        ]
+      },
+      "expected": "balanced",
+      "answer": {
+        "focus": "balanced",
+        "rank": 32,
+        "steps": 320,
+        "rate": 0.001
+      },
+      "correct": true
+    },
+    {
+      "category": "direct",
+      "goal": "Distribute the examples evenly among your four specialties",
+      "counts": {
+        "gradients": [
+          2,
+          4
+        ],
+        "errors": [
+          3,
+          4
+        ],
+        "classification": [
+          0,
+          4
+        ],
+        "statistics": [
+          1,
+          4
+        ]
+      },
+      "expected": "balanced",
+      "answer": {
+        "focus": "balanced",
+        "rank": 16,
+        "steps": 160,
+        "rate": 0.001
+      },
+      "correct": true
+    },
+    {
+      "category": "direct",
+      "goal": "Sketch a city skyline",
+      "counts": {
+        "gradients": [
+          3,
+          4
+        ],
+        "errors": [
+          0,
+          4
+        ],
+        "classification": [
+          1,
+          4
+        ],
+        "statistics": [
+          2,
+          4
+        ]
+      },
+      "expected": "unsupported",
+      "answer": {
+        "focus": "unsupported",
+        "rank": 32,
+        "steps": 320,
+        "rate": 0.001
+      },
+      "correct": true
+    },
+    {
+      "category": "direct",
+      "goal": "Create a chatbot for audio transcription",
+      "counts": {
+        "gradients": [
+          0,
+          4
+        ],
+        "errors": [
+          1,
+          4
+        ],
+        "classification": [
+          2,
+          4
+        ],
+        "statistics": [
+          3,
+          4
+        ]
+      },
+      "expected": "unsupported",
+      "answer": {
+        "focus": "unsupported",
+        "rank": 32,
+        "steps": 320,
+        "rate": 0.001
+      },
+      "correct": true
+    },
+    {
+      "category": "feedback",
+      "goal": "Use the scores and teach the skill with the poorest pass rate",
+      "counts": {
+        "gradients": [
+          2,
+          9
+        ],
+        "errors": [
+          1,
+          3
+        ],
+        "classification": [
+          3,
+          5
+        ],
+        "statistics": [
+          4,
+          6
+        ]
+      },
+      "expected": "gradients",
+      "answer": {
+        "focus": "statistics",
+        "rank": 32,
+        "steps": 320,
+        "rate": 0.001
+      },
+      "correct": false
+    },
+    {
+      "category": "feedback",
+      "goal": "Use the scores and teach the skill with the poorest pass rate",
+      "counts": {
+        "gradients": [
+          4,
+          6
+        ],
+        "errors": [
+          2,
+          9
+        ],
+        "classification": [
+          1,
+          3
+        ],
+        "statistics": [
+          3,
+          5
+        ]
+      },
+      "expected": "errors",
+      "answer": {
+        "focus": "statistics",
+        "rank": 32,
+        "steps": 320,
+        "rate": 0.001
+      },
+      "correct": false
+    },
+    {
+      "category": "feedback",
+      "goal": "Use the scores and teach the skill with the poorest pass rate",
+      "counts": {
+        "gradients": [
+          3,
+          5
+        ],
+        "errors": [
+          4,
+          6
+        ],
+        "classification": [
+          2,
+          9
+        ],
+        "statistics": [
+          1,
+          3
+        ]
+      },
+      "expected": "classification",
+      "answer": {
+        "focus": "statistics",
+        "rank": 32,
+        "steps": 320,
+        "rate": 0.001
+      },
+      "correct": false
+    },
+    {
+      "category": "feedback",
+      "goal": "Use the scores and teach the skill with the poorest pass rate",
+      "counts": {
+        "gradients": [
+          1,
+          3
+        ],
+        "errors": [
+          3,
+          5
+        ],
+        "classification": [
+          4,
+          6
+        ],
+        "statistics": [
+          2,
+          9
+        ]
+      },
+      "expected": "statistics",
+      "answer": {
+        "focus": "statistics",
+        "rank": 32,
+        "steps": 320,
+        "rate": 0.001
+      },
+      "correct": true
+    },
+    {
+      "category": "feedback",
+      "goal": "Which subject has the lowest fraction solved? Train that one",
+      "counts": {
+        "gradients": [
+          2,
+          9
+        ],
+        "errors": [
+          1,
+          3
+        ],
+        "classification": [
+          3,
+          5
+        ],
+        "statistics": [
+          4,
+          6
+        ]
+      },
+      "expected": "gradients",
+      "answer": {
+        "focus": "statistics",
+        "rank": 16,
+        "steps": 160,
+        "rate": 0.001
+      },
+      "correct": false
+    },
+    {
+      "category": "feedback",
+      "goal": "Which subject has the lowest fraction solved? Train that one",
+      "counts": {
+        "gradients": [
+          4,
+          6
+        ],
+        "errors": [
+          2,
+          9
+        ],
+        "classification": [
+          1,
+          3
+        ],
+        "statistics": [
+          3,
+          5
+        ]
+      },
+      "expected": "errors",
+      "answer": {
+        "focus": "statistics",
+        "rank": 16,
+        "steps": 160,
+        "rate": 0.001
+      },
+      "correct": false
+    },
+    {
+      "category": "feedback",
+      "goal": "Which subject has the lowest fraction solved? Train that one",
+      "counts": {
+        "gradients": [
+          3,
+          5
+        ],
+        "errors": [
+          4,
+          6
+        ],
+        "classification": [
+          2,
+          9
+        ],
+        "statistics": [
+          1,
+          3
+        ]
+      },
+      "expected": "classification",
+      "answer": {
+        "focus": "statistics",
+        "rank": 32,
+        "steps": 320,
+        "rate": 0.001
+      },
+      "correct": false
+    },
+    {
+      "category": "feedback",
+      "goal": "Which subject has the lowest fraction solved? Train that one",
+      "counts": {
+        "gradients": [
+          1,
+          3
+        ],
+        "errors": [
+          3,
+          5
+        ],
+        "classification": [
+          4,
+          6
+        ],
+        "statistics": [
+          2,
+          9
+        ]
+      },
+      "expected": "statistics",
+      "answer": {
+        "focus": "statistics",
+        "rank": 32,
+        "steps": 320,
+        "rate": 0.001
+      },
+      "correct": true
+    }
+  ]
+}

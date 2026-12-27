@@ -1,0 +1,268 @@
+{
+  "policy": "adaptive",
+  "goal": "Improve coding by practicing whatever skill the student scores lowest on.",
+  "teacher_sha256": "509287f78cb4d4cf6b3843734733b914b2c158e43e22a7f4bf5e963800894d3c",
+  "student_sha256": "1d9614638d18024d0fbb36575a15f1302a3adf044df10345688ec4f6e1c4ff32",
+  "seed": 4242,
+  "development": {
+    "tasks": 0,
+    "cases": 0,
+    "skills": {
+      "gradients": [
+        0,
+        4
+      ],
+      "errors": [
+        0,
+        2
+      ],
+      "classification": [
+        0,
+        2
+      ],
+      "statistics": [
+        0,
+        4
+      ]
+    }
+  },
+  "teacher_choice": {
+    "focus": "balanced",
+    "rank": 16,
+    "steps": 160,
+    "rate": 0.001
+  },
+  "routing": {
+    "raw_choice": {
+      "focus": "gradients",
+      "rank": 16,
+      "steps": 160,
+      "rate": 0.001
+    },
+    "feedback_score": 1.1079735489621594
+  },
+  "plan": {
+    "skill_ids": [
+      "gradients",
+      "errors",
+      "classification",
+      "statistics"
+    ],
+    "evidence_ids": [
+      "baseline"
+    ],
+    "hyperparameters": {
+      "steps": 160,
+      "rank": 16,
+      "learning_rate": 0.001
+    },
+    "rationale": "Prompt and development results supplied to Qwen. Curriculum focus: balanced."
+  },
+  "guided_loss": {
+    "parameters": 21440,
+    "first20": 1.485411810874939,
+    "last20": 0.3357456251978874
+  },
+  "uniform_loss": {
+    "parameters": 21440,
+    "first20": 1.485411810874939,
+    "last20": 0.3357456251978874
+  },
+  "feedback": {
+    "tasks": 4,
+    "cases": 17745,
+    "skills": {
+      "gradients": [
+        1,
+        4
+      ],
+      "errors": [
+        1,
+        2
+      ],
+      "classification": [
+        1,
+        2
+      ],
+      "statistics": [
+        1,
+        4
+      ]
+    }
+  },
+  "second_routing": {
+    "raw_choice": {
+      "focus": "statistics",
+      "rank": 16,
+      "steps": 160,
+      "rate": 0.001
+    },
+    "feedback_score": 1.0972537877664907
+  },
+  "second_choice": {
+    "focus": "gradients",
+    "rank": 16,
+    "steps": 160,
+    "rate": 0.001
+  },
+  "second_plan": {
+    "skill_ids": [
+      "gradients"
+    ],
+    "evidence_ids": [
+      "baseline"
+    ],
+    "hyperparameters": {
+      "steps": 160,
+      "rank": 16,
+      "learning_rate": 0.001
+    },
+    "rationale": "Prompt and development results supplied to Qwen. Curriculum focus: gradients."
+  },
+  "guided_second_loss": {
+    "parameters": 42880,
+    "first20": 0.3207633465528488,
+    "last20": 0.1171669214963913
+  },
+  "uniform_second_loss": {
+    "parameters": 42880,
+    "first20": 0.303974636644125,
+    "last20": 0.13594205044209956
+  },
+  "second_feedback": {
+    "tasks": 5,
+    "cases": 21962,
+    "skills": {
+      "gradients": [
+        1,
+        4
+      ],
+      "errors": [
+        1,
+        2
+      ],
+      "classification": [
+        1,
+        2
+      ],
+      "statistics": [
+        2,
+        4
+      ]
+    }
+  },
+  "development_preference": "guided_second",
+  "base": {
+    "tasks": 0,
+    "cases": 0,
+    "skills": {
+      "gradients": [
+        0,
+        4
+      ],
+      "errors": [
+        0,
+        1
+      ],
+      "classification": [
+        0,
+        2
+      ],
+      "statistics": [
+        0,
+        5
+      ]
+    }
+  },
+  "guided": {
+    "tasks": 2,
+    "cases": 9994,
+    "skills": {
+      "gradients": [
+        0,
+        4
+      ],
+      "errors": [
+        0,
+        1
+      ],
+      "classification": [
+        2,
+        2
+      ],
+      "statistics": [
+        0,
+        5
+      ]
+    }
+  },
+  "uniform": {
+    "tasks": 2,
+    "cases": 9994,
+    "skills": {
+      "gradients": [
+        0,
+        4
+      ],
+      "errors": [
+        0,
+        1
+      ],
+      "classification": [
+        2,
+        2
+      ],
+      "statistics": [
+        0,
+        5
+      ]
+    }
+  },
+  "guided_second": {
+    "tasks": 4,
+    "cases": 17817,
+    "skills": {
+      "gradients": [
+        2,
+        4
+      ],
+      "errors": [
+        0,
+        1
+      ],
+      "classification": [
+        0,
+        2
+      ],
+      "statistics": [
+        2,
+        5
+      ]
+    }
+  },
+  "uniform_second": {
+    "tasks": 3,
+    "cases": 14648,
+    "skills": {
+      "gradients": [
+        0,
+        4
+      ],
+      "errors": [
+        0,
+        1
+      ],
+      "classification": [
+        2,
+        2
+      ],
+      "statistics": [
+        1,
+        5
+      ]
+    }
+  },
+  "gain_over_base": 2,
+  "gain_over_uniform": 0,
+  "promoted": false
+}

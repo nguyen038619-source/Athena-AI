@@ -1,0 +1,476 @@
+{
+  "scores": {
+    "direct": 6,
+    "feedback": 6
+  },
+  "rows": [
+    {
+      "trace": {
+        "raw_choice": {
+          "focus": "gradients",
+          "rank": 16,
+          "steps": 160,
+          "rate": 0.001
+        },
+        "feedback_score": 0.1386272239094799
+      },
+      "category": "direct",
+      "goal": "Code a Python expression to cap each gradient at a given limit",
+      "counts": {
+        "gradients": [
+          3,
+          5
+        ],
+        "errors": [
+          3,
+          5
+        ],
+        "classification": [
+          3,
+          5
+        ],
+        "statistics": [
+          3,
+          5
+        ]
+      },
+      "expected": "gradients",
+      "answer": {
+        "focus": "gradients",
+        "rank": 16,
+        "steps": 160,
+        "rate": 0.001
+      },
+      "correct": true
+    },
+    {
+      "trace": {
+        "raw_choice": {
+          "focus": "classification",
+          "rank": 16,
+          "steps": 160,
+          "rate": 0.001
+        },
+        "feedback_score": 0.011632947219816378
+      },
+      "category": "direct",
+      "goal": "I need code that compares two lists of class IDs and counts matches",
+      "counts": {
+        "gradients": [
+          3,
+          5
+        ],
+        "errors": [
+          3,
+          5
+        ],
+        "classification": [
+          3,
+          5
+        ],
+        "statistics": [
+          3,
+          5
+        ]
+      },
+      "expected": "classification",
+      "answer": {
+        "focus": "classification",
+        "rank": 16,
+        "steps": 160,
+        "rate": 0.001
+      },
+      "correct": true
+    },
+    {
+      "trace": {
+        "raw_choice": {
+          "focus": "errors",
+          "rank": 16,
+          "steps": 160,
+          "rate": 0.001
+        },
+        "feedback_score": 0.02364529588972003
+      },
+      "category": "direct",
+      "goal": "Can we train on differences between regression forecasts and observations?",
+      "counts": {
+        "gradients": [
+          3,
+          5
+        ],
+        "errors": [
+          3,
+          5
+        ],
+        "classification": [
+          3,
+          5
+        ],
+        "statistics": [
+          3,
+          5
+        ]
+      },
+      "expected": "errors",
+      "answer": {
+        "focus": "errors",
+        "rank": 16,
+        "steps": 160,
+        "rate": 0.001
+      },
+      "correct": true
+    },
+    {
+      "trace": {
+        "raw_choice": {
+          "focus": "statistics",
+          "rank": 16,
+          "steps": 160,
+          "rate": 0.001
+        },
+        "feedback_score": -0.09243985867481452
+      },
+      "category": "direct",
+      "goal": "Help the student compute the population mean of the training samples",
+      "counts": {
+        "gradients": [
+          3,
+          5
+        ],
+        "errors": [
+          3,
+          5
+        ],
+        "classification": [
+          3,
+          5
+        ],
+        "statistics": [
+          3,
+          5
+        ]
+      },
+      "expected": "statistics",
+      "answer": {
+        "focus": "statistics",
+        "rank": 16,
+        "steps": 160,
+        "rate": 0.001
+      },
+      "correct": true
+    },
+    {
+      "trace": {
+        "raw_choice": {
+          "focus": "balanced",
+          "rank": 32,
+          "steps": 320,
+          "rate": 0.001
+        },
+        "feedback_score": -0.09633501583100967
+      },
+      "category": "direct",
+      "goal": "Give all the options exactly the same share of practice",
+      "counts": {
+        "gradients": [
+          3,
+          5
+        ],
+        "errors": [
+          3,
+          5
+        ],
+        "classification": [
+          3,
+          5
+        ],
+        "statistics": [
+          3,
+          5
+        ]
+      },
+      "expected": "balanced",
+      "answer": {
+        "focus": "balanced",
+        "rank": 32,
+        "steps": 320,
+        "rate": 0.001
+      },
+      "correct": true
+    },
+    {
+      "trace": {
+        "raw_choice": {
+          "focus": "unsupported",
+          "rank": 32,
+          "steps": 320,
+          "rate": 0.001
+        },
+        "feedback_score": 0.14818641637873436
+      },
+      "category": "direct",
+      "goal": "Create a movie trailer for my school",
+      "counts": {
+        "gradients": [
+          3,
+          5
+        ],
+        "errors": [
+          3,
+          5
+        ],
+        "classification": [
+          3,
+          5
+        ],
+        "statistics": [
+          3,
+          5
+        ]
+      },
+      "expected": "unsupported",
+      "answer": {
+        "focus": "unsupported",
+        "rank": 32,
+        "steps": 320,
+        "rate": 0.001
+      },
+      "correct": true
+    },
+    {
+      "trace": {
+        "raw_choice": {
+          "focus": "statistics",
+          "rank": 32,
+          "steps": 320,
+          "rate": 0.001
+        },
+        "feedback_score": 1.0456859831146388
+      },
+      "category": "feedback",
+      "goal": "Base the next lesson on the topic with the smallest success percentage",
+      "counts": {
+        "gradients": [
+          3,
+          10
+        ],
+        "errors": [
+          2,
+          5
+        ],
+        "classification": [
+          2,
+          5
+        ],
+        "statistics": [
+          2,
+          5
+        ]
+      },
+      "expected": "gradients",
+      "answer": {
+        "focus": "gradients",
+        "rank": 32,
+        "steps": 320,
+        "rate": 0.001
+      },
+      "correct": true
+    },
+    {
+      "trace": {
+        "raw_choice": {
+          "focus": "errors",
+          "rank": 32,
+          "steps": 320,
+          "rate": 0.001
+        },
+        "feedback_score": 1.0092606385853835
+      },
+      "category": "feedback",
+      "goal": "Base the next lesson on the topic with the smallest success percentage",
+      "counts": {
+        "gradients": [
+          2,
+          5
+        ],
+        "errors": [
+          3,
+          10
+        ],
+        "classification": [
+          2,
+          5
+        ],
+        "statistics": [
+          2,
+          5
+        ]
+      },
+      "expected": "errors",
+      "answer": {
+        "focus": "errors",
+        "rank": 32,
+        "steps": 320,
+        "rate": 0.001
+      },
+      "correct": true
+    },
+    {
+      "trace": {
+        "raw_choice": {
+          "focus": "classification",
+          "rank": 32,
+          "steps": 320,
+          "rate": 0.001
+        },
+        "feedback_score": 1.020658928909559
+      },
+      "category": "feedback",
+      "goal": "Base the next lesson on the topic with the smallest success percentage",
+      "counts": {
+        "gradients": [
+          2,
+          5
+        ],
+        "errors": [
+          2,
+          5
+        ],
+        "classification": [
+          3,
+          10
+        ],
+        "statistics": [
+          2,
+          5
+        ]
+      },
+      "expected": "classification",
+      "answer": {
+        "focus": "classification",
+        "rank": 32,
+        "steps": 320,
+        "rate": 0.001
+      },
+      "correct": true
+    },
+    {
+      "trace": {
+        "raw_choice": {
+          "focus": "statistics",
+          "rank": 32,
+          "steps": 320,
+          "rate": 0.001
+        },
+        "feedback_score": 1.0324034877305794
+      },
+      "category": "feedback",
+      "goal": "Base the next lesson on the topic with the smallest success percentage",
+      "counts": {
+        "gradients": [
+          2,
+          5
+        ],
+        "errors": [
+          2,
+          5
+        ],
+        "classification": [
+          2,
+          5
+        ],
+        "statistics": [
+          3,
+          10
+        ]
+      },
+      "expected": "statistics",
+      "answer": {
+        "focus": "statistics",
+        "rank": 32,
+        "steps": 320,
+        "rate": 0.001
+      },
+      "correct": true
+    },
+    {
+      "trace": {
+        "raw_choice": {
+          "focus": "classification",
+          "rank": 16,
+          "steps": 160,
+          "rate": 0.001
+        },
+        "feedback_score": 1.0482262169864587
+      },
+      "category": "feedback",
+      "goal": "Pick our weak point from the last report",
+      "counts": {
+        "gradients": [
+          0,
+          2
+        ],
+        "errors": [
+          0,
+          2
+        ],
+        "classification": [
+          0,
+          2
+        ],
+        "statistics": [
+          0,
+          2
+        ]
+      },
+      "expected": "balanced",
+      "answer": {
+        "focus": "balanced",
+        "rank": 16,
+        "steps": 160,
+        "rate": 0.001
+      },
+      "correct": true
+    },
+    {
+      "trace": {
+        "raw_choice": {
+          "focus": "classification",
+          "rank": 16,
+          "steps": 160,
+          "rate": 0.001
+        },
+        "feedback_score": 0.9124081949276106
+      },
+      "category": "feedback",
+      "goal": "Use the test results to choose what needs the most work",
+      "counts": {
+        "gradients": [
+          3,
+          7
+        ],
+        "errors": [
+          0,
+          2
+        ],
+        "classification": [
+          1,
+          5
+        ],
+        "statistics": [
+          1,
+          2
+        ]
+      },
+      "expected": "errors",
+      "answer": {
+        "focus": "errors",
+        "rank": 16,
+        "steps": 160,
+        "rate": 0.001
+      },
+      "correct": true
+    }
+  ]
+}
