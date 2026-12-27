@@ -14,6 +14,21 @@ cloud setup; do not duplicate that setup or assume a cloud coding host has a GPU
 The hackathon goal remains a saved real coding-model candidate, model card and
 measured before/after evaluation, not invented improvement claims.
 
+## What the owner asked for (condensed prompts, 2026-12-27)
+
+1. Continue Codex's master pre-training work and check the README matches the code.
+2. Push it, then merge into `main`. Work from `main` now.
+3. Free cloud options were considered, then dropped: train on the owner's Windows PC.
+4. Make the pipeline around the model ready to act as a training agent, and put all
+   PC instructions in one temporary file, `docs/TRAIN_ON_PC.md`. Delete that file only
+   after training is done **and results show**.
+5. Keep shared memory updated for every agent and model. The rule is the "Conversation
+   vault" section of CLAUDE.md; agents that do not load CLAUDE.md must open it first.
+
+Next: a PC agent follows `docs/TRAIN_ON_PC.md`, asking the owner before downloads and
+before training. No real model has been trained yet. Raw chats are not on GitHub, so
+this file is all the conversation memory a fresh clone has.
+
 ## Audit and parallel delivery
 
 The coordinator audited/fixed existing code alone before contacting workers.
@@ -24,12 +39,12 @@ Three isolated worker branches then delivered research contracts/selection,
 lab-owned knowledge feedback and immutable promoted-adapter continuation. They
 were reviewed/cherry-picked; coordinator owns shared supervisor/UI/API/CLI wiring.
 
-Latest branch: `coord/pc-training`. Owner decided on 2026-12-27 to train on the Windows PC,
+Merged to `main`: `coord/pc-training`. Owner decided on 2026-12-27 to train on the Windows PC,
 not in the cloud. It fixes the real-model path (chat format, end token, code-fence handling,
 container start-up time, controller plan choices, GPU memory) and adds `pc-check`/`pc-train`.
 The PC agent follows `docs/TRAIN_ON_PC.md`, which is deleted only after real results show.
 
-Merged to `main`: `coord/master-pipeline-pretraining`. It finishes
+Also merged to `main`: `coord/master-pipeline-pretraining`. It finishes
 the owner's master pre-training pass: dataset factory, separate controller
 training/promotion, agent tools, readiness, sealed tests, dry run and PC configs.
 Read `docs/architecture/MASTER_PIPELINE.md` (delivery, defects, limits) and
