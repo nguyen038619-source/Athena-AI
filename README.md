@@ -10,6 +10,27 @@ ATHENA is a local-first, experimental AI training system for coding models. It i
 
 > **ForgeHacks project status:** This README describes the current architecture and demonstration protocol. Implementation and experiments are ongoing. Planned capabilities are not claims of completed functionality, measured model improvements, formal verification, or quantum computational advantage. The repository's actual implementation and test results should determine the final feature and experiment status.
 
+## Recorded result
+
+ATHENA's 7B teacher was asked to practice whatever its 0.5B coding student scored lowest on. It chose the training plan,
+read the development results, then chose a second round. Both models are pretrained Qwen2.5-Coder.
+
+| Student | Test tasks solved |
+|---|---:|
+| Before training | 0/12 |
+| After round one | 2/12 |
+| **After round two, directed by ATHENA** | **4/12** |
+| Same training budget without ATHENA's second-round focus | 3/12 |
+
+**What this does and does not show.** The student learned. One task of difference does not show that ATHENA's choices
+beat plain training: in an earlier three-seed comparison, guided training solved 6, 4 and 2 tasks against 3, 3 and 5.
+This is a single small trial, and its 12 test tasks had been used in earlier experiments. Answers are short Python
+expressions, and the starting score of 0 includes answers in the wrong format. Gradient tasks rose from 0/4 to 2/4,
+while classification fell from 2/2 after round one to 0/2. No checkpoint was promoted.
+
+Evidence: [saved run](teacher_model/harness/adaptive_run/report.json), [method and limits](teacher_model/harness/ADAPTIVE.md)
+and [repeat runs](teacher_model/harness/results/replications.json).
+
 ## Implementation status (inspected repository)
 
 Inspected and reconciled on 2026-12-27. The architecture below is the target design. **Partial** means code exists but
@@ -36,7 +57,7 @@ its complete runtime path or model-specific behavior is not verified.
 | Compiler network | Partial | A small network trained from scratch reads the student's hidden state and the compile tool's report, then decides on one repair. Trained and run end to end on fixtures; not yet with a real student |
 | Retention benchmark, QLoRA | Planned | LoRA is the implemented adapter method |
 | RattleCP, NNM and Monte Carlo policy exploration | Planned | Optional future research, not a verified demo dependency |
-| Improved coding-model checkpoint and before/after benchmark | Unavailable | No approved pretrained-model/GPU experiment has completed here |
+| Improved coding-model checkpoint and before/after benchmark | Partial | Small standalone experiment recorded: 0/12 to 4/12 tasks ([results](#recorded-result)). No checkpoint promoted; no run through the supervised GPU pipeline yet |
 
 See [architecture reconciliation](docs/architecture/RECONCILIATION.md) for the delta
 map, solo fixes, actual verification and isolated branch ownership. Existing
