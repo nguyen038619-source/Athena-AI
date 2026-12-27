@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ATHENA role-separated owned data-factory source",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "dataset_id", "role", "records"],
+  "properties": {
+    "schema_version": {"enum": ["2.0.0"]},
+    "dataset_id": {"$ref": "#/$defs/id"},
+    "role": {"enum": ["student", "controller"]},
+    "records": {"type": "array", "minItems": 1, "maxItems": 4096, "items": {"$ref": "#/$defs/record"}}
+  },
+  "$defs": {
+    "id": {"type": "string", "minLength": 1, "maxLength": 96, "pattern": "^[A-Za-z0-9_-]+$"},
+    "hash": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "record": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "role", "family", "split", "prompt", "answer", "task", "skill_ids", "source", "verification", "training_eligible", "deduplication"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"}, "family": {"$ref": "#/$defs/id"},
+        "role": {"enum": ["student", "controller"]},
+        "split": {"enum": ["train", "development", "protected", "diagnostic"]},
+        "prompt": {"type": "string", "minLength": 1, "maxLength": 16384},
+        "answer": {"type": "string", "maxLength": 8192},
+        "task": {"type": "object", "additionalProperties": false, "required": ["objective", "constraints"], "properties": {
+          "objective": {"type": "string", "minLength": 1, "maxLength": 16384}, "constraints": {"type": "object"}, "scenario": {"type": "object"}
+        }},
+        "skill_ids": {"type": "array", "minItems": 1, "maxItems": 16, "items": {"type": "string", "minLength": 1, "maxLength": 128}},
+        "source": {"type": "object", "additionalProperties": false,
+          "required": ["kind", "origin_id", "revision", "license", "attribution", "hypothetical", "third_party_output"],
+          "properties": {"kind": {"enum": ["owned_synthetic"]}, "origin_id": {"$ref": "#/$defs/id"}, "revision": {"type": "string", "minLength": 1, "maxLength": 128},
+            "license": {"enum": ["owned", "CC0-1.0", "MIT", "Apache-2.0", "BSD-3-Clause"]},
+            "attribution": {"type": "string", "minLength": 1, "maxLength": 512},
+            "hypothetical": {"enum": [true]}, "third_party_output": {"enum": [false]}}
+        },
+        "verification": {"type": "object", "additionalProperties": false,
+          "required": ["method", "status"], "properties": {
+            "method": {"enum": ["unverified", "codejudge", "controller-rule-v1"]},
+            "status": {"enum": ["unavailable", "accepted", "rejected"]},
+            "report": {"anyOf": [{"type": "object"}, {"type": "null"}]},
+            "isolation": {"anyOf": [{"type": "object"}, {"type": "null"}]},
+            "target_hash": {"$ref": "#/$defs/hash"}, "hypothetical": {"type": "boolean"}
+          }
+        },
+        "training_eligible": {"type": "boolean"},
+        "deduplication": {"type": "object", "additionalProperties": false,
+          "required": ["prompt_hash", "answer_hash", "content_hash"],
+          "properties": {"prompt_hash": {"$ref": "#/$defs/hash"}, "answer_hash": {"$ref": "#/$defs/hash"}, "content_hash": {"$ref": "#/$defs/hash"}}
+        }
+      }
+    }
+  }
+}
