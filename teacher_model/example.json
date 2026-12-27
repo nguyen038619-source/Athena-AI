@@ -1,0 +1,52 @@
+{
+  "allowed": {
+    "skill_ids": [
+      "coding.dates",
+      "coding.graphs"
+    ],
+    "evidence_ids": [
+      "dataset_snapshot",
+      "baseline_summary",
+      "development_profile"
+    ],
+    "steps": [
+      40,
+      160
+    ],
+    "learning_rate": [
+      1e-06,
+      0.0001
+    ],
+    "rank": [
+      1,
+      4
+    ]
+  },
+  "evidence": {
+    "objective": "Improve coding correctness under the approved budget.",
+    "analysis": {
+      "train_examples": 12,
+      "validation_examples": 2,
+      "examples_per_step": 4,
+      "pass_rate": 0.417,
+      "pass_rate_95": [
+        0.193,
+        0.68
+      ],
+      "skills_passed_of_tested": {
+        "coding.dates": [
+          2,
+          5
+        ],
+        "coding.graphs": [
+          3,
+          7
+        ]
+      },
+      "findings": [
+        "SMALL_TRAINING_SET",
+        "SMALL_TEST_SAMPLE"
+      ]
+    }
+  }
+}

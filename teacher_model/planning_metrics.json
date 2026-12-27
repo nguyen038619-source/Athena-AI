@@ -1,0 +1,30 @@
+{
+  "rank": 16,
+  "parameters": 58896,
+  "classes": 97,
+  "before_train": {
+    "count": 1534,
+    "in_vocabulary": 1534,
+    "correct": 1202,
+    "restricted_nll": 1.033901265583631
+  },
+  "before_dev": {
+    "count": 311,
+    "in_vocabulary": 299,
+    "correct": 233,
+    "restricted_nll": 1.0534371738266757
+  },
+  "steps": 192,
+  "after_train": {
+    "count": 1534,
+    "in_vocabulary": 1534,
+    "correct": 1525,
+    "restricted_nll": 0.020983728148535857
+  },
+  "after_dev": {
+    "count": 311,
+    "in_vocabulary": 299,
+    "correct": 295,
+    "restricted_nll": 0.0545851305374942
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "result": {
+    "attempted": 4,
+    "valid": 3,
+    "follows_guide": 0,
+    "tasks": [
+      {
+        "task_id": "plan-21",
+        "valid": true,
+        "follows_guide": false
+      },
+      {
+        "task_id": "plan-22",
+        "valid": false,
+        "follows_guide": false
+      },
+      {
+        "task_id": "plan-23",
+        "valid": true,
+        "follows_guide": false
+      },
+      {
+        "task_id": "plan-24",
+        "valid": true,
+        "follows_guide": false
+      }
+    ]
+  },
+  "answers": {
+    "plan-21": "{\n  \"skill_ids\": [\"coding.lists\", \"coding.streams\"],\n  \"evidence_ids\": [\"dataset_snapshot\", \"baseline_summary\"],\n  \"steps\": 12,\n  \"learning_rate\": 0.0002,\n  \"rank\": 1,\n  \"rationale\": \"The training set is small, and no baseline or specific skills have been measured. Therefore, the model should focus on the most fundamental coding skills.\"\n}",
+    "plan-22": "{\n  \"skill_ids\": [\"coding.hashing\", \"coding.scanning\"],\n  \"evidence_ids\": [\"dataset_snapshot\", \"baseline_summary\", \"development_profile\"],\n  \"steps\": 3,\n  \"learning_rate\": 0.0002,\n  \"rank\": 16,\n  \"rationale\": \"The sample is small, and the pass rate is above 0.5, so we use the maximum learning rate and the maximum rank.\"\n}",
+    "plan-23": "{\n  \"skill_ids\": [\"coding.geometry\", \"coding.searching\"],\n  \"evidence_ids\": [\"dataset_snapshot\", \"baseline_summary\"],\n  \"steps\": 6,\n  \"learning_rate\": 0.0001,\n  \"rank\": 1,\n  \"rationale\": \"The sample is small, and the pass rate is low. Therefore, we need to focus on improving the model's performance.\"\n}",
+    "plan-24": "{\n  \"skill_ids\": [\"coding.dates\", \"coding.graphs\"],\n  \"evidence_ids\": [\"dataset_snapshot\", \"baseline_summary\", \"development_profile\"],\n  \"steps\": 40,\n  \"learning_rate\": 0.0001,\n  \"rank\": 2,\n  \"rationale\": \"The sample is small, and the pass rate is below 0.5, so we use the lowest measured pass rate for skill_ids and the maximum learning rate. The rank is half the maximum because the train_examples are less than 50.\"\n}"
+  }
+}

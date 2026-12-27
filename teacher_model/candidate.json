@@ -1,0 +1,35 @@
+{
+  "result": {
+    "attempted": 4,
+    "valid": 4,
+    "follows_guide": 1,
+    "tasks": [
+      {
+        "task_id": "plan-21",
+        "valid": true,
+        "follows_guide": false
+      },
+      {
+        "task_id": "plan-22",
+        "valid": true,
+        "follows_guide": false
+      },
+      {
+        "task_id": "plan-23",
+        "valid": true,
+        "follows_guide": false
+      },
+      {
+        "task_id": "plan-24",
+        "valid": true,
+        "follows_guide": true
+      }
+    ]
+  },
+  "answers": {
+    "plan-21": "{\n  \"evidence_ids\": [\"dataset_snapshot\", \"baseline_summary\"],\n  \"learning_rate\": 0.0002,\n  \"rank\": 8,\n  \"rationale\": \"Baseline unmeasured and some skills unmeasured, so using maximum learning rate and half the maximum rank. Training set is small, so steps are calculated based on the minimum number of steps.\",\n  \"skill_ids\": [\"coding.lists\", \"coding.streams\"],\n  \"steps\": 12\n}",
+    "plan-22": "{\n  \"evidence_ids\": [\"dataset_snapshot\", \"baseline_summary\", \"development_profile\"],\n  \"learning_rate\": 0.0002,\n  \"rank\": 16,\n  \"rationale\": \"Baseline pass rate 0.75. Target coding skills. Only 24 train examples, so rank full. Small test sample, so improvement is uncertain.\",\n  \"skill_ids\": [\"coding.hashing\", \"coding.scanning\"],\n  \"steps\": 12\n}",
+    "plan-23": "{\n  \"evidence_ids\": [\"dataset_snapshot\", \"baseline_summary\"],\n  \"learning_rate\": 0.0001,\n  \"rank\": 8,\n  \"rationale\": \"Baseline pass rate 0.062. Target coding.searching. Only 18 train examples, so rank stays low. Small test sample, so improvement is uncertain.\",\n  \"skill_ids\": [\"coding.searching\"],\n  \"steps\": 24\n}",
+    "plan-24": "{\n  \"evidence_ids\": [\"dataset_snapshot\", \"baseline_summary\", \"development_profile\"],\n  \"learning_rate\": 0.0001,\n  \"rank\": 2,\n  \"rationale\": \"Baseline pass rate 0.417. Target coding.dates. Only 12 train examples, so rank stays low. Small test sample, so improvement is uncertain.\",\n  \"skill_ids\": [\"coding.dates\"],\n  \"steps\": 40\n}"
+  }
+}
