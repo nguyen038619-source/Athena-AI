@@ -1,0 +1,6 @@
+{
+  "name": "pc-v1",
+  "verify_student": true,
+  "tokenizer_model_id": "student-base",
+  "sequence_length": 1024
+}

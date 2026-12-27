@@ -31,8 +31,10 @@ before/after coding scores; measured neural improvement. Installed optional ML
 dependencies are absent. Docker is absent. No coding benchmark or GPU run is
 claimed. The fixture training test does not complete the full experiment path.
 
-Pending scope: QLoRA, conventional matched control, retention benchmark, separate
-sealed final-test service, cross-run contamination registry, resumed optimizer
+Since added: sealed final tests, controller training/promotion and scoped GitHub
+reads (see `docs/architecture/MASTER_PIPELINE.md`).
+
+Pending scope: QLoRA, a completed matched control, retention benchmark, cross-run contamination registry, resumed optimizer
 after process exit, hard CPU trainer RAM quota, public/multi-tenant deployment,
 live crawler acquisition and NNM. Skill Gap and Impression algorithms remain owned by
 the existing research modules. No replacement mathematical scoring is added.

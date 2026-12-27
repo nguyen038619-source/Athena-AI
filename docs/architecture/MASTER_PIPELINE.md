@@ -36,3 +36,25 @@ and final review. No writable checkpoints or generated run roots are shared.
 No package/model downloads, cloud deployment, paid compute or third-party writes
 are part of this implementation. CPU smoke artifacts and synthetic diagnostic
 exercises must remain distinguishable from real model or coding benchmarks.
+
+## Delivered
+
+Codex implemented the three worker modules and the first coordinator pass. Claude Code
+then integrated them on `coord/master-pipeline-pretraining`, wired the API, both CLIs
+and one additive UI panel, and added controller promotion, the development suite, the
+dry run and the target-PC templates.
+
+Defects found by connecting the parts, all fixed. The PyTorch half of the truncation
+fix is unexercised here because PyTorch is not installed; the rest has tests:
+
+- The controller trainer rejected every real exported record (dotted skill IDs).
+- Answers past the sequence limit were silently cut; now an error, with a 2,048 limit.
+- Local controller sessions always failed an identity check.
+- A tuned controller could not be selected afterwards, leaving that loop open.
+- Disk accounting could fail a run if a file was renamed during the scan.
+- Refused controller starts were reported as scheduled.
+
+Known limits: GitHub reads need exact paths and their output is not passed to Branch A
+automatically; the hardware graph is reported by readiness but plans are bounded by the
+operator's budget, not by measured free memory; a promoted controller cannot yet be
+fine-tuned again; the target decision format differs from the live plan schema.

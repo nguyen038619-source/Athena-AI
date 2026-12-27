@@ -24,14 +24,23 @@ Three isolated worker branches then delivered research contracts/selection,
 lab-owned knowledge feedback and immutable promoted-adapter continuation. They
 were reviewed/cherry-picked; coordinator owns shared supervisor/UI/API/CLI wiring.
 
-Current integration branch: `coord/architecture-reconciliation`. Worker commits
+Latest branch: `coord/master-pipeline-pretraining` (local, not pushed). It finishes
+the owner's master pre-training pass: dataset factory, separate controller
+training/promotion, agent tools, readiness, sealed tests, dry run and PC configs.
+Read `docs/architecture/MASTER_PIPELINE.md` (delivery, defects, limits) and
+`docs/AFTERNOON_HANDOFF.md` (ordered owner steps). Its three `work/master-*`
+worktrees are integrated; their remaining uncommitted files are already copied here.
+
+Earlier integration branch: `coord/architecture-reconciliation`. Worker commits
 integrated as `b5c3941`, `b5e4c9d`, `a1956bb`, `22155c6`; solo audit `78174f1`.
 Final coordinator integration is local until explicitly published. Main's prior
 published handoff commit is `5029878`; do not assume cloud already has this work.
 
 ## Verified and limited scope
 
-- Native build; 86 integrated lab tests; existing 73 CodeJudge, 47 knowledge and
+- Latest pass: 165 lab tests, 73 CodeJudge, 47 knowledge, four vault, native
+  suites and desktop/gateway check passed on macOS. No torch, Docker or GPU here.
+- Before that: native build; 86 integrated lab tests; existing 73 CodeJudge, 47 knowledge and
   four vault tests passed. All nine CTest suites and final native UI/API checks
   passed; exact scope is logged in the reconciliation.
 - A tiny CPU character fixture actually updates/reloads adapters and can continue
@@ -42,13 +51,13 @@ published handoff commit is `5029878`; do not assume cloud already has this work
 - Forecasts precede evaluation and actual report contracts update separate
   student/checkpoint profiles and impressions. Controller experiences remain
   review-only, training_eligible=false; no automatic controller weight update.
-- Real controller inference, pretrained-student PEFT/CUDA, independent Docker
-  execution, matched training controls, sealed final tests and coding improvement
-  remain unverified or pending. Read README's status table and the demo runbook.
+- Real controller inference and tuning, pretrained-student PEFT/CUDA, Docker
+  execution, live GitHub reads, a completed matched control, a real sealed final
+  test and coding improvement remain unverified. The owner starts real training. Read README's status table and the demo runbook.
 
 ## Standing constraints and next steps
 
-Review the verified coordinator branch and use an explicitly
+Review the pre-training branch, then follow the handoff on the target PC with explicitly
 approved compute/model/data/plan for a real experiment. No paid compute, large
 laptop downloads/training, base overwrite, evaluator manipulation, fictional
 metrics, automatic promotion or third-party pushes. Keep source prompt files in

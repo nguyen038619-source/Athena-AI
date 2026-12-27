@@ -26,9 +26,14 @@ synthetic judge/report contracts test orchestration, not an independent coding
 benchmark. The recorded 540 synthetic statistical comparisons likewise do not
 establish neural coding improvement.
 
-No real pretrained coding-model or GPU experiment is claimed. Live crawler,
-separate controller fine tuning, matched conventional control, retention and a
-sealed final-test service remain pending. CUDA/target-PC and Docker paths need
+The pre-training pass added the dataset factory, separate controller training and
+promotion, scoped agent tools, a read-only GitHub reader, readiness checks, sealed
+final evaluation and a dry run; see
+[MASTER_PIPELINE](docs/architecture/MASTER_PIPELINE.md) for tests and limits.
+
+No real pretrained coding-model or GPU experiment is claimed. A live GitHub
+acquisition, a real controller fine tune, a completed matched control and retention
+tests remain pending. CUDA/target-PC and Docker paths need
 actual approved environments. No models/packages were silently acquired, no paid
 compute was started, and no runtime controller is implied merely by using an AI
 coding assistant to implement this repository.

@@ -43,6 +43,19 @@ class DevelopmentSuite(unittest.TestCase):
         self.assertTrue({s for t in tasks for s in t["skill_ids"]} <= trained)
 
 
+class TargetConfigs(unittest.TestCase):
+    def test_templates_validate_and_control_matches_treatment(self):
+        from training_lab.contracts import config
+        from training_lab.controller_training import controller_config
+        folder = Path(__file__).resolve().parents[1]/"configs"
+        for name in ("controller-smoke", "controller-study"):
+            body = read(folder/(name+".json")); controller_config(body["config"], body["controller_id"], "local_peft")
+        treatment, control = config(read(folder/"student-athena.json")), config(read(folder/"student-control.json"))
+        self.assertEqual(treatment.pop("teacher_id"), "controller-base"); control.pop("teacher_id", None)
+        self.assertEqual(treatment, control)
+        self.assertGreaterEqual(control["budget"]["max_samples"], 2*len(development_tasks()))
+
+
 class DryRun(unittest.TestCase):
     def test_reaches_owner_approval_without_any_optimizer_step(self):
         with tempfile.TemporaryDirectory() as temp:

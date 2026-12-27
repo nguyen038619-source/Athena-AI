@@ -20,19 +20,23 @@ its complete runtime path or model-specific behavior is not verified.
 | ATHENA controller inference / structured proposals | Partial | Separate local-model adapter; no owner-provisioned controller run verified |
 | Real pretrained-student LoRA training | Partial | Reviewed optional PEFT runtime; only labeled CPU character-fixture updates/reload measured here |
 | CodeJudge static analysis | Implemented | Existing analysis/report suite; bounded/unknown claims remain explicit |
-| Independent dynamic judge | Partial | Fail-closed Python Docker adapter; no compatible local daemon/image exercised here |
+| Independent dynamic judge | Partial | Fail-closed Python Docker adapter with correctness-gated wall-time benchmarking; no compatible local daemon/image exercised here |
 | Impression, Skill Gap and knowledge ledger | Implemented | Standalone statistical policies, immutable replay, synthetic experiments |
 | Automatic development feedback into both knowledge engines | Implemented | Lab-owned ledger precommits forecasts, ingests verified report contracts, preserves replay and separates model/checkpoint scopes |
 | Hardware Memory Palace | Partial | macOS native inventory verified; Linux/Windows inventory and target-PC GPU suitability unverified |
-| Branch A source research / Branch B independent engineering | Partial | Typed independent-first scheduling, approved local sources and evidence-gated selection tested; live GitHub acquisition unavailable |
-| Separate controller fine tuning and evaluated promotion | Planned | Must be a separate approved experiment; memory writes do not update weights |
-| Matched fixed-training control, retention and sealed final-test service | Planned | Not completed; current comparison uses held-out development tasks |
+| Branch A source research / Branch B independent engineering | Partial | Typed independent-first scheduling, approved local sources and evidence-gated selection tested. A read-only GitHub reader fetches exact approved files at a pinned commit but has not been run live, does not discover repositories by itself, and is not yet fed into Branch A automatically |
+| Pre-training readiness, dataset factory and dry run | Implemented | `training_lab dry-run` reaches owner approval with no optimizer step; 50 controller records, 8 development and 13 sealed tasks. Student rows stay ineligible until an isolated judge accepts them |
+| Separate controller fine tuning and evaluated promotion | Partial | Prepare, approve, train, evaluate and promote tested on a character fixture; a promoted adapter is used by later proposals. No real controller has been tuned |
+| Sealed final-test service | Partial | One-shot, hash-pinned, excluded from feedback; not yet run through a real isolated judge |
+| Matched fixed-training control | Partial | Matched configuration prepared and checked; not run |
+| Retention benchmark, QLoRA | Planned | LoRA is the implemented adapter method |
 | RattleCP, NNM and Monte Carlo policy exploration | Planned | Optional future research, not a verified demo dependency |
 | Improved coding-model checkpoint and before/after benchmark | Unavailable | No approved pretrained-model/GPU experiment has completed here |
 
 See [architecture reconciliation](docs/architecture/RECONCILIATION.md) for the delta
 map, solo fixes, actual verification and isolated branch ownership. Existing
-foundations and new work are identified there; no inference that an AI coding
+foundations and new work are identified there. The ordered steps for a real run
+are in [the target-PC handoff](docs/AFTERNOON_HANDOFF.md); no inference that an AI coding
 assistant was ATHENA's runtime controller is intended.
 
 ## Why ATHENA?

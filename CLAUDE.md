@@ -36,6 +36,7 @@ Goal: a working demo of one idea. Skip anything that won't show in it.
 - If it needs judgment too, make a skill in `.claude/skills/<name>/SKILL.md`.
 
 ## Commands
+- Rehearse the pipeline (no training): `python3 -m training_lab dry-run --workspace .athena/dry-run`
 - Vault: `python3 scripts/conversation_vault.py --help` (ingest, record, show, compact, stats).
 
 ## Conversation vault (daily, all agents)

@@ -1,0 +1,33 @@
+{
+  "controller_id": "controller-base",
+  "dataset": "pc-v1/controller/export.json",
+  "diagnostics": "pc-v1/controller_diagnostics.json",
+  "config": {
+    "mode": "local_peft",
+    "seed": 17,
+    "objective": "Learn bounded evidence-based training decisions.",
+    "hyperparameters": {
+      "steps": 40,
+      "learning_rate": 0.0002,
+      "rank": 8,
+      "sequence_length": 1024,
+      "target_modules": [
+        "q_proj",
+        "v_proj"
+      ],
+      "device": "cuda",
+      "micro_batch_size": 1,
+      "gradient_accumulation_steps": 4,
+      "save_every": 10,
+      "eval_every": 10
+    },
+    "budget": {
+      "max_steps": 40,
+      "max_seconds": 3600,
+      "max_samples": 32,
+      "max_tokens": 200000,
+      "max_memory_bytes": 7516192768,
+      "max_disk_bytes": 2147483648
+    }
+  }
+}

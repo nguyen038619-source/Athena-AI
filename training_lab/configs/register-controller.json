@@ -1,0 +1,8 @@
+{
+  "model_id": "controller-base",
+  "path": "controller-base",
+  "license": "Apache-2.0",
+  "provenance": "REPLACE: source URL and exact revision of the approved controller checkpoint",
+  "backend": "local_peft",
+  "role": "controller"
+}

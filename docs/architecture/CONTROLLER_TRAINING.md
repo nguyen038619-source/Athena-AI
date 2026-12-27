@@ -108,8 +108,8 @@ failures in the denominator. Causal diagnosis quality and downstream outcome
 effectiveness are unsupported/null. Supplied predictions are explicitly labeled
 `supplied_predictions`; their scores are not a learned-model benchmark.
 All fixture scores retain the fixture marker; no generalization, student gain or
-automatic promotion is claimed. A separate final-test reuse embargo and a human
-controller-promotion operation remain coordinator-level responsibilities.
+automatic promotion is claimed. The coordinator layer adds the one-shot
+sealed test and an explicit `controller-promote`, which refuses regressions.
 
 ## Actual checks
 
