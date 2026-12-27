@@ -44,7 +44,7 @@ def teacher(path,folder,adaptive=False):
     with np.load(ROOT/('policy_v2.npz' if adaptive else 'policy.npz'),allow_pickle=False) as d: export(file,d,True)
     return Llama(model_path=str(path),lora_path=str(file),n_ctx=1024,n_threads=10,n_threads_batch=12,verbose=False)
 
-def run(args):
+def prepare(args):
     if args.second_pass and not args.train: raise ValueError('SECOND_PASS_NEEDS_TRAIN')
     if not args.goal.strip() or len(args.goal)>512: raise ValueError('INVALID_GOAL')
     for path,expected in [(args.teacher,SHA),(args.student,STUDENT)]:
@@ -52,6 +52,13 @@ def run(args):
             if hashlib.file_digest(f,'sha256').hexdigest()!=expected: raise ValueError('WRONG_BASE_MODEL')
     folder=Path(args.output)
     folder.mkdir(parents=True,exist_ok=False)
+    return folder
+
+def run(args):
+    if getattr(args,'improve',False):
+        from .improve import run as improve
+        return improve(args)
+    folder=prepare(args)
     adaptive=getattr(args,'policy','adaptive')=='adaptive'
     report=dict(policy='adaptive' if adaptive else 'original',goal=args.goal,teacher_sha256=SHA,student_sha256=STUDENT,seed=4242)
     def save():

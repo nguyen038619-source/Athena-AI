@@ -1,6 +1,7 @@
 #include "ui/assets.hpp"
 #include "apps/desktop/self_test.hpp"
 #include "ui/controllers/chat_window.hpp"
+#include "ui/platform/window.hpp"
 #include <RmlUi/Core.h>
 #include <RmlUi_Backend.h>
 #include <fstream>
@@ -63,7 +64,7 @@ int main(int argc, char **argv) {
         auto *context = Rml::CreateContext("athena", {1240, 820});
         if (!context) throw std::runtime_error("Context creation failed");
         auto *window = glfwGetCurrentContext();
-        glfwSetWindowSizeLimits(window, 760, 520, GLFW_DONT_CARE, GLFW_DONT_CARE);
+        glfwSetWindowSizeLimits(window, 820, 560, GLFW_DONT_CARE, GLFW_DONT_CARE);
         glfwSetDropCallback(window, [](GLFWwindow *, int count, const char **paths) {
             for (int i = 0; i < count && window_controller; ++i) window_controller->drop(paths[i]);
         });
@@ -71,6 +72,11 @@ int main(int argc, char **argv) {
         {
             athena::ChatWindow controller(context, root);
             window_controller = &controller;
+            athena::merge_title_bar(window, [context, window, &controller](float x, float y) {
+                float scale = 1;
+                glfwGetWindowContentScale(window, &scale, nullptr);
+                return controller.press({x * scale, y * scale});
+            });
             std::unique_ptr<athena::SelfTest> test;
             if (!script.empty()) test = std::make_unique<athena::SelfTest>(controller, context, script, capture);
             int rendered = 0;

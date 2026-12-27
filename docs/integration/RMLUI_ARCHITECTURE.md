@@ -16,10 +16,21 @@ The desktop app is one chat window: saved chats on the left, the conversation an
 | `list_chats`, `open_chat`, `delete_chat` | Saved chats |
 | `confirm_training` | Start the training offered in a chat's latest message |
 | `run_status`, `stop_run` | Follow or stop a run |
+| `bridge_status`, `recorded_results`, `recorded_tasks` | Connection state and the recorded run behind the home screen panels |
 
-Fixed rules in `training_lab/chat.py` handle ATHENA's own actions. Other questions go to the local teacher model, if its file is connected. Pasted code is read, never run.
+Fixed rules in `training_lab/chat.py` handle ATHENA's own actions. A plain request that one agent tool fully answers runs that tool, with no model. Other questions go to the local teacher model, if its file is connected. Pasted code is read, never run.
+
+Confirmed training uses `teach --train --improve`. `run_status` lists its `rounds` with check scores; `kept` is null while a round is undecided.
 
 A chat message alone never starts training. ATHENA answers a training request with a confirm card, and `confirm_training` accepts it once, only while it is the latest message and only if the bridge was started with `--allow-training`. The app passes that flag when both model files are connected. Closing the bridge stops its active run.
+
+### Agent tools
+
+`training_lab/chat_tools.py` holds nine tools: weak spots, round comparison, one task's answers, testing an expression, practice exercises, a device check, run history, and reading and saving notes. The bridge also lists them for other MCP clients. None can train, delete or run commands. Notes are one JSON file beside the chats folder.
+
+`training_lab/tool_use.py` lets the teacher call them in the format of the official Qwen2.5-Coder chat template: `<tools>`, `<tool_call>` and `<tool_response>` blocks. It also accepts missing tags and fenced JSON. Each call is checked against the tool's schema, and one bad reply per question can be repaired. An answer gets at most five calls, identical calls are refused, and old history is dropped first to fit the 4,096-token window. Tool results are sent as data with their tags escaped. `propose_training` only shows the confirm card, and `save_note` is offered only when the user's message mentions notes or remembering. Replies made with tools carry `steps`, which are saved with the chat.
+
+No weights were trained for this. It has been tested with stand-in processes, not the real teacher. `python3 -m training_lab tool-eval --teacher FILE` scores the teacher's first move on the questions in `training_lab/tool_use_eval.json`. It runs no tool and trains nothing.
 
 `training_lab/sessions.py` saves each chat as one JSON file in the Git-ignored `.athena/chats` folder. `--chats FOLDER` selects another folder. Files are replaced whole, and an unreadable file is left out of the list.
 

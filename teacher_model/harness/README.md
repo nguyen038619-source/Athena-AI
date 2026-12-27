@@ -17,6 +17,20 @@ For scripted use, set $teacher and $student to the model paths. Omit --train and
 python -m training_lab teach --teacher $teacher --student $student --goal "Improve the student's Python coding for training models, especially gradient calculations and optimizer updates." --output runs/example --policy original --train --second-pass
 ```
 
+## Improve in rounds
+
+```powershell
+python -m training_lab teach --teacher $teacher --student $student --goal "Improve the weakest skill." --output runs/improve --train --improve --rounds 4
+```
+
+`lessons.py` holds 178 practice exercises, 48 check exercises and 24 confirm exercises. They are owned, and screened by title and by output so that none matches a test task or another split. The right output is the owned reference expression, run by the bounded interpreter.
+
+Each round, the teacher picks a lesson from the check scores and up to two versions are trained with different settings (`improve.py`). A version is kept only if it solves more check exercises and no skill solves fewer. A lesson that failed is replaced by the weakest open skill. The winner must then beat the base model on the confirm exercises, or the base model stays. The 12 test tasks are run once per version at the end, next to a control trained for the same number of planned steps without a focus.
+
+The fit (`optimize.py`) counts every exercise equally, holds one in eight out, stops when their loss stops falling, protects skills that already work, and caps the adapter at rank 64. It also practices the student's own answers that pass every check.
+
+This loop has been tested with a simulated student and tiny arrays, never with the real models. It is unproven until it runs on the owner's PC.
+
 ## Scope
 
 This is a standalone local Training Lab CLI experiment. It uses the existing plan validator, CodeJudge static analysis and a limited numerical expression interpreter. It does not run generated Python, call the production supervisor, use sealed exams, or promote checkpoints. The 7B teacher chooses the topic, rank, learning rate and step count under a fixed grammar. It has no file or command access. The trainer is fixed NumPy code. Supported skills are gradients, errors, classification and statistics on numeric lists. It cannot train arbitrary user-provided datasets or networks. Inspect the choice before relying on it. The policy identified five of six example goals and mislabeled a regression loss prompt as statistics.

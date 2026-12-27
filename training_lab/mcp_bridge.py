@@ -5,6 +5,7 @@ from pathlib import Path
 import re
 import subprocess
 import sys
+from .chat_tools import SPECS, Toolbox
 
 ROOT = Path(__file__).resolve().parents[1]
 RECORDED = ROOT/"teacher_model/harness/adaptive_run/report.json"
@@ -36,11 +37,12 @@ TOOLS = [
     tool("check_code", "Analyze Python or C++ code with CodeJudge. The code is never run, so correctness is not proven.",
          {"code": {"type": "string", "minLength": 1, "maxLength": 65536}, "language": {"type": "string", "enum": ["python", "cpp"]}}, ("code", "language")),
     tool("plan_training", "Test the local student and let the local teacher choose a lesson. Changes no weights. Returns a run ID.", GOAL, ("goal",), False),
-    tool("train_student", "Train new adapters for the local student. Works only if the owner started the bridge with --allow-training.",
-         dict(GOAL, second_round={"type": "boolean", "description": "Train a second round chosen from the first round's results."}), ("goal",), False),
+    tool("train_student", "Train new adapters for the local student in rounds. Each round is checked, and only improvements are kept. Works only if the owner started the bridge with --allow-training.",
+         dict(GOAL, second_round={"type": "boolean", "description": "Run the older two-round comparison instead. It keeps both rounds and undoes nothing."}), ("goal",), False),
     tool("run_status", "Check a planning or training run and read its scores.", RUN, ("run_id",)),
     tool("list_runs", "List saved planning and training runs, newest first."),
     tool("stop_run", "Stop the active run. Files it already saved are kept.", RUN, ("run_id",), False),
+    *SPECS,
 ]
 
 
@@ -53,8 +55,26 @@ def scores(report):
     return result
 
 
+def lessons(report):
+    """What each ATHENA round trained, with the average error over its first and last 20 steps."""
+    return [{"focus": report[choice]["focus"], "steps": report[choice]["steps"], "values": report[loss]["parameters"],
+             "loss_start": report[loss]["first20"], "loss_end": report[loss]["last20"]}
+            for choice, loss in (("teacher_choice", "guided_loss"), ("second_choice", "guided_second_loss"))]
+
+
+def progress(report):
+    """Each round's lesson and check score. "kept" is None until the round is decided."""
+    result = []
+    for row in report["rounds"]:
+        done = [c["check"] for c in row["candidates"] if c.get("check")]
+        shown = next((c["check"] for c in row["candidates"] if c["kept"]), None) or (max(done, key=lambda c: (c["tasks"], c["cases"])) if done else None)
+        result.append({"round": row["round"], "focus": row["focus"], "solved": shown["tasks"] if shown else 0,
+                       "total": sum(count for _, count in shown["skills"].values()) if shown else 0, "kept": None if row["kept"] is None else bool(row["kept"])})
+    return result
+
+
 class Bridge:
-    def __init__(self, teacher=None, student=None, allow_training=False, runs=None, chats=None):
+    def __init__(self, teacher=None, student=None, allow_training=False, runs=None, chats=None, notes=None):
         for path in (teacher, student):
             if path and not Path(path).is_file(): raise ValueError("MODEL_FILE_NOT_FOUND")
         self.teacher, self.student = (str(Path(p).resolve()) if p else None for p in (teacher, student))
@@ -64,6 +84,7 @@ class Bridge:
         from .chat import Chat
         from .sessions import Sessions
         self.talk, self.chats = Chat(self), Sessions(chats or ROOT/".athena/chats")
+        self.toolbox = Toolbox(self, notes or self.chats.folder.parent/"notes.json")
 
     def busy(self): return self.process is not None and self.process.poll() is None
 
@@ -73,7 +94,7 @@ class Bridge:
 
     def recorded_results(self):
         report = json.loads(RECORDED.read_text(encoding="utf8"))
-        return {"goal": report["goal"], "scores": scores(report), "promoted": report["promoted"],
+        return {"goal": report["goal"], "scores": scores(report), "promoted": report["promoted"], "training": lessons(report),
                 "limits": "One small trial on 12 reused test tasks. It does not show that ATHENA beats plain training."}
 
     def recorded_tasks(self):
@@ -116,7 +137,7 @@ class Bridge:
         if offer.get("card") != "confirm" or not isinstance(offer.get("goal"), str): raise ValueError("NOTHING_TO_CONFIRM")
         run_id = self.train_student(offer["goal"])["run_id"]
         try:
-            return self.remember(chat, {"text": "Training started. I'll test the student again when it finishes.", "card": "run", "run": self.run_status(run_id)})
+            return self.remember(chat, {"text": "Training started. I'll check each round and keep it only if the student gets better.", "card": "run", "run": self.run_status(run_id)})
         except BaseException:
             if self.busy(): self.stop_run(run_id)  # Without a saved reply, a retry could train twice.
             raise
@@ -151,7 +172,7 @@ class Bridge:
 
     def train_student(self, goal, second_round=False):
         if not self.allow_training: raise ValueError("OWNER_HAS_NOT_ALLOWED_TRAINING")
-        return self.start(goal, ("--train", "--second-pass") if second_round else ("--train",))
+        return self.start(goal, ("--train", "--second-pass") if second_round else ("--train", "--improve"))
 
     def saved(self, path):
         try: return json.loads(path.read_text(encoding="utf8")) if path.is_file() else {}
@@ -166,9 +187,10 @@ class Bridge:
             state = "running" if code is None else "stopped" if self.stopped else "completed" if code == 0 else "failed"
         else: state = "completed" if ("promoted" if training else "plan") in report else "stopped"
         result = {"run_id": run_id, "state": state, "training": training, "goal": started.get("goal", report.get("goal", ""))}
-        result["stage"] = "choosing_a_lesson" if "plan" not in report else "training" if training and "base" not in report else "final_test" if training else "planned"
+        result["stage"] = "final_test" if "stopped_because" in report else "choosing_a_lesson" if "plan" not in report else "training" if training and "base" not in report else "final_test" if training else "planned"
         for key in ("teacher_choice", "second_choice", "promoted"):
             if key in report: result[key] = report[key]
+        if "rounds" in report: result.update(rounds=progress(report), best=report.get("best"))
         result["scores"] = scores(report)
         log = self.runs/(run_id+".log")
         if state == "failed" and log.is_file(): result["log_tail"] = log.read_text(encoding="utf8", errors="replace")[-1500:]
@@ -195,6 +217,7 @@ class Bridge:
             if not isinstance(value, bool if rule["type"] == "boolean" else str): raise ValueError("INVALID_ARGUMENTS")
             if isinstance(value, str) and not rule.get("minLength", 0) <= len(value) <= rule.get("maxLength", 64): raise ValueError("INVALID_ARGUMENTS")
             if value not in rule.get("enum", [value]): raise ValueError("INVALID_ARGUMENTS")
+        if spec in SPECS: return self.toolbox.call(name, arguments)
         return getattr(self, name)(**arguments)
 
     def handle(self, message):

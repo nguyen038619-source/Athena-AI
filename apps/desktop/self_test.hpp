@@ -1,5 +1,7 @@
 #pragma once
 #include "ui/controllers/chat_window.hpp"
+#include <GLFW/glfw3.h>
+#include <RmlUi/Core/Elements/ElementFormControl.h>
 #include <chrono>
 #include <fstream>
 #include <functional>
@@ -7,7 +9,7 @@
 #include <sstream>
 namespace athena {
 // Plays a script of real pointer and keyboard input, one line per step:
-//   click ID | click-text WORDS | type WORDS | key enter|escape|backspace | see WORDS | gone WORDS | wide WORDS (not squashed) | drop PATH | shot PATH | wait MS
+//   click ID | click-text WORDS | type WORDS | key enter|escape|backspace|select-all | see WORDS | typed WORDS (exactly what the box holds) | gone WORDS | wide WORDS (not squashed) | drop PATH | size WIDTH HEIGHT | shot PATH | wait MS
 class SelfTest {
   public:
     SelfTest(ChatWindow &window, Rml::Context *context, const std::string &path, std::function<void(const std::string &)> capture)
@@ -33,12 +35,14 @@ class SelfTest {
         if (verb == "wait") { ready_ = now + std::chrono::milliseconds(std::stoi(rest)); }
         else if (verb == "see") done = visible(rest);
         else if (verb == "wide") { auto element = find(window_.document, rest); done = element && element->GetClientWidth() > element->GetClientHeight(); }
+        else if (verb == "typed") done = static_cast<Rml::ElementFormControl *>(window_.document->GetElementById("message"))->GetValue() == rest;
         else if (verb == "gone") done = !visible(rest);
         else if (verb == "click") done = click(window_.document->GetElementById(rest));
         else if (verb == "click-text") done = click(find(window_.document, rest));
         else if (verb == "hover-text") done = point(find(window_.document, rest));
         else if (verb == "type") context_->ProcessTextInput(rest);
         else if (verb == "key") press(rest);
+        else if (verb == "size") { int w = 0, h = 0; std::istringstream(rest) >> w >> h; glfwSetWindowSize(glfwGetCurrentContext(), w, h); glfwGetFramebufferSize(glfwGetCurrentContext(), &w, &h); context_->SetDimensions({w, h}); }
         else if (verb == "drop") window_.drop(rest);
         else if (verb == "shot") capture_(rest);
         else fail("Unknown step");
@@ -62,6 +66,7 @@ class SelfTest {
     }
     static std::string text(Rml::Element *element) {
         if (auto node = rmlui_dynamic_cast<Rml::ElementText *>(element)) return node->GetText();
+        if (!element->IsVisible()) return ""; // Hidden words don't count.
         std::string all;
         for (int i = 0; i < element->GetNumChildren(); ++i) all += text(element->GetChild(i));
         return all;
@@ -90,8 +95,9 @@ class SelfTest {
     }
     void press(const std::string &name) {
         using namespace Rml::Input;
-        const KeyIdentifier key = name == "enter" || name == "shift-enter" ? KI_RETURN : name == "escape" ? KI_ESCAPE : name == "new" ? KI_N : name == "search" ? KI_K : KI_BACK;
-        const int modifiers = name == "shift-enter" ? KM_SHIFT : name == "new" || name == "search" ? KM_META : 0;
+        const KeyIdentifier key = name == "enter" || name == "shift-enter" ? KI_RETURN : name == "escape" ? KI_ESCAPE : name == "new" ? KI_N : name == "search" ? KI_K : name == "select-all" ? KI_A : KI_BACK;
+        const int modifiers = name == "shift-enter" ? KM_SHIFT : name == "new" || name == "search" || name == "select-all" ? KM_META : 0;
+        if (name == "select-all") { context_->ProcessKeyDown(key, KM_CTRL); return; }
         if (!window_.key(key, modifiers)) return;
         context_->ProcessKeyDown(key, modifiers);
         if (key == KI_RETURN) context_->ProcessTextInput('\n');

@@ -14,13 +14,14 @@ def ask():
         paths.extend(['--'+role,str(path)])
     print('Athena trains Python expressions for gradients, prediction errors, classification and statistics.')
     goal=input('What should the coding student learn? > ').strip()
-    mode=input('Choose plan, train or twice (default plan) > ').strip().lower() or 'plan'
-    if mode not in ('plan','train','twice'): raise SystemExit('Unknown mode')
+    mode=input('Choose plan, train, twice or improve (default plan) > ').strip().lower() or 'plan'
+    if mode not in ('plan','train','twice','improve'): raise SystemExit('Unknown mode')
     out=root/'runs'/datetime.datetime.now().strftime('%Y%m%d-%H%M%S-%f')
     print('Saving results in',out,flush=True)
     args=['teach',*paths,'--goal',goal,'--output',str(out)]
     if mode!='plan': args.append('--train')
     if mode=='twice': args.append('--second-pass')
+    if mode=='improve': args.append('--improve')
     return main(args)
 if __name__=='__main__': sys.exit(ask())
 

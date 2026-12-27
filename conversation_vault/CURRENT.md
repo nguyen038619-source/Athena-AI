@@ -1,6 +1,6 @@
 # ATHENA current handoff
 
-Updated: 2026-12-27 (Asia/Saigon). Read this before resuming work.
+Updated: 2026-12-28 (Asia/Saigon). Read this before resuming work.
 
 ## Architecture and owner priorities
 
@@ -114,10 +114,17 @@ four vault, all native CTest suites, dry run with zero optimizer steps. Not exer
 real models, PyTorch, CUDA, real Docker, WSL2. `docs/status/TEST_RESULTS.md` records an earlier pass.
 
 Direction (2026-12-28, owner's latest): the desktop app is one dark chat window with a bishop logo, saved chats
-on the left and Christmas and New Year touches. It uses the MCP bridge only; the old pages are deleted. This is on
-branch `ui-mcp-app`, not merged: `main` stays as submitted. `python3 tests/desktop_test.py build` clicks through it.
+on the left, snow and a New Year countdown (the owner had the Christmas lights removed). It uses the MCP bridge only; the old pages are deleted. On 2026-12-28 the
+owner had `ui-mcp-app` merged into `main`; the submitted version is `5f9261a`. `python3 tests/desktop_test.py build` clicks through it.
 The trained model is a local file and needs no API key. Agents connect with `python3 -m training_lab mcp`
 (`training_lab/mcp_bridge.py`); training there needs `--allow-training`. Not yet run with real models.
+The home screen has six animated bishop panels (`ui/controllers/panels.cpp`), drawn from the recorded run. The chat agent has
+nine tools (`training_lab/chat_tools.py`), called in Qwen2.5's own format (`training_lab/tool_use.py`). No weights were trained
+for this. `python3 -m training_lab tool-eval --teacher FILE` scores the real teacher; it still has to run on the Windows PC.
+Training from the app now runs `teach --train --improve` (`teacher_model/harness/improve.py`): up to four rounds, two tries each.
+A version is kept only if it solves more check exercises and no skill drops, and it must then beat the base on unseen exercises.
+Its real-model part (`StudentTools`) and the numeric fit have never run. Next: `teach --train --improve` on the Windows PC.
+Every commit and push message is exactly `UI change` until the owner says stop.
 
 Repository tidy (2026-12-27): root guides and status notes moved to `docs/guides`, `docs/status`,
 `docs/architecture` and `docs/research`; two pointer-only root pages were removed. Code folders did not

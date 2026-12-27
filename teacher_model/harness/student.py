@@ -75,23 +75,24 @@ def train(data,folder,plan,uniform=False,seed=4242,prior=None):
     export(folder/(name+'.gguf'),dict(A=a,B=b,vocab=data['vocab']))
     return dict(parameters=a.size+b.size,first20=float(np.mean(losses[:20])),last20=float(np.mean(losses[-20:])))
 
-def evaluate(path,folder,name,development=False):
+def evaluate(path,folder,name,development=False,items=None,label=None):
     model=Llama(model_path=str(path),n_ctx=512,n_threads=8,n_threads_batch=10,
         lora_path=None if name=='base' else str(folder/(name+'.gguf')),verbose=False)
     rows=[]
     titles=[t for t,_ in DEV] if development else NEW
     oracle=expected if development else answers
     skills=[3,0,3,0,2,0,1,1,3,0,2,3] if development else [3,0,3,3,2,1,0,0,3,3,0,2]
-    for i,title in enumerate(titles):
+    if items is None: items=[(title,SKILLS[skills[i]],lambda row,i=i:oracle(*row)[i]) for i,title in enumerate(titles)]
+    for title,skill,want in items:
         raw=generate(model,prompt(title))
         try:
             tree=parse(raw)
-            correct=sum(matches(tree,row,oracle(*row)[i]) for row in testdata())
+            correct=sum(matches(tree,row,want(row)) for row in testdata())
         except (ValueError,SyntaxError,RecursionError): correct=0
-        rows.append(dict(task=title,skill=SKILLS[skills[i]],answer=raw,correct=correct,passed=correct==4096))
+        rows.append(dict(task=title,skill=skill,answer=raw,correct=correct,passed=correct==4096))
     model.close()
     counts={k:[sum(r['passed'] for r in rows if r['skill']==k),sum(r['skill']==k for r in rows)] for k in SKILLS}
-    (folder/(name+('_development' if development else '')+'.json')).write_text(json.dumps(rows,indent=2))
+    (folder/(name+('_'+label if label else '_development' if development else '')+'.json')).write_text(json.dumps(rows,indent=2))
     return dict(tasks=sum(r['passed'] for r in rows),cases=sum(r['correct'] for r in rows),skills=counts)
 
 

@@ -5,16 +5,17 @@
 </head>
 <body>
 	<div id="sidebar">
-		<div id="brand"><img src="../images/bishop.tga"/><span>ATHENA</span></div>
-		<button class="side" do="new"><img src="../images/plus.tga"/><span>New chat</span></button>
+		<button class="side" id="new" do="new"><img src="../images/plus.tga"/><span>New</span></button>
 		<div id="search-row"><img src="../images/search.tga"/><input id="search" type="text"/><div id="search-hint">Search</div></div>
-		<div class="side-label">Chats</div>
+		<button class="side" id="nav-results" do="ask" value="Show my results"><img src="../images/chart.tga"/><span>Results</span></button>
+		<button class="side" id="nav-runs" do="ask" value="Show past runs"><img src="../images/clock.tga"/><span>Runs</span></button>
+		<button class="side-label" id="fold" do="fold"><span>Chats</span><img src="../images/down.tga"/></button>
 		<div id="chats"></div>
-		<button id="models" do="models"><span id="dot"></span><span id="models-text">Starting</span></button>
+		<button id="account" do="models"><div id="avatar"><img src="../images/bishop-small.tga"/></div><span>ATHENA</span><span id="plan">on this computer</span><span id="dot"></span></button>
 	</div>
 	<div id="main">
-		<div id="header"><div id="title">New chat</div><div id="season"></div></div>
-		<div id="lights"></div>
+		<div id="header"><div id="title">New chat</div><button id="more" do="menu"><img src="../images/dots.tga"/></button><div id="season"></div></div>
+		<div id="menu"><button do="copy-chat"><span>Copy chat</span></button><button do="delete-open"><span>Delete chat</span></button></div>
 		<div id="snow"></div>
 		<div id="thread"><div id="column"></div></div>
 		<div id="composer-area">
@@ -22,9 +23,16 @@
 			<div id="composer">
 				<div id="message-hint">Ask ATHENA, or paste some code</div>
 				<textarea id="message" maxlength="16000"></textarea>
-				<div id="composer-row"><span id="hint">Enter to send, Shift+Enter for a new line</span><button id="send" do="send"><img src="../images/send.tga"/></button></div>
+				<div id="composer-row"><button id="attach" do="attach"><img src="../images/plus.tga"/></button><button id="send" do="send"><img src="../images/send.tga"/></button></div>
+			</div>
+			<div id="chips">
+				<div class="chip"><img src="../images/folder.tga"/><span>Athena</span></div>
+				<div class="chip"><img src="../images/laptop.tga"/><span>Local</span></div>
+				<button class="chip" id="models" do="models"><img src="../images/bishop-small.tga"/><span id="models-text">Starting</span></button>
+				<div id="training-text"></div>
 			</div>
 		</div>
 	</div>
+	<button id="toggle" do="sidebar"><img src="../images/sidebar.tga"/></button>
 </body>
 </rml>

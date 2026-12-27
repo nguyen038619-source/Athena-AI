@@ -27,7 +27,7 @@ class Sessions:
         return self.folder/(chat_id+".json")
 
     def new(self, message):
-        return {"chat_id": datetime.datetime.now().strftime("%Y%m%d-%H%M%S-%f"), "title": shorten(message), "updated": "", "messages": []}
+        return {"chat_id": datetime.datetime.now().strftime("%Y%m%d-%H%M%S-%f"), "title": shorten(re.sub(r"```\w*", " ", message)) or "Code", "updated": "", "messages": []}
 
     def load(self, chat_id):
         try: chat = json.loads(self.path(chat_id).read_text(encoding="utf8"))

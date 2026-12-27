@@ -28,7 +28,21 @@ open build/athena-desktop.app
 The app is one chat window: your chats on the left, the chat box on the right. It needs Python 3.12 or newer and talks to
 ATHENA through the local MCP bridge, with no API key. Try "Show my results", or paste some Python or C++ to have it checked.
 Planning and training need the packages and two model files from step 3, and open questions need the packages and the teacher.
-Training starts only after you confirm it. Chats are saved on your device in `.athena/chats`.
+Training starts only after you confirm it. It runs in up to four rounds, tests the student on 48 check exercises after each one, and
+keeps a round only if more are solved and no skill gets worse. A last set of 24 unseen exercises can still send it back to the
+original model. This loop is tested only with a simulated student. Whether it improves the real one is unproven until it runs on
+the owner's PC. Chats are saved on your device in `.athena/chats`. The home screen has six animated
+panels, all drawn from the recorded run: overview, data flow, training replay, test board, skills and answers.
+
+These requests use the agent's tools and need no model: "What is it bad at?", "Compare the rounds", "Can my computer run this?",
+"Test max(p)-min(p) on prediction range", "Remember that ..." and "Show my notes". For open questions, the local teacher can call
+the same tools, up to five per answer. It can offer a training run but never start one. This relies on the tool calling already
+built into the teacher's Qwen2.5 base model, plus good prompting: no weights were trained for it. It has been tested only with
+stand-ins and has no score yet. To score the real teacher on 41 saved questions, run this on the PC that has the model:
+
+```bash
+python3 -m training_lab tool-eval --teacher /full/path/teacher.gguf
+```
 
 **2. Or use the terminal.** This needs only Python 3.12 or newer, on any system:
 
@@ -47,7 +61,7 @@ python3 -m pip install -r teacher_model/requirements.txt --extra-index-url https
 python3 -m training_lab ask
 ```
 
-Type a goal, then choose `plan`, `train` or `twice`. Results are saved in `runs/`. It can teach four skills so far:
+Type a goal, then choose `plan`, `train`, `twice` or `improve` (checked rounds). Results are saved in `runs/`. It can teach four skills so far:
 gradients, prediction errors, classification and statistics.
 
 **4. Or connect an AI agent through MCP.** The bridge lets an agent such as Claude Code or Codex work with ATHENA:
@@ -72,7 +86,8 @@ Add this to your agent's MCP settings, with your own full paths:
 }
 ```
 
-The agent can chat, read results, check code, plan a lesson and follow a run. It can also list, open and delete saved chats. It can train only if you add `--allow-training`
+The agent can chat, read results, check code, plan a lesson and follow a run. It can also list, open and delete saved chats, find weak spots,
+compare rounds, test an answer on a task's 4,096 checks, preview practice exercises, check this computer and keep notes in `.athena/notes.json`. It can train only if you add `--allow-training`
 to `args`. The bridge opens no network port, and a run stops if the agent disconnects. Leave out the two model paths to
 try it without downloading anything. The agent you connect may use its own online account; ATHENA and the student do not.
 

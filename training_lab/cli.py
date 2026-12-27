@@ -182,11 +182,15 @@ def main(argv=None):
         teach.add_argument("--"+field, required=True)
     teach.add_argument("--train", action="store_true", help="Run both bounded student fits after planning")
     teach.add_argument("--second-pass", action="store_true", help="Request a second teacher plan after development evaluation")
+    teach.add_argument("--improve", action="store_true", help="With --train: train in rounds, check each one and keep only improvements")
+    teach.add_argument("--rounds", type=int, choices=range(1, 7), default=4, help="Most rounds with --improve (default: 4)")
     teach.add_argument("--policy", choices=("original","adaptive"), default="adaptive")
     mcp = sub.add_parser("mcp", help="Connect the desktop app or an AI agent to ATHENA on this device; no API key")
     mcp.add_argument("--teacher"); mcp.add_argument("--student")
     mcp.add_argument("--chats", help="Folder for saved chats (default: .athena/chats)")
     mcp.add_argument("--allow-training", action="store_true", help="Owner approval: let the connected agent train new student adapters")
+    evaluate = sub.add_parser("tool-eval", help="Score how well the local teacher picks tools (loads the 7B model)")
+    evaluate.add_argument("--teacher", required=True)
     sub.add_parser("results", help="Show the recorded student scores")
     sub.add_parser("ask", help="Choose a goal, then plan or train in this terminal")
     args = parser.parse_args(argv)
@@ -194,6 +198,10 @@ def main(argv=None):
         if args.command == "ask":
             from teacher_model.harness.ask import ask
             return ask()
+        if args.command == "tool-eval":
+            from .chat import tool_eval
+            print(json.dumps(tool_eval(args.teacher), indent=2, ensure_ascii=False))
+            return 0
         if args.command in {"mcp", "results"}:
             from . import mcp_bridge
             if args.command == "results": mcp_bridge.show_results()
@@ -202,6 +210,7 @@ def main(argv=None):
                 mcp_bridge.serve(mcp_bridge.Bridge(args.teacher, args.student, args.allow_training, chats=args.chats))
             return 0
         if args.command == "teach":
+            if args.improve and (not args.train or args.second_pass): parser.error("--improve needs --train and can't be used with --second-pass")
             sys.path.insert(0, str(Path(__file__).resolve().parents[1]/"CodeJudge"/"src"))
             from teacher_model.harness.session import run
             result = run(args)

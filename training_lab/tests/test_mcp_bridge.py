@@ -83,6 +83,34 @@ class BridgeTest(unittest.TestCase):
         _, status = self.call(bridge, "run_status", run_id=started["run_id"])
         self.assertEqual((status["state"], status["scores"]["before_training"]["tasks_solved"]), ("completed", 1))
 
+    def test_training_runs_in_checked_rounds(self):
+        bridge = Bridge(self.model, self.model, True, self.root/"runs"); seen = []
+        with mock.patch.object(bridge, "start", lambda goal, extra=(): seen.append(extra)): bridge.train_student("Learn errors")
+        self.assertEqual(seen, [("--train", "--improve")])
+        def check(n): return {"tasks": n, "cases": 0, "skills": {"errors": [n, 12]}}
+        report = {"rounds": [{"round": 1, "focus": "errors", "kept": "a", "candidates": [{"check": check(9), "kept": False}, {"check": check(5), "kept": True}]},
+                             {"round": 2, "focus": "balanced", "kept": False, "candidates": [{"check": None, "kept": False}]}, {"round": 3, "focus": "errors", "kept": None, "candidates": []}],
+                  "best": "a", "plan": {}, "goal": "Learn errors"}
+        name = "20260101-000000-000000"; folder = self.root/"runs"/name; folder.mkdir(parents=True)
+        def status(**more): (folder/"report.json").write_text(json.dumps(dict(report, **more))); return bridge.run_status(name)
+        (self.root/"runs"/(name+".json")).write_text(json.dumps({"goal": "Learn errors", "training": True}))
+        now = status()
+        self.assertEqual([tuple(r.values()) for r in now["rounds"]], [(1, "errors", 5, 12, True), (2, "balanced", 0, 0, False), (3, "errors", 0, 0, None)])
+        self.assertEqual((now["best"], now["stage"], status(stopped_because="round_limit")["stage"]), ("a", "training", "final_test"))
+
+    def test_agent_tools_are_exposed(self):
+        with tempfile.TemporaryDirectory() as folder:
+            bridge = Bridge(chats=Path(folder)/"chats")
+            self.assertEqual(len({t["name"] for t in mcp_bridge.TOOLS}), len(mcp_bridge.TOOLS))
+            self.assertEqual(self.call(bridge, "save_note", text="hi"), (False, {"saved": True, "notes": 1})); self.assertTrue((Path(folder)/"notes.json").is_file())
+            self.assertTrue(self.call(bridge, "test_answer", task="prediction range", expression="max(p)-min(p)")[1]["passed"])
+            self.assertEqual(self.call(bridge, "lesson_preview", skill="cooking"), (True, {"error": "INVALID_ARGUMENTS"}))
+
+    def test_recorded_lessons(self):
+        first, second = self.call(Bridge(), "recorded_results")[1]["training"]
+        self.assertEqual((first["focus"], first["steps"], first["values"], second["focus"], second["values"]), ("balanced", 160, 21440, "gradients", 42880))
+        self.assertLess(first["loss_end"], first["loss_start"]); self.assertLess(second["loss_end"], second["loss_start"])
+
     def test_recorded_tasks_match_the_scores(self):
         data = self.call(Bridge(), "recorded_tasks")[1]["stages"]
         self.assertEqual([sum(r["passed"] for r in data[n]) for n in ("before_training", "athena_round_one", "athena_round_two", "plain_round_two")], [0, 2, 4, 3])
