@@ -1,0 +1,30 @@
+<rml>
+<head>
+	<title>ATHENA</title>
+	<link type="text/rcss" href="../styles/chat.rcss"/>
+</head>
+<body>
+	<div id="sidebar">
+		<div id="brand"><img src="../images/bishop.tga"/><span>ATHENA</span></div>
+		<button class="side" do="new"><img src="../images/plus.tga"/><span>New chat</span></button>
+		<div id="search-row"><img src="../images/search.tga"/><input id="search" type="text"/><div id="search-hint">Search</div></div>
+		<div class="side-label">Chats</div>
+		<div id="chats"></div>
+		<button id="models" do="models"><span id="dot"></span><span id="models-text">Starting</span></button>
+	</div>
+	<div id="main">
+		<div id="header"><div id="title">New chat</div><div id="season"></div></div>
+		<div id="lights"></div>
+		<div id="snow"></div>
+		<div id="thread"><div id="column"></div></div>
+		<div id="composer-area">
+			<div id="notice"></div>
+			<div id="composer">
+				<div id="message-hint">Ask ATHENA, or paste some code</div>
+				<textarea id="message" maxlength="16000"></textarea>
+				<div id="composer-row"><span id="hint">Enter to send, Shift+Enter for a new line</span><button id="send" do="send"><img src="../images/send.tga"/></button></div>
+			</div>
+		</div>
+	</div>
+</body>
+</rml>

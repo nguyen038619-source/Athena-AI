@@ -1,6 +1,9 @@
 # Training Lab implementation status
 
-Implemented: native additive RmlUi workspace; authenticated C++ gateway bridge;
+The native checks recorded below used the earlier desktop workspace, since replaced
+by a chat window over the local MCP bridge.
+
+Implemented: authenticated C++ gateway bridge;
 scoped registration/operation/approval/promotion; native and Python JSON CLI;
 immutable base registration; approved data snapshots; strict plan validation and
 hash-bound approval; state machine; single-worker scheduling; pause/resume/stop;

@@ -183,8 +183,9 @@ def main(argv=None):
     teach.add_argument("--train", action="store_true", help="Run both bounded student fits after planning")
     teach.add_argument("--second-pass", action="store_true", help="Request a second teacher plan after development evaluation")
     teach.add_argument("--policy", choices=("original","adaptive"), default="adaptive")
-    mcp = sub.add_parser("mcp", help="Connect an AI agent to ATHENA on this device; no API key")
+    mcp = sub.add_parser("mcp", help="Connect the desktop app or an AI agent to ATHENA on this device; no API key")
     mcp.add_argument("--teacher"); mcp.add_argument("--student")
+    mcp.add_argument("--chats", help="Folder for saved chats (default: .athena/chats)")
     mcp.add_argument("--allow-training", action="store_true", help="Owner approval: let the connected agent train new student adapters")
     sub.add_parser("results", help="Show the recorded student scores")
     sub.add_parser("ask", help="Choose a goal, then plan or train in this terminal")
@@ -196,7 +197,9 @@ def main(argv=None):
         if args.command in {"mcp", "results"}:
             from . import mcp_bridge
             if args.command == "results": mcp_bridge.show_results()
-            else: mcp_bridge.serve(mcp_bridge.Bridge(args.teacher, args.student, args.allow_training))
+            else:
+                signal.signal(signal.SIGTERM, mcp_bridge.interrupted)  # A closed app must not leave training behind.
+                mcp_bridge.serve(mcp_bridge.Bridge(args.teacher, args.student, args.allow_training, chats=args.chats))
             return 0
         if args.command == "teach":
             sys.path.insert(0, str(Path(__file__).resolve().parents[1]/"CodeJudge"/"src"))

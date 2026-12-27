@@ -95,17 +95,10 @@ def main():
             for command in (["lab", "controller-status", study["study_id"]], ["lab", "controller-list"], ["lab", "readiness"]):
                 result = subprocess.run([str(build/"athena"), "--endpoint", endpoint, "--json"]+command, env=env, capture_output=True)
                 assert result.returncode == 0, result.stderr.decode()[-500:]
-            if "--desktop" in sys.argv:
-                desktop = build/"athena-desktop.app/Contents/MacOS/athena-desktop"
-                ui_env = dict(env, ATHENA_BASE_URL=endpoint, ATHENA_UI_TEST_GATEWAY="1", ATHENA_UI_TEST_LAB="1")
-                result = subprocess.run([str(desktop), "--self-test"], env=ui_env, capture_output=True, timeout=60)
-                if result.returncode: raise AssertionError("Native self-test failed: "+result.stderr.decode()[-1500:])
-                assert b"self-tests passed" in result.stdout
             assert api("POST", path+"/cancel")[1]["state"] == "CANCELLED"
             report = api("GET", path+"/report")[1]
             assert report["state"] == "CANCELLED" and (workspace/"state/runs"/run_id/"events.jsonl").exists()
-            print("Gateway, auth scopes, native CLI, scaffold lifecycle, approval rejection, event reconnect, report export and pre-training pipeline passed."+
-                  (" Native desktop controls passed." if "--desktop" in sys.argv else ""))
+            print("Gateway, auth scopes, native CLI, scaffold lifecycle, approval rejection, event reconnect, report export and pre-training pipeline passed.")
         finally:
             gateway.terminate(); gateway.wait(timeout=5)
             http.shutdown(); http.server_close(); thread.join(timeout=2); lab.close(); lab.store.db.close()

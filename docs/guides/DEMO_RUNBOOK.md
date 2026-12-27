@@ -1,12 +1,16 @@
 # Training Lab demo runbook
 
+This runbook covers the gateway and the `athena lab` CLI. The desktop app does not use
+them: it is a chat window over the local MCP bridge and needs no key. To open it, follow
+the [README](../../README.md).
+
 Run from the repository root. These commands are implemented; the verification
 record distinguishes completed CPU/scaffold checks from untested GPU execution.
 
 ```sh
 cmake --build build -j 4
 python3 -m unittest discover -s training_lab/tests -v
-python3 training_lab/tests/gateway_integration.py build --desktop
+python3 training_lab/tests/gateway_integration.py build
 ```
 
 Prepare and verify a synthetic CPU adapter independently of CodeJudge. On this
@@ -49,13 +53,11 @@ build/athena lab report RUN_ID --json
 build/athena lab cancel RUN_ID --json
 ```
 
-Open the existing native desktop and select **Training Lab**. Open the run ID.
 The scaffold progresses through preflight, an explicitly unavailable baseline,
 and a reviewable manual plan. It records actual events and missing capabilities.
 Training approval is disabled in the scaffold and rejected by the backend.
 No progress graph or comparison is synthesized. Run `events` again with the
-returned cursor to reconnect without duplicate events; desktop polling does this
-automatically and retains at most 80 visible events.
+returned cursor to reconnect without duplicate events.
 
 For actual model training, complete [PC setup](TRAINING_LAB_PC_SETUP.md), register
 the approved local safetensors student, provide independently verified licensed
@@ -73,8 +75,7 @@ build/athena lab report RUN_ID --json
 build/athena lab promote RUN_ID --json
 ```
 
-`promote` is an explicit operator action with a separate permission. In the UI,
-type `PROMOTE` before using its promotion control. Students are never promoted
+`promote` is an explicit operator action with a separate permission. Students are never promoted
 automatically. `pc-train` may select a tuned controller that scored at least as well as
 its base; the owner approves that in advance by typing `TRAIN`.
 

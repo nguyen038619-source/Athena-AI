@@ -113,8 +113,9 @@ Checks on macOS: 189 lab tests (one skipped: needs PyTorch), 73 CodeJudge, 47 kn
 four vault, all native CTest suites, dry run with zero optimizer steps. Not exercised:
 real models, PyTorch, CUDA, real Docker, WSL2. `docs/status/TEST_RESULTS.md` records an earlier pass.
 
-Direction (2026-12-27, owner's latest): the desktop app leads again; terminal and MCP are the second way in.
-The app was recoloured and cut to eight menu pages. Seven placeholder pages stay in `ui/documents`, off the menu.
+Direction (2026-12-28, owner's latest): the desktop app is one dark chat window with a bishop logo, saved chats
+on the left and Christmas and New Year touches. It uses the MCP bridge only; the old pages are deleted. This is on
+branch `ui-mcp-app`, not merged: `main` stays as submitted. `python3 tests/desktop_test.py build` clicks through it.
 The trained model is a local file and needs no API key. Agents connect with `python3 -m training_lab mcp`
 (`training_lab/mcp_bridge.py`); training there needs `--allow-training`. Not yet run with real models.
 

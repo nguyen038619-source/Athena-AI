@@ -1,5 +1,6 @@
 #include "ui/assets.hpp"
-#include "ui/controllers/workspace.hpp"
+#include "apps/desktop/self_test.hpp"
+#include "ui/controllers/chat_window.hpp"
 #include <RmlUi/Core.h>
 #include <RmlUi_Backend.h>
 #include <fstream>
@@ -30,90 +31,67 @@ void capture(const std::string &path) {
     if (!out)
         throw std::runtime_error("Screenshot write failed");
 }
-static athena::Workspace *workspace = nullptr;
-bool shortcuts(Rml::Context *, Rml::Input::KeyIdentifier key, int modifiers, float, bool priority) {
-    if (!priority)
-        return true;
-    if (key == Rml::Input::KI_ESCAPE) {
-        Backend::RequestExit();
-        return false;
-    }
-    if ((modifiers & (Rml::Input::KM_CTRL | Rml::Input::KM_META)) && key == Rml::Input::KI_K) {
-        workspace->document->GetElementById("search")->Focus();
-        return false;
-    }
-    return true;
+static athena::ChatWindow *window_controller = nullptr;
+static bool shortcuts(Rml::Context *, Rml::Input::KeyIdentifier key, int modifiers, float, bool priority) {
+    return !priority || !window_controller || window_controller->key(key, modifiers);
 }
 int main(int argc, char **argv) {
     athena::locate_assets(argv[0]);
     int frames = 0;
-    std::string screenshot, page = "overview";
-    bool self_test = false;
-    for (int i = 1; i < argc; ++i) {
-        std::string arg = argv[i];
-        if (arg == "--smoke-frames" && i + 1 < argc)
-            frames = std::stoi(argv[++i]);
-        else if (arg == "--capture" && i + 1 < argc)
-            screenshot = argv[++i];
-        else if (arg == "--page" && i + 1 < argc)
-            page = argv[++i];
-        else if (arg == "--self-test") {
-            self_test = true;
-            frames = 60;
-        }
+    std::string screenshot, script;
+    for (int i = 1; i + 1 < argc; ++i) {
+        const std::string arg = argv[i];
+        if (arg == "--smoke-frames") frames = std::stoi(argv[++i]);
+        else if (arg == "--capture") screenshot = argv[++i];
+        else if (arg == "--self-test") script = argv[++i];
     }
-    if (!Backend::Initialize("ATHENA — Intelligence for Intelligence", 1380, 900, true))
-        return 1;
+    if (!Backend::Initialize("ATHENA", 1240, 820, true)) return 1;
     Rml::SetSystemInterface(Backend::GetSystemInterface());
     Rml::SetRenderInterface(Backend::GetRenderInterface());
+    int result = 0;
     if (!Rml::Initialise()) {
         Backend::Shutdown();
         return 1;
     }
     try {
-        if (!Rml::LoadFontFace(athena::asset_directory + "/fonts/LatoLatin-Regular.ttf"))
-            throw std::runtime_error("Font loading failed");
+        if (!Rml::LoadFontFace(athena::asset_directory + "/fonts/LatoLatin-Regular.ttf")) throw std::runtime_error("Font loading failed");
         Rml::LoadFontFace(athena::asset_directory + "/fonts/LatoLatin-Bold.ttf");
 #ifdef __APPLE__
         Rml::LoadFontFace("/System/Library/Fonts/Menlo.ttc");
+        Rml::LoadFontFace("/System/Library/Fonts/Supplemental/Arial Unicode.ttf", true); // Letters Lato lacks.
 #endif
-        auto *context = Rml::CreateContext("athena", {1380, 900});
-        if (!context)
-            throw std::runtime_error("Context creation failed");
+        auto *context = Rml::CreateContext("athena", {1240, 820});
+        if (!context) throw std::runtime_error("Context creation failed");
+        auto *window = glfwGetCurrentContext();
+        glfwSetWindowSizeLimits(window, 760, 520, GLFW_DONT_CARE, GLFW_DONT_CARE);
+        glfwSetDropCallback(window, [](GLFWwindow *, int count, const char **paths) {
+            for (int i = 0; i < count && window_controller; ++i) window_controller->drop(paths[i]);
+        });
+        const std::string root = athena::find_project(argv[0]);
         {
-            athena::Workspace controller(context);
-            workspace = &controller;
-            if (self_test)
-                controller.self_test();
-            controller.navigate(page);
+            athena::ChatWindow controller(context, root);
+            window_controller = &controller;
+            std::unique_ptr<athena::SelfTest> test;
+            if (!script.empty()) test = std::make_unique<athena::SelfTest>(controller, context, script, capture);
             int rendered = 0;
-            while (Backend::ProcessEvents(context, shortcuts)) {
+            while (Backend::ProcessEvents(context, shortcuts, !test && !frames)) {
                 controller.tick();
                 context->Update();
                 Backend::BeginFrame();
                 context->Render();
                 Backend::PresentFrame();
-                if (++rendered == 15 && !screenshot.empty())
-                    capture(screenshot);
-                if (self_test && rendered == 20)
-                    glfwSetWindowSize(glfwGetCurrentContext(), 1200, 760);
-                if (self_test && rendered == 40)
-                    glfwSetWindowSize(glfwGetCurrentContext(), 1380, 900);
-                if (frames > 0 && --frames == 0)
-                    break;
+                if (test && !test->step()) { result = test->failed(); break; }
+                if (++rendered == frames && !screenshot.empty()) capture(screenshot);
+                if (frames && rendered >= frames) break;
             }
-            if (self_test)
-                std::cout << "Native navigation, form and dialog self-tests passed.\n";
-            workspace = nullptr;
+            window_controller = nullptr;
         }
         Rml::RemoveContext("athena");
     } catch (const std::exception &e) {
         std::cerr << e.what() << '\n';
-        Rml::Shutdown();
-        Backend::Shutdown();
-        return 1;
+        result = 1;
     }
     Rml::Shutdown();
     Backend::Shutdown();
-    return 0;
+    return result;
 }

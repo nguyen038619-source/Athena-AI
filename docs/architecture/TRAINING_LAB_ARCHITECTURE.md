@@ -1,11 +1,11 @@
 # Training Lab architecture
 
-The native RmlUi Training Lab is an additive workspace. It uses the existing
-`Client`, KeyForge authentication and C++ gateway. Existing research algorithms,
+The Training Lab service is driven by the `athena lab` CLI. The desktop app does not
+use it; the app talks to the local MCP bridge. The CLI uses the existing `Client`, KeyForge authentication and C++ gateway. Existing research algorithms,
 conversation behavior and research pages are preserved.
 
 ```text
-Native Training Lab / athena lab / Python JSON client
+athena lab / Python JSON client
   -> C++ gateway + KeyForge scopes
   -> authenticated loopback Python supervisor
   -> one trusted worker process at a time

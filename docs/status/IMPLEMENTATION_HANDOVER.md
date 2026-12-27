@@ -1,5 +1,7 @@
 # ATHENA Phase I implementation handover
 
+> The desktop described here has since been replaced by one chat window that uses the local MCP bridge and no API key. See [Native presentation architecture](../integration/RMLUI_ARCHITECTURE.md). The "Implemented presentation" section and the native checks below are a record of the earlier app.
+
 ATHENA now has a native C++20/RmlUi desktop, an independent C++ CLI, a local HTTP gateway, shared request contracts and KeyForge credential lifecycle management. The research algorithms and data engines remain unavailable. No public service was deployed, and no intelligence results or scientific statistics were fabricated.
 
 ## Build
@@ -17,13 +19,13 @@ The chosen native renderer is RmlUi's official `GLFW_GL3` backend. GL2 failed on
 
 ## Launch
 
-Open the native UI without a gateway to inspect the workspaces and offline states:
+Open the desktop chat window:
 
 ```sh
 open build/athena-desktop.app
 ```
 
-For an environment-injected credential, launch the actual binary from the same terminal where the environment is set:
+Or launch the binary directly:
 
 ```sh
 ./build/athena-desktop.app/Contents/MacOS/athena-desktop
@@ -102,7 +104,6 @@ All paths, fields, required scopes and response conventions are in [docs/api/ope
 
 ```sh
 ctest --test-dir build --output-on-failure
-python3 scripts/native_smoke.py build
 ```
 
 Final verification passed all five CTest entries, including 552 infrastructure assertions, CLI help/version checks, 105 real HTTP/CLI checks and conversational pseudo-terminal integration. Conversational terminal integration additionally exercises a real pseudo-terminal, default interactive launch, raw request submission, slash commands, no-color mode, authentication boundaries, validation and clean exit. The native smoke check runs separately.

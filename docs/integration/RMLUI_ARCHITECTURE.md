@@ -1,19 +1,28 @@
 # Native presentation architecture
 
-The application uses RmlUi 6.1 with its official `GLFW_GL3` backend. GLFW creates the native window and supplies keyboard, pointer, clipboard, resizing and monitor density events. FreeType renders bundled SIL-OFL LatoLatin fonts. macOS Menlo is loaded from the OS for technical text; the font is not redistributed. There is no browser, JavaScript or Electron runtime.
+The desktop app is one chat window: saved chats on the left, the conversation and chat box on the right. It uses RmlUi 6.1 with its official `GLFW_GL3` backend. GLFW creates the native window and supplies input, clipboard, resizing and monitor density events. FreeType renders the bundled SIL-OFL LatoLatin fonts. There is no browser, JavaScript or Electron runtime.
 
-`apps/desktop/main.cpp` owns backend startup, RmlUi interfaces, fonts, the context, frame loop and shutdown. RmlUi shuts down before the backend. CMake creates a macOS application bundle and copies interface resources into it. Homebrew dynamic libraries remain local build dependencies; this is not a signed distributable package.
+`apps/desktop/main.cpp` owns backend startup, RmlUi interfaces, fonts, the context, frame loop and shutdown. CMake creates a macOS application bundle and copies the interface resources into it. Homebrew dynamic libraries remain local build dependencies; this is not a signed distributable package.
 
-`ui/documents/shell.rml` defines the persistent shell. Individual RML fragments define each workspace. `ui/styles/athena.rcss` defines the graphite palette, muted sage accent, geometric mark, typography, spacing, native controls, empty states and information panels. RmlUi does not provide a browser user-agent stylesheet: structural display rules are explicit. Only supported RCSS features are used; parser output and framebuffer captures were checked.
+`ui/documents/chat.rml` defines the window and `ui/styles/chat.rcss` its style. `ui/controllers/chat_window.*` handles input and draws messages. RmlUi has no browser user-agent stylesheet, so structural display rules are explicit.
 
-`ui/controllers/workspace.*` handles navigation and presentation actions. Shell titles and connection status use a RmlUi data model. Forms use native RmlUi controls. Search filters workspace navigation; Ctrl/Cmd-K focuses search. Collapse and width controls adjust navigation; workspaces scroll within a persistent shell. Escape requests graceful application shutdown.
+## Connection to ATHENA
 
-Network operations run on a bounded single outstanding asynchronous task, keeping the render loop responsive. The controller applies completed responses on the UI thread. API responses are escaped before presentation. Session history contains only method/path/status/duration/request ID; full authorization headers are never retained there. Key secrets have a dedicated one-time reveal and explicit copy/dismiss actions; leaving the keys workspace clears the reveal. Rotation and revocation require typing CONFIRM.
+`ui/mcp/client.*` starts `python3 -m training_lab mcp` as a child process and exchanges JSON-RPC messages with it over stdin and stdout. One worker thread owns that process, so the window stays responsive. There is no network port, gateway or API key.
 
-The terminal is a constrained API command selector. It never launches a shell. The playground selects only fixed ATHENA endpoint paths and the shared client accepts only numeric IPv4 loopback endpoints. Configuration is non-secret JSON; credentials come from the environment or OS store.
+| Bridge tool | Use |
+|---|---|
+| `chat` | Send a message; without a `chat_id` it starts a new chat |
+| `list_chats`, `open_chat`, `delete_chat` | Saved chats |
+| `confirm_training` | Start the training offered in a chat's latest message |
+| `run_status`, `stop_run` | Follow or stop a run |
+
+Fixed rules in `training_lab/chat.py` handle ATHENA's own actions. Other questions go to the local teacher model, if its file is connected. Pasted code is read, never run.
+
+A chat message alone never starts training. ATHENA answers a training request with a confirm card, and `confirm_training` accepts it once, only while it is the latest message and only if the bridge was started with `--allow-training`. The app passes that flag when both model files are connected. Closing the bridge stops its active run.
+
+`training_lab/sessions.py` saves each chat as one JSON file in the Git-ignored `.athena/chats` folder. `--chats FOLDER` selects another folder. Files are replaced whole, and an unreadable file is left out of the list.
 
 ## Verification
 
-`--self-test` exercises every workspace, form controls, native keyboard text input, pointer navigation, collapse, credential dialog visibility and DPI ratio changes. The host resizes the window during the render loop. `scripts/native_smoke.py build` additionally uses a temporary gateway and disposable administrator to exercise UI issuance, inventory, rotation, revocation and evaluation's 501 response.
-
-`--page <workspace> --capture <path.ppm> --smoke-frames 30` captures the actual native front buffer after rendering. Saved PNGs in `docs/screenshots/` are converted from those captures. They are not design mockups or browser screenshots. Physical multi-monitor DPI transitions, screen readers, IME composition, clipboard managers and Windows/Linux appearance still need manual platform testing. The computer-use tool timed out attaching to the app; automated in-app checks and actual framebuffer captures were used instead.
+`training_lab/tests/test_chat.py` and `training_lab/tests/test_mcp_bridge.py` cover the bridge with stand-in processes. They load no model. The CTest entry `desktop-mcp-client` covers the C++ client. `python3 tests/desktop_test.py build` clicks and types through the real app with disposable chats and a stand-in for training. `scripts/build_icons.py` draws the icons in `ui/images`. Chat and training with the real models, screen readers, IME composition and Windows or Linux appearance have not been tested.

@@ -12,6 +12,7 @@ VERSIONS = ("2025-06-18", "2025-03-26", "2024-11-05")
 BRANCHES = {"base": "before_training", "guided": "athena_round_one", "uniform": "plain_round_one",
             "guided_second": "athena_round_two", "uniform_second": "plain_round_two"}
 MAX_MESSAGE = 1048576
+RUN_ID = re.compile(r"\d{8}-\d{6}-\d{6}")
 
 
 def tool(name, description, properties=None, required=(), read_only=True):
@@ -20,16 +21,26 @@ def tool(name, description, properties=None, required=(), read_only=True):
 
 
 GOAL = {"goal": {"type": "string", "minLength": 1, "maxLength": 512, "description": "What the student should learn, in plain words."}}
+CHAT = {"chat_id": {"type": "string", "description": "ID of a saved chat."}}
 RUN = {"run_id": {"type": "string", "description": "ID returned when the run started."}}
 TOOLS = [
     tool("bridge_status", "Show which local models are connected and whether the owner allowed training."),
     tool("recorded_results", "Read the saved before/after scores of the coding student. Trains nothing."),
+    tool("recorded_tasks", "Read every saved test answer of the student before and after each round. Trains nothing."),
+    tool("chat", "Talk to ATHENA in plain words. It can show results, check pasted code, plan a lesson or stop a run. It never starts training. Leave out chat_id to begin a new chat.",
+         dict(CHAT, message={"type": "string", "minLength": 1, "maxLength": 65536}), ("message",), False),
+    tool("list_chats", "List the chats saved on this device, newest first."),
+    tool("open_chat", "Read every message of a saved chat.", CHAT, ("chat_id",)),
+    tool("delete_chat", "Permanently delete a saved chat. Its training runs are kept.", CHAT, ("chat_id",), False),
+    tool("confirm_training", "Start the training offered in a chat's latest message. Works only if the owner started the bridge with --allow-training.", CHAT, ("chat_id",), False),
     tool("check_code", "Analyze Python or C++ code with CodeJudge. The code is never run, so correctness is not proven.",
          {"code": {"type": "string", "minLength": 1, "maxLength": 65536}, "language": {"type": "string", "enum": ["python", "cpp"]}}, ("code", "language")),
     tool("plan_training", "Test the local student and let the local teacher choose a lesson. Changes no weights. Returns a run ID.", GOAL, ("goal",), False),
     tool("train_student", "Train new adapters for the local student. Works only if the owner started the bridge with --allow-training.",
          dict(GOAL, second_round={"type": "boolean", "description": "Train a second round chosen from the first round's results."}), ("goal",), False),
     tool("run_status", "Check a planning or training run and read its scores.", RUN, ("run_id",)),
+    tool("list_runs", "List saved planning and training runs, newest first."),
+    tool("stop_run", "Stop the active run. Files it already saved are kept.", RUN, ("run_id",), False),
 ]
 
 
@@ -43,12 +54,16 @@ def scores(report):
 
 
 class Bridge:
-    def __init__(self, teacher=None, student=None, allow_training=False, runs=None):
+    def __init__(self, teacher=None, student=None, allow_training=False, runs=None, chats=None):
         for path in (teacher, student):
             if path and not Path(path).is_file(): raise ValueError("MODEL_FILE_NOT_FOUND")
         self.teacher, self.student = (str(Path(p).resolve()) if p else None for p in (teacher, student))
         self.allow_training, self.runs = allow_training, Path(runs or ROOT/"runs").resolve()
         self.process = self.active = None
+        self.stopped = False
+        from .chat import Chat
+        from .sessions import Sessions
+        self.talk, self.chats = Chat(self), Sessions(chats or ROOT/".athena/chats")
 
     def busy(self): return self.process is not None and self.process.poll() is None
 
@@ -61,6 +76,51 @@ class Bridge:
         return {"goal": report["goal"], "scores": scores(report), "promoted": report["promoted"],
                 "limits": "One small trial on 12 reused test tasks. It does not show that ATHENA beats plain training."}
 
+    def recorded_tasks(self):
+        stages = {}
+        for key, name in BRANCHES.items():
+            rows = json.loads((RECORDED.parent/(key+".json")).read_text(encoding="utf8"))
+            stages[name] = [{field: row[field] for field in ("task", "skill", "answer", "correct", "passed")} for row in rows]
+        return {"checks_per_task": 4096, "stages": stages}
+
+    def chat(self, message, chat_id=None):
+        if not message.strip(): raise ValueError("INVALID_ARGUMENTS")
+        chat = self.chats.new(message) if chat_id is None else self.chats.load(chat_id)
+        reply = self.talk.reply(message, chat["messages"])  # Nothing is saved if this fails.
+        return self.remember(chat, {"role": "user", "text": message}, reply)
+
+    def remember(self, chat, *messages):
+        reply = dict(messages[-1], role="assistant")
+        self.chats.save(dict(chat, messages=[*chat["messages"], *messages[:-1], reply]))
+        return dict(reply, chat_id=chat["chat_id"], title=chat["title"])
+
+    def list_chats(self): return {"chats": self.chats.list()}
+
+    def open_chat(self, chat_id):
+        chat = self.chats.load(chat_id)
+        for message in chat["messages"]:
+            run = message.get("run")
+            if message.get("card") != "run" or not isinstance(run, dict): continue
+            try: message["run"] = self.run_status(str(run.get("run_id")))
+            except ValueError: message["run"] = dict(run, state="stopped") if run.get("state") == "running" else run
+        return {key: chat[key] for key in ("chat_id", "title", "messages")}
+
+    def delete_chat(self, chat_id):
+        self.chats.delete(chat_id)
+        return {"deleted": True}
+
+    def confirm_training(self, chat_id):
+        if not self.allow_training: raise ValueError("OWNER_HAS_NOT_ALLOWED_TRAINING")
+        chat = self.chats.load(chat_id)
+        offer = chat["messages"][-1] if chat["messages"] else {}
+        if offer.get("card") != "confirm" or not isinstance(offer.get("goal"), str): raise ValueError("NOTHING_TO_CONFIRM")
+        run_id = self.train_student(offer["goal"])["run_id"]
+        try:
+            return self.remember(chat, {"text": "Training started. I'll test the student again when it finishes.", "card": "run", "run": self.run_status(run_id)})
+        except BaseException:
+            if self.busy(): self.stop_run(run_id)  # Without a saved reply, a retry could train twice.
+            raise
+
     def check_code(self, code, language):
         import hashlib
         from . import integrations  # noqa: F401  (makes CodeJudge importable)
@@ -69,18 +129,22 @@ class Bridge:
         source = SourceUnit("agent-source."+("py" if language == "python" else "cpp"), language, hashlib.sha256(code.encode()).hexdigest(), "utf-8", code)
         return {"report": report_dict(analyze(AnalysisRequest(source))), "code_was_run": False, "correctness_verified": False}
 
+    def command(self, run_id, goal, extra):
+        # An argument list, never a shell string; "--goal=" keeps a goal that starts with a dash from becoming an option.
+        return [sys.executable, "-m", "training_lab", "teach", "--teacher", self.teacher, "--student", self.student,
+                "--goal="+goal, "--output", str(self.runs/run_id), *extra]
+
     def start(self, goal, extra=()):
         if not self.teacher or not self.student: raise ValueError("START_THE_BRIDGE_WITH_TEACHER_AND_STUDENT_PATHS")
         if self.busy(): raise ValueError("ANOTHER_RUN_IS_ACTIVE")
         if not goal.strip(): raise ValueError("INVALID_GOAL")
         run_id = datetime.datetime.now().strftime("%Y%m%d-%H%M%S-%f")
         self.runs.mkdir(parents=True, exist_ok=True)
-        # An argument list, never a shell string; "--goal=" keeps a goal that starts with a dash from becoming an option.
-        command = [sys.executable, "-m", "training_lab", "teach", "--teacher", self.teacher, "--student", self.student,
-                   "--goal="+goal, "--output", str(self.runs/run_id), *extra]
+        self.talk.close()  # Free the teacher's memory before a run loads the models again.
         with open(self.runs/(run_id+".log"), "wb") as log:
-            self.process = subprocess.Popen(command, cwd=ROOT, stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT)
-        self.active = run_id
+            self.process = subprocess.Popen(self.command(run_id, goal, extra), cwd=ROOT, stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT)
+        self.active, self.stopped = run_id, False
+        (self.runs/(run_id+".json")).write_text(json.dumps({"goal": goal, "training": "--train" in extra}), encoding="utf8")
         return {"run_id": run_id, "state": "running", "next": "Call run_status with this run_id."}
 
     def plan_training(self, goal): return self.start(goal)
@@ -89,19 +153,37 @@ class Bridge:
         if not self.allow_training: raise ValueError("OWNER_HAS_NOT_ALLOWED_TRAINING")
         return self.start(goal, ("--train", "--second-pass") if second_round else ("--train",))
 
+    def saved(self, path):
+        try: return json.loads(path.read_text(encoding="utf8")) if path.is_file() else {}
+        except ValueError: return {}  # The run is writing this file right now.
+
     def run_status(self, run_id):
-        if not re.fullmatch(r"\d{8}-\d{6}-\d{6}", run_id) or not (self.runs/(run_id+".log")).is_file(): raise ValueError("RUN_NOT_FOUND")
-        code = self.process.poll() if run_id == self.active else None
-        state = ("running" if code is None else "completed" if code == 0 else "failed") if run_id == self.active else "from_earlier_session"
-        result = {"run_id": run_id, "state": state}
-        path = self.runs/run_id/"report.json"
-        try: report = json.loads(path.read_text(encoding="utf8")) if path.is_file() else {}
-        except ValueError: report = {}  # The run is writing this file right now.
-        for key in ("goal", "teacher_choice", "second_choice", "promoted"):
+        if not RUN_ID.fullmatch(run_id) or not ((self.runs/(run_id+".log")).is_file() or (self.runs/run_id).is_dir()): raise ValueError("RUN_NOT_FOUND")
+        report, started = self.saved(self.runs/run_id/"report.json"), self.saved(self.runs/(run_id+".json"))
+        training = started.get("training", "guided_loss" in report or "base" in report)
+        if run_id == self.active:
+            code = self.process.poll()
+            state = "running" if code is None else "stopped" if self.stopped else "completed" if code == 0 else "failed"
+        else: state = "completed" if ("promoted" if training else "plan") in report else "stopped"
+        result = {"run_id": run_id, "state": state, "training": training, "goal": started.get("goal", report.get("goal", ""))}
+        result["stage"] = "choosing_a_lesson" if "plan" not in report else "training" if training and "base" not in report else "final_test" if training else "planned"
+        for key in ("teacher_choice", "second_choice", "promoted"):
             if key in report: result[key] = report[key]
         result["scores"] = scores(report)
-        if state == "failed": result["log_tail"] = (self.runs/(run_id+".log")).read_text(encoding="utf8", errors="replace")[-1500:]
+        log = self.runs/(run_id+".log")
+        if state == "failed" and log.is_file(): result["log_tail"] = log.read_text(encoding="utf8", errors="replace")[-1500:]
         return result
+
+    def list_runs(self):
+        names = {p.name.split(".")[0] for p in self.runs.iterdir()} if self.runs.is_dir() else set()
+        rows = [self.run_status(n) for n in sorted((n for n in names if RUN_ID.fullmatch(n)), reverse=True)[:50]
+                if (self.runs/(n+".log")).is_file() or (self.runs/n).is_dir()]
+        return {"runs": [{key: row[key] for key in ("run_id", "state", "training", "goal")} for row in rows]}
+
+    def stop_run(self, run_id):
+        if run_id != self.active or not self.busy(): raise ValueError("RUN_NOT_ACTIVE")
+        self.stopped = True; self.close()
+        return self.run_status(run_id)
 
     def call(self, name, arguments):
         spec = next((t for t in TOOLS if t["name"] == name), None)
@@ -137,6 +219,7 @@ class Bridge:
         return {"jsonrpc": "2.0", "id": ident, "result": result}
 
     def close(self):
+        self.talk.close()
         if self.busy():
             self.process.terminate()
             try: self.process.wait(timeout=10)
@@ -144,6 +227,9 @@ class Bridge:
 
 
 def failure(ident, code, text): return {"jsonrpc": "2.0", "id": ident, "error": {"code": code, "message": text}}
+
+
+def interrupted(*_): raise KeyboardInterrupt
 
 
 def serve(bridge, source=None, sink=None):

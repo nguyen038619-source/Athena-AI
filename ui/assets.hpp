@@ -9,7 +9,7 @@ inline void locate_assets(const char *executable) {
     if (ec)
         return;
     auto resources = path.parent_path().parent_path() / "Resources/ui";
-    if (std::filesystem::exists(resources / "documents/shell.rml"))
+    if (std::filesystem::exists(resources / "documents/chat.rml"))
         asset_directory = resources.string();
 }
 } // namespace athena

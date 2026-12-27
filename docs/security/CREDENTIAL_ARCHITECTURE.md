@@ -20,7 +20,7 @@ The database stores an HMAC-SHA256 verifier of the complete token. OpenSSL `EVP_
 - Each credential has a 60-request fixed minute window, plus an optional persistent total usage limit. Minute counters reset on restart; total usage does not. Quotas include requests that authenticate successfully but later fail authorization or validation.
 - Administrative state is owner-only: directory 0700, files 0600; existing unsafe permissions or symlinks are refused. The gateway applies umask 077. SQLite stores metadata only, with synchronous transactions and secure deletion enabled.
 - HTTP request bodies are limited to 64 KiB. JSON objects reject duplicate keys and more than 16 nesting levels. Workers are bounded to four, with a queue of 16; saturated connections may be closed by the HTTP library. Read/write inactivity timeouts are five seconds. Keep-alive is limited to ten requests and two seconds.
-- Request history contains method, route category, status, duration and request ID. Headers and bodies are excluded. HTTP errors are sanitized. Responses use no-store. The desktop's session history also excludes bodies and credentials.
+- Request history contains method, route category, status, duration and request ID. Headers and bodies are excluded. HTTP errors are sanitized. Responses use no-store. The desktop app does not use the gateway or any credential. It saves chats, including message text, in the Git-ignored `.athena/chats` folder on the device.
 
 ## Client storage
 

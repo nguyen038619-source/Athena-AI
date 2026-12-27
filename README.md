@@ -25,8 +25,10 @@ cmake --build build -j 4
 open build/athena-desktop.app
 ```
 
-The app opens on the recorded result. Choose **Training Lab** for the benchmark and training controls. Saved results work
-right away; live runs in the app also need the [local gateway](docs/guides/DEMO_RUNBOOK.md). To train without it, use step 3.
+The app is one chat window: your chats on the left, the chat box on the right. It needs Python 3.12 or newer and talks to
+ATHENA through the local MCP bridge, with no API key. Try "Show my results", or paste some Python or C++ to have it checked.
+Planning and training need the packages and two model files from step 3, and open questions need the packages and the teacher.
+Training starts only after you confirm it. Chats are saved on your device in `.athena/chats`.
 
 **2. Or use the terminal.** This needs only Python 3.12 or newer, on any system:
 
@@ -70,7 +72,7 @@ Add this to your agent's MCP settings, with your own full paths:
 }
 ```
 
-The agent can read results, check code, plan a lesson and follow a run. It can train only if you add `--allow-training`
+The agent can chat, read results, check code, plan a lesson and follow a run. It can also list, open and delete saved chats. It can train only if you add `--allow-training`
 to `args`. The bridge opens no network port, and a run stops if the agent disconnects. Leave out the two model paths to
 try it without downloading anything. The agent you connect may use its own online account; ATHENA and the student do not.
 
@@ -107,7 +109,8 @@ its complete runtime path or model-specific behavior is not verified.
 | Subsystem | Status | Inspected evidence / remaining gap |
 |---|---|---|
 | Terminal commands and local MCP bridge | Implemented | `training_lab ask`, `results` and `mcp`; no API key. Training through the bridge is not yet run with real models |
-| Native desktop app, C++ CLI, gateway and KeyForge | Implemented | Main interface; native build and integration suites pass. Live runs use the local gateway, which has its own access key |
+| Native desktop app | Implemented | One chat window over the local MCP bridge, with no API key. Chat and training through the app have not been tested with the real models |
+| C++ CLI, gateway and KeyForge | Implemented | Native integration suites pass. The gateway serves the `athena` CLI and has its own access key |
 | Student registry, immutable bases, approvals, events and Training Lab controls | Implemented | `training_lab/`; immutable promoted-adapter lineage and new approved student interventions supported |
 | ATHENA controller inference / structured proposals | Partial | Separate local-model adapter; no owner-provisioned controller run verified |
 | Real pretrained-student LoRA training | Partial | Reviewed optional PEFT runtime; only labeled CPU character-fixture updates/reload measured here |

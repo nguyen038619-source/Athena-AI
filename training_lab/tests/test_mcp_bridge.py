@@ -42,6 +42,12 @@ class BridgeTest(unittest.TestCase):
         data = json.loads(replies[2]["result"]["content"][0]["text"])
         self.assertEqual((data["scores"]["before_training"]["tasks_solved"], data["scores"]["athena_round_two"]["tasks_solved"]), (0, 4))
 
+    def test_chats_folder_option(self):
+        text = json.dumps(rpc("tools/call", name="chat", arguments={"message": "hello"}))+"\n"
+        done = subprocess.run([sys.executable, "-m", "training_lab", "mcp", "--chats", str(self.root/"chats")], input=text, capture_output=True, text=True, cwd=mcp_bridge.ROOT, timeout=30)
+        reply = json.loads(json.loads(done.stdout)["result"]["content"][0]["text"])
+        self.assertEqual([p.stem for p in (self.root/"chats").iterdir()], [reply["chat_id"]])
+
     def test_bad_messages(self):
         replies = talk(Bridge(), b"{bad\n", [], rpc("nope", 5), rpc("ping", 6))
         self.assertEqual([r.get("error", {}).get("code") for r in replies], [-32700, -32600, -32601, None])
@@ -76,6 +82,35 @@ class BridgeTest(unittest.TestCase):
         bridge.process.wait(timeout=20)
         _, status = self.call(bridge, "run_status", run_id=started["run_id"])
         self.assertEqual((status["state"], status["scores"]["before_training"]["tasks_solved"]), ("completed", 1))
+
+    def test_recorded_tasks_match_the_scores(self):
+        data = self.call(Bridge(), "recorded_tasks")[1]["stages"]
+        self.assertEqual([sum(r["passed"] for r in data[n]) for n in ("before_training", "athena_round_one", "athena_round_two", "plain_round_two")], [0, 2, 4, 3])
+
+    def test_stop_and_history(self):
+        bridge = Bridge(self.model, self.model, runs=self.root/"runs"); real = subprocess.Popen
+        self.assertEqual(self.call(bridge, "list_runs")[1], {"runs": []})
+        with mock.patch.object(mcp_bridge.subprocess, "Popen", lambda c, **o: real([sys.executable, "-c", "import time;time.sleep(60)"], **o)):
+            run = self.call(bridge, "plan_training", goal="Learn errors")[1]["run_id"]
+        self.assertEqual(self.call(bridge, "run_status", run_id=run)[1]["stage"], "choosing_a_lesson")
+        self.assertEqual(self.call(bridge, "stop_run", run_id=run)[1]["state"], "stopped")
+        self.assertEqual(self.call(bridge, "stop_run", run_id=run)[1]["error"], "RUN_NOT_ACTIVE")
+        later = Bridge(runs=self.root/"runs")
+        self.assertEqual(self.call(later, "list_runs")[1]["runs"], [{"run_id": run, "state": "stopped", "training": False, "goal": "Learn errors"}])
+
+    @unittest.skipIf(os.name == "nt", "POSIX signals")
+    def test_terminated_bridge_stops_its_run(self):
+        pid = self.root/"pid"
+        script = ("import signal,sys;from training_lab import mcp_bridge as m;signal.signal(signal.SIGTERM,m.interrupted);"
+                  "b=m.Bridge(sys.argv[1],sys.argv[1],runs=sys.argv[2]);"
+                  "b.command=lambda *a:[sys.executable,'-c','import os,sys,time;open(sys.argv[1],\"w\").write(str(os.getpid()));time.sleep(60)',sys.argv[3]];m.serve(b)")
+        with subprocess.Popen([sys.executable, "-c", script, str(self.model), str(self.root/"runs"), str(pid)], cwd=mcp_bridge.ROOT,
+                              stdin=subprocess.PIPE, stdout=subprocess.PIPE) as process:
+            process.stdin.write(json.dumps(rpc("tools/call", name="plan_training", arguments={"goal": "x"})).encode()+b"\n"); process.stdin.flush(); process.stdout.readline()
+            deadline = time.monotonic()+20
+            while not (pid.exists() and pid.read_text()) and time.monotonic() < deadline: time.sleep(.02)
+            process.terminate(); process.wait(timeout=20)
+        with self.assertRaises(ProcessLookupError): os.kill(int(pid.read_text()), 0)
 
     def test_one_run_at_a_time_and_stops_on_close(self):
         bridge = Bridge(self.model, self.model, runs=self.root/"runs"); real = subprocess.Popen
