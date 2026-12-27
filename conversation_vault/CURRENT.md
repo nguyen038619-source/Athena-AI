@@ -9,7 +9,7 @@ controller trains a coding student; external source research and independent
 engineering are complementary branches; student optimization and controller
 experience/weight training are separate learning loops. Read CLAUDE.md and
 `docs/architecture/RECONCILIATION.md` for the audit, ownership and exact status.
-Keep the native UI code (no longer the main interface) and existing statistical mathematics. Another chat handles
+Keep the native UI (the main interface) and existing statistical mathematics. Another chat handles
 cloud setup; do not duplicate that setup or assume a cloud coding host has a GPU.
 The hackathon goal remains a saved real coding-model candidate, model card and
 measured before/after evaluation, not invented improvement claims.
@@ -113,7 +113,8 @@ Checks on macOS: 189 lab tests (one skipped: needs PyTorch), 73 CodeJudge, 47 kn
 four vault, all native CTest suites, dry run with zero optimizer steps. Not exercised:
 real models, PyTorch, CUDA, real Docker, WSL2. `docs/status/TEST_RESULTS.md` records an earlier pass.
 
-Direction change (2026-12-27, owner): terminal first. The desktop UI is no longer promoted; its code stays.
+Direction (2026-12-27, owner's latest): the desktop app leads again; terminal and MCP are the second way in.
+The app was recoloured and cut to eight menu pages. Seven placeholder pages stay in `ui/documents`, off the menu.
 The trained model is a local file and needs no API key. Agents connect with `python3 -m training_lab mcp`
 (`training_lab/mcp_bridge.py`); training there needs `--allow-training`. Not yet run with real models.
 

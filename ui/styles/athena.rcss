@@ -5,13 +5,13 @@ body { margin:0; width:100%; height:100%; font-family:LatoLatin; font-size:14dp;
 .project { margin:0 14dp 14dp; padding:12dp; border:1dp #2b3759; border-radius:5dp; color:#99a5c3; font-size:10dp; line-height:19dp; }
 .project strong { color:#e9edf7; font-size:12dp; }
 .navigation { flex:1; overflow-y:auto; padding:0 10dp; }
-.nav-section { color:#8391b5; font-size:10dp; letter-spacing:1dp; margin:16dp 12dp 8dp; }
+.nav-section { color:#8391b5; font-size:11dp; margin:16dp 12dp 8dp; }
 button { font-family:LatoLatin; font-size:13dp; color:#b9c3dc; background-color:transparent; border:1dp transparent; border-radius:4dp; padding:9dp 12dp; cursor:pointer; }
 button:hover { background-color:#202b4b; color:#ffffff; }
 button:focus { border-color:#8fb0ff; }
 .navigation button { display:block; width:100%; text-align:left; margin-bottom:2dp; }
 .navigation button.active { color:#ffffff; background-color:#23325f; border-color:#3f58a0; }
-.nav-index { display:inline-block; width:26dp; color:#97a5c9; font-size:10dp; }
+.nav-index { display:none; width:26dp; color:#97a5c9; font-size:10dp; }
 .sidebar-bottom { border-top:1dp #263150; padding:10dp; font-size:9dp; }
 .sidebar-bottom .muted { padding:9dp; }
 #main { flex:1; height:100%; display:flex; flex-direction:column; }
@@ -36,7 +36,7 @@ p { color:#a3aeca; font-size:13dp; line-height:21dp; margin:0 0 16dp; }
 .wide { flex:2; min-width:0; margin-right:20dp; }
 .narrow { flex:1; min-width:260dp; }
 .panel { background-color:#151d36; border:1dp #293558; border-radius:5dp; margin-bottom:20dp; overflow:hidden; }
-.panel-heading { padding:16dp 20dp; font-size:10dp; letter-spacing:1dp; color:#c6cfe4; border-bottom:1dp #293558; }
+.panel-heading { padding:16dp 20dp; font-size:14dp; font-weight:bold; color:#e9edf7; border-bottom:1dp #293558; }
 .panel p { margin:16dp 20dp; }
 .panel-note { padding:20dp; color:#a3aeca; font-size:12dp; line-height:20dp; }
 .topology { display:flex; padding:24dp 20dp 10dp; }
@@ -45,7 +45,7 @@ p { color:#a3aeca; font-size:13dp; line-height:21dp; margin:0 0 16dp; }
 .connector { color:#8b97b8; text-align:center; font-size:9dp; letter-spacing:1dp; padding:16dp; }
 .gateway-node { padding:18dp; margin:0 24dp; background-color:#1f2c56; border:1dp #4a66b8; text-align:center; font-size:12dp; }
 .boundary { margin:0 20dp 22dp; padding:22dp; background-color:#0f1629; border:1dp #2f3c62; text-align:center; line-height:24dp; color:#a3aeca; font-size:12dp; }
-.badge { display:inline-block; color:#b4c8ff; background-color:#1f2c56; border:1dp #3f58a0; border-radius:3dp; padding:3dp 7dp; font-size:9dp; letter-spacing:1dp; }
+.badge { display:inline-block; color:#b4c8ff; background-color:#1f2c56; border:1dp #3f58a0; border-radius:3dp; padding:3dp 7dp; font-size:11dp; }
 .pending { color:#b3bcd2; border-color:#45506f; background-color:#222b45; }
 .list-row { padding:16dp 20dp; display:flex; justify-content:space-between; align-items:center; border-bottom:1dp #263150; font-size:12dp; }
 .list-row strong { font-weight:normal; }
@@ -79,6 +79,7 @@ input[type=checkbox]:checked { background-color:#f2c14e; }
 #notice { color:#ffb59a; font-size:12dp; background-color:#33202a; }
 .compact #sidebar { width:68dp; }
 .compact .nav-label, .compact .nav-section, .compact .project { display:none; }
+.compact .nav-index { display:inline-block; }
 .compact .brand { padding-left:18dp; }
 .compact .navigation button { padding:10dp; }
 scrollbarvertical { width:7dp; background-color:#111830; }
@@ -94,3 +95,13 @@ pre { font-family:Menlo; }
 .search-label { margin-left:auto; color:#919dbc; font-size:10dp; }
 #search { margin-left:12dp; width:180dp; }
 button:disabled { color:#8c99bb; background-color:#1a2340; cursor:unavailable; }
+
+.panel > label { margin:14dp 20dp 8dp; }
+.panel > input, .panel > textarea { width:auto; margin:0 20dp 14dp; }
+.panel > textarea { width:94%; }
+.panel > button { margin:0 20dp 16dp; }
+.actions label { width:100%; }
+.actions input { width:240dp; margin-right:10dp; }
+.actions button { margin-bottom:8dp; border-color:#3d4b77; }
+.panel > button { border-color:#3d4b77; }
+.actions .primary, .panel > .primary { border-color:#f2c14e; }

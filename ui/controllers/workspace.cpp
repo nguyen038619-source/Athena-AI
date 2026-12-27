@@ -209,15 +209,15 @@ void Workspace::tick() {
     if (history_.size() > 30)
         history_.erase(history_.begin());
     if (done.purpose == "health") {
-        status_ = r.status == 200 ? "Gateway online / authentication unchecked" : "Gateway disconnected";
+        status_ = r.status == 200 ? "Gateway online" : "Gateway disconnected";
         model_.DirtyVariable("status");
         notice(r.status == 200 ? "Local gateway connected."
-                               : "Gateway offline. Start athena-gateway to connect.");
+                               : "The local gateway is off. Saved results still work.");
         if (r.status == 200)
             send("GET", "/v1/system/status", Json::object(), "status");
     } else {
         status_ = r.status == 503   ? "Gateway disconnected"
-                  : r.status == 401 ? "Gateway online / authentication required"
+                  : r.status == 401 ? "Gateway online, sign in needed"
                                     : "Gateway online";
         model_.DirtyVariable("status");
         notice(r.status >= 400
@@ -317,7 +317,7 @@ void Workspace::lab_response(const Completed &done) {
             if (auto *editor = dynamic_cast<Rml::ElementFormControl *>(document->GetElementById("lab_plan_editor"))) editor->SetValue(body["plan"].dump(2));
         lab_plan_id_ = body["plan"].value("plan_id", "");
         if (body.contains("plan_hash") && body["plan_hash"].is_string()) lab_plan_hash_ = body["plan_hash"].get<std::string>();
-    } else { lab_plan_id_.clear(); lab_plan_hash_.clear(); text("lab-plan", "No plan submitted."); }
+    } else { lab_plan_id_.clear(); lab_plan_hash_.clear(); text("lab-plan", "No plan yet."); }
     text("lab-student", "Base: " + manifest["model"].dump(2) + "\nStudent counters: " + body.value("student", Json()).dump(2) +
          "\nConfiguration: " + manifest["config"]["hyperparameters"].dump(2) + "\nCandidate: " +
          (state == "COMPLETE" ? "Reload verified; inspect candidate/checkpoint_manifest.json" : "Availability is reported by checkpoint events."));
@@ -450,8 +450,8 @@ void Workspace::action(const std::string &action) {
         send(method, path, body, action);
     } else if (action == "collapse")
         document->SetClass("compact", !document->IsClassSet("compact"));
-    else if (action == "open-playground")
-        navigate("playground");
+    else if (action == "open-training-lab")
+        navigate("training-lab");
     else if (action == "show-create")
         document->GetElementById("create-dialog")->SetProperty("display", "block");
     else if (action == "hide-create")

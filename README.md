@@ -12,19 +12,31 @@ ATHENA is a local-first, experimental AI training system for coding models. It i
 
 ## Run it
 
-ATHENA runs in your terminal, on your device. **The model being trained is a local file, so it needs no API key.**
+ATHENA runs on your device. **The model being trained is a local file, so it needs no API key.**
 
-**1. Get it and see the recorded result.** This needs only Git and Python 3.12 or newer:
+**1. Open the desktop app.** Tested on an Apple silicon Mac with [Homebrew](https://brew.sh):
 
 ```sh
 git clone https://github.com/nguyen038619-source/Athena-AI.git
 cd Athena-AI
+brew install cmake glfw freetype openssl@3 sqlite
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build -j 4
+open build/athena-desktop.app
+```
+
+The app opens on the recorded result. Choose **Training Lab** for the benchmark and training controls. Saved results work
+right away; live runs in the app also need the [local gateway](docs/guides/DEMO_RUNBOOK.md). To train without it, use step 3.
+
+**2. Or use the terminal.** This needs only Python 3.12 or newer, on any system:
+
+```sh
 python3 -m training_lab results
 ```
 
 On Windows, type `python` instead of `python3`.
 
-**2. Train a student yourself.** Download the [7B teacher](https://huggingface.co/Qwen/Qwen2.5-Coder-7B-Instruct-GGUF/resolve/main/qwen2.5-coder-7b-instruct-q4_k_m.gguf)
+**3. Train a student yourself.** Download the [7B teacher](https://huggingface.co/Qwen/Qwen2.5-Coder-7B-Instruct-GGUF/resolve/main/qwen2.5-coder-7b-instruct-q4_k_m.gguf)
 and the [0.5B student](https://huggingface.co/Qwen/Qwen2.5-Coder-0.5B-Instruct-GGUF/resolve/main/qwen2.5-coder-0.5b-instruct-q4_k_m.gguf)
 into the `Athena-AI` folder, then:
 
@@ -36,7 +48,7 @@ python3 -m training_lab ask
 Type a goal, then choose `plan`, `train` or `twice`. Results are saved in `runs/`. It can teach four skills so far:
 gradients, prediction errors, classification and statistics.
 
-**3. Or connect an AI agent through MCP.** The bridge lets an agent such as Claude Code or Codex work with ATHENA:
+**4. Or connect an AI agent through MCP.** The bridge lets an agent such as Claude Code or Codex work with ATHENA:
 
 ```text
 AI agent  <-- MCP over stdin/stdout -->  ATHENA bridge  <-->  teacher and student models on your device
@@ -95,7 +107,7 @@ its complete runtime path or model-specific behavior is not verified.
 | Subsystem | Status | Inspected evidence / remaining gap |
 |---|---|---|
 | Terminal commands and local MCP bridge | Implemented | `training_lab ask`, `results` and `mcp`; no API key. Training through the bridge is not yet run with real models |
-| Native desktop, C++ CLI, gateway and KeyForge | Optional | Earlier interface, still built and tested. Its gateway uses a local access key of its own; terminal training does not need it |
+| Native desktop app, C++ CLI, gateway and KeyForge | Implemented | Main interface; native build and integration suites pass. Live runs use the local gateway, which has its own access key |
 | Student registry, immutable bases, approvals, events and Training Lab controls | Implemented | `training_lab/`; immutable promoted-adapter lineage and new approved student interventions supported |
 | ATHENA controller inference / structured proposals | Partial | Separate local-model adapter; no owner-provisioned controller run verified |
 | Real pretrained-student LoRA training | Partial | Reviewed optional PEFT runtime; only labeled CPU character-fixture updates/reload measured here |
@@ -134,8 +146,8 @@ Most relevant first:
 | [`CodeJudge/`](CodeJudge/README.md) | Checks generated code for correctness, then efficiency |
 | [`backend/knowledge_base/`](backend/knowledge_base/README.md) | Skill Gap and Impression engines |
 | [`hardware_palace/`](hardware_palace/README.md) | Inspects the machine so training fits it |
-| `apps/`, `ui/` | Optional native programs, including the earlier desktop app |
-| `gateway/`, `communication/`, `keyforge/` | Optional local API server and its access keys |
+| `apps/`, `ui/` | The native desktop app and command-line programs |
+| `gateway/`, `communication/`, `keyforge/` | Local API server for live runs, and its access keys |
 | `scripts/`, `tests/`, `cmake/` | Report builders, integration tests and build support |
 | `docs/` | [Guides](docs/guides), [status](docs/status), [architecture](docs/architecture), [research](docs/research) and offline result pages |
 
@@ -412,7 +424,7 @@ If a mechanism or experiment is unavailable, it should be explicitly marked as p
 
 ## Technology stack and interfaces
 
-People use ATHENA from the terminal, and AI agents connect through a local MCP bridge. Python handles model training, orchestration and analysis; the optional native programs use C++ and CMake. The AI training stack targets PyTorch, Hugging Face Transformers and PEFT with compatible CUDA/QLoRA support. Code analysis targets native compiler tooling and independent test execution. The GitHub API supplies authorized source discovery.
+People use the native desktop app, built with C++, RmlUi and CMake, or the terminal. AI agents connect through a local MCP bridge. Python handles model training, orchestration and analysis. The AI training stack targets PyTorch, Hugging Face Transformers and PEFT with compatible CUDA/QLoRA support. Code analysis targets native compiler tooling and independent test execution. The GitHub API supplies authorized source discovery.
 
 Exact dependencies, model revisions, supported toolchains and working commands must be drawn from the implemented repository and its dependency manifests. Rattle, optional hardware backends and alternative trainers are not required for the core demonstration.
 
