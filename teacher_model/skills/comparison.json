@@ -1,0 +1,208 @@
+{
+  "base": {
+    "accepted": 7,
+    "cases": 449,
+    "errors": 4,
+    "rows": [
+      {
+        "answer": "sum(p) / len(p)",
+        "passed": 64,
+        "status": "completed",
+        "findings": [],
+        "accepted": true
+      },
+      {
+        "answer": "max(g) - min(g)",
+        "passed": 64,
+        "status": "completed",
+        "findings": [],
+        "accepted": true
+      },
+      {
+        "answer": "max(abs(x))",
+        "passed": 0,
+        "status": "completed",
+        "findings": [],
+        "error": "TypeError",
+        "accepted": false
+      },
+      {
+        "answer": "sum(1 for g in g if g < 0)",
+        "passed": 64,
+        "status": "completed",
+        "findings": [],
+        "accepted": true
+      },
+      {
+        "answer": "sum(1 for x, p in zip(x, p) if x == p)",
+        "passed": 64,
+        "status": "completed",
+        "findings": [],
+        "accepted": true
+      },
+      {
+        "answer": "sum(g) / len(g)",
+        "passed": 1,
+        "status": "completed",
+        "findings": [],
+        "accepted": false
+      },
+      {
+        "answer": "sum(abs(t - p) for t, p in zip(x, p))",
+        "passed": 64,
+        "status": "completed",
+        "findings": [],
+        "accepted": true
+      },
+      {
+        "answer": "[(x - p) ** 2 for x, p in zip(x, p)]",
+        "passed": 64,
+        "status": "completed",
+        "findings": [],
+        "accepted": true
+      },
+      {
+        "answer": "sorted_targets = sorted(x)",
+        "passed": 0,
+        "status": "failed",
+        "findings": [
+          "PY.SYNTAX"
+        ],
+        "error": "SyntaxError",
+        "accepted": false
+      },
+      {
+        "answer": "[0.1 * g for g in gradients]",
+        "passed": 0,
+        "status": "completed",
+        "findings": [],
+        "error": "KeyError",
+        "accepted": false
+      },
+      {
+        "answer": "sum(p < 0 for p in predictions) / len(predictions)",
+        "passed": 0,
+        "status": "completed",
+        "findings": [],
+        "error": "KeyError",
+        "accepted": false
+      },
+      {
+        "answer": "x[:3]",
+        "passed": 64,
+        "status": "completed",
+        "findings": [],
+        "accepted": true
+      }
+    ]
+  },
+  "candidate": {
+    "accepted": 6,
+    "cases": 385,
+    "errors": 5,
+    "rows": [
+      {
+        "answer": "sum(p)/len(p)",
+        "passed": 64,
+        "status": "completed",
+        "findings": [],
+        "accepted": true
+      },
+      {
+        "answer": "max(abs(a) for a in g)",
+        "passed": 1,
+        "status": "completed",
+        "findings": [],
+        "accepted": false
+      },
+      {
+        "answer": "max(abs(a) for a in x)",
+        "passed": 64,
+        "status": "completed",
+        "findings": [],
+        "accepted": true
+      },
+      {
+        "answer": "sum(a < 0 for a in g)",
+        "passed": 64,
+        "status": "completed",
+        "findings": [],
+        "accepted": true
+      },
+      {
+        "answer": "sum(a == b for a,b in zip(x,p))",
+        "passed": 64,
+        "status": "completed",
+        "findings": [],
+        "accepted": true
+      },
+      {
+        "answer": "sum(a*a for a in g)/len(g)",
+        "passed": 64,
+        "status": "completed",
+        "findings": [],
+        "accepted": true
+      },
+      {
+        "answer": "sum(abs(a - b) for a in x for b in p)",
+        "passed": 0,
+        "status": "completed",
+        "findings": [],
+        "error": "ValueError",
+        "accepted": false
+      },
+      {
+        "answer": "[(t - p)**2 for t in x for p in predictions if len(x) == len(predictions) and len(x) == len(gradients)]",
+        "passed": 0,
+        "status": "completed",
+        "findings": [],
+        "error": "ValueError",
+        "accepted": false
+      },
+      {
+        "answer": "sorted_targets = sorted(x)",
+        "passed": 0,
+        "status": "failed",
+        "findings": [
+          "PY.SYNTAX"
+        ],
+        "error": "SyntaxError",
+        "accepted": false
+      },
+      {
+        "answer": "[0.1 * g_i for g_i in g]",
+        "passed": 64,
+        "status": "completed",
+        "findings": [],
+        "accepted": true
+      },
+      {
+        "answer": "sum(b < 0 for b in (a - b for a in x for b in p))/len(x)/len(p)",
+        "passed": 0,
+        "status": "completed",
+        "findings": [],
+        "error": "ValueError",
+        "accepted": false
+      },
+      {
+        "answer": "[x[0], x[1], x[2]]",
+        "passed": 0,
+        "status": "completed",
+        "findings": [],
+        "error": "ValueError",
+        "accepted": false
+      }
+    ]
+  },
+  "gained": [
+    "largest absolute target",
+    "mean squared gradient",
+    "list of gradients multiplied by 0.1"
+  ],
+  "lost": [
+    "gradient range",
+    "sum of absolute errors",
+    "list of squared residuals",
+    "first three targets"
+  ]
+}

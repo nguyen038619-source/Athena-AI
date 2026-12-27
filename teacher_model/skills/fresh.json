@@ -1,0 +1,132 @@
+{
+  "tasks_passed": {
+    "base": 4,
+    "contrast": 8,
+    "coding": 6,
+    "selected": 9
+  },
+  "inputs_per_task": 4096,
+  "abstained": 3,
+  "rows": [
+    {
+      "title": "mean absolute target",
+      "chosen": "contrast",
+      "scores": {
+        "base": 286,
+        "contrast": 4096,
+        "coding": 4096,
+        "selected": 4096
+      }
+    },
+    {
+      "title": "minimum gradient",
+      "chosen": "base",
+      "scores": {
+        "base": 4096,
+        "contrast": 270,
+        "coding": 270,
+        "selected": 4096
+      }
+    },
+    {
+      "title": "prediction range",
+      "chosen": "contrast",
+      "scores": {
+        "base": 0,
+        "contrast": 4096,
+        "coding": 0,
+        "selected": 4096
+      }
+    },
+    {
+      "title": "sum of squared predictions",
+      "chosen": null,
+      "scores": {
+        "base": 0,
+        "contrast": 20,
+        "coding": 0,
+        "selected": 0
+      }
+    },
+    {
+      "title": "count of zero targets",
+      "chosen": "base",
+      "scores": {
+        "base": 4096,
+        "contrast": 4096,
+        "coding": 4096,
+        "selected": 4096
+      }
+    },
+    {
+      "title": "list of prediction minus target errors",
+      "chosen": null,
+      "scores": {
+        "base": 0,
+        "contrast": 12,
+        "coding": 0,
+        "selected": 0
+      }
+    },
+    {
+      "title": "list of gradients clipped to [-2,2]",
+      "chosen": "contrast",
+      "scores": {
+        "base": 0,
+        "contrast": 4096,
+        "coding": 4096,
+        "selected": 4096
+      }
+    },
+    {
+      "title": "fraction of positive gradients",
+      "chosen": "contrast",
+      "scores": {
+        "base": 0,
+        "contrast": 4096,
+        "coding": 4096,
+        "selected": 4096
+      }
+    },
+    {
+      "title": "last three predictions",
+      "chosen": "base",
+      "scores": {
+        "base": 4096,
+        "contrast": 4096,
+        "coding": 4096,
+        "selected": 4096
+      }
+    },
+    {
+      "title": "largest absolute prediction",
+      "chosen": "contrast",
+      "scores": {
+        "base": 0,
+        "contrast": 4096,
+        "coding": 0,
+        "selected": 4096
+      }
+    },
+    {
+      "title": "sum of gradients times predictions elementwise (dot product)",
+      "chosen": null,
+      "scores": {
+        "base": 0,
+        "contrast": 30,
+        "coding": 30,
+        "selected": 0
+      }
+    },
+    {
+      "title": "number of predictions greater than target",
+      "chosen": "base",
+      "scores": {
+        "base": 4096,
+        "contrast": 4096,
+        "coding": 4096,
+        "selected": 4096
+      }
+    }
+  ]
+}

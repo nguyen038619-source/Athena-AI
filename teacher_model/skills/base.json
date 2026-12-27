@@ -1,0 +1,138 @@
+{
+  "accepted": 0,
+  "cases": 0,
+  "rows": [
+    {
+      "task": "mean prediction",
+      "answer": "```python\nsum(p) / len(p)\n```",
+      "passed": 0,
+      "status": "failed",
+      "findings": [
+        "PY.SYNTAX"
+      ],
+      "error": "SyntaxError",
+      "accepted": false
+    },
+    {
+      "task": "gradient range",
+      "answer": "```python\nmax(g) - min(g)\n```",
+      "passed": 0,
+      "status": "failed",
+      "findings": [
+        "PY.SYNTAX"
+      ],
+      "error": "SyntaxError",
+      "accepted": false
+    },
+    {
+      "task": "largest absolute target",
+      "answer": "```python\nmax(abs(x))\n```",
+      "passed": 0,
+      "status": "failed",
+      "findings": [
+        "PY.SYNTAX"
+      ],
+      "error": "SyntaxError",
+      "accepted": false
+    },
+    {
+      "task": "count of negative gradients",
+      "answer": "```python\nsum(1 for g in g if g < 0)\n```",
+      "passed": 0,
+      "status": "failed",
+      "findings": [
+        "PY.SYNTAX"
+      ],
+      "error": "SyntaxError",
+      "accepted": false
+    },
+    {
+      "task": "number of correct classifications",
+      "answer": "```python\nsum(1 for x, p in zip(x, p) if x == p)\n```",
+      "passed": 0,
+      "status": "failed",
+      "findings": [
+        "PY.SYNTAX"
+      ],
+      "error": "SyntaxError",
+      "accepted": false
+    },
+    {
+      "task": "mean squared gradient",
+      "answer": "```python\nsum(g) / len(g)\n```",
+      "passed": 0,
+      "status": "failed",
+      "findings": [
+        "PY.SYNTAX"
+      ],
+      "error": "SyntaxError",
+      "accepted": false
+    },
+    {
+      "task": "sum of absolute errors",
+      "answer": "```python\nsum(abs(t - p) for t, p in zip(x, p))\n```",
+      "passed": 0,
+      "status": "failed",
+      "findings": [
+        "PY.SYNTAX"
+      ],
+      "error": "SyntaxError",
+      "accepted": false
+    },
+    {
+      "task": "list of squared residuals",
+      "answer": "```python\n[(x - p) ** 2 for x, p in zip(x, p)]\n```",
+      "passed": 0,
+      "status": "failed",
+      "findings": [
+        "PY.SYNTAX"
+      ],
+      "error": "SyntaxError",
+      "accepted": false
+    },
+    {
+      "task": "sorted targets",
+      "answer": "```python\nsorted_targets = sorted(x)\n```",
+      "passed": 0,
+      "status": "failed",
+      "findings": [
+        "PY.SYNTAX"
+      ],
+      "error": "SyntaxError",
+      "accepted": false
+    },
+    {
+      "task": "list of gradients multiplied by 0.1",
+      "answer": "```python\n[0.1 * g for g in gradients]\n```",
+      "passed": 0,
+      "status": "failed",
+      "findings": [
+        "PY.SYNTAX"
+      ],
+      "error": "SyntaxError",
+      "accepted": false
+    },
+    {
+      "task": "fraction of negative predictions",
+      "answer": "```python\nsum(p < 0 for p in predictions) / len(predictions)\n```",
+      "passed": 0,
+      "status": "failed",
+      "findings": [
+        "PY.SYNTAX"
+      ],
+      "error": "SyntaxError",
+      "accepted": false
+    },
+    {
+      "task": "first three targets",
+      "answer": "```python\nx[:3]\n```",
+      "passed": 0,
+      "status": "failed",
+      "findings": [
+        "PY.SYNTAX"
+      ],
+      "error": "SyntaxError",
+      "accepted": false
+    }
+  ]
+}

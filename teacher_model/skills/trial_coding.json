@@ -1,0 +1,14 @@
+[
+  "sum(abs(a) for a in x)/len(x)",
+  "min([abs(a) for a in g])",
+  "```python\nmax(abs(b) for b in (a - c for a in predictions for c in [sum(predictions)/len(predictions)]))\n```",
+  "sum(b * b for b in predictions)",
+  "sum(a == 0 for a in x)",
+  "```python\n[p - t for p in predictions for t in targets]\n```",
+  "```python\n[max(-2,min(2,a)) for a in g]\n```",
+  "sum(a>0 for a in g)/len(g)",
+  "```python\np[-3:]\n```",
+  "max(abs(b) for b in predictions)",
+  "sum(a * b for a,b in zip(p,x))",
+  "sum(b>a for a,b in zip(x,p))"
+]

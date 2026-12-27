@@ -1,0 +1,9 @@
+{
+  "train": 1728,
+  "validation": 576,
+  "parameters": 122081,
+  "syntax": 360,
+  "static_rules": 576,
+  "network": 576,
+  "use_network": false
+}

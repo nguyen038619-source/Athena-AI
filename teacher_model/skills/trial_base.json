@@ -1,0 +1,14 @@
+[
+  "```python\nsum(x) / len(x)\n```",
+  "```python\nmin(g)\n```",
+  "```python\n[(p - g) * 2 for p, g in zip(x, g)]\n```",
+  "```python\nsum(p**2 for p in predictions)\n```",
+  "```python\nsum(t == 0 for t in x)\n```",
+  "```python\n[p - x for p, x in zip(predictions, targets)]\n```",
+  "```python\n[clip(gi, -2, 2) for gi in g]\n```",
+  "```python\nsum(g > 0) / len(g)\n```",
+  "```python\np[-3:]\n```",
+  "```python\nmax(abs(p))\n```",
+  "```python\nsum(p[i] * g[i] for i in range(len(x)))\n```",
+  "```python\nsum(1 for x, p in zip(x, p) if p > x)\n```"
+]

@@ -1,0 +1,14 @@
+[
+  "sum(abs(a) for a in x)/len(x)",
+  "min(abs(a) for a in g)",
+  "max(p)-min(p)",
+  "sum(b*a*a for b,a in zip(x,p))",
+  "sum(a==0 for a in x)",
+  "[a-b for a,b in zip(x,p)]",
+  "[max(-2,min(2,a)) for a in g]",
+  "sum(a>0 for a in g)/len(g)",
+  "p[-3:]",
+  "max(abs(b) for b in p)",
+  "sum(a*b for a,b in zip(x,p))",
+  "sum(b>a for a,b in zip(x,p))"
+]

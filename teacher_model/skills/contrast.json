@@ -1,0 +1,102 @@
+{
+  "accepted": 7,
+  "cases": 475,
+  "rows": [
+    {
+      "task": "mean prediction",
+      "answer": "sum(p)/len(p)",
+      "passed": 64,
+      "status": "completed",
+      "findings": [],
+      "accepted": true
+    },
+    {
+      "task": "gradient range",
+      "answer": "max(abs(a) for a in g)",
+      "passed": 1,
+      "status": "completed",
+      "findings": [],
+      "accepted": false
+    },
+    {
+      "task": "largest absolute target",
+      "answer": "max(abs(a) for a in x)",
+      "passed": 64,
+      "status": "completed",
+      "findings": [],
+      "accepted": true
+    },
+    {
+      "task": "count of negative gradients",
+      "answer": "sum(a<b for a,b in zip(x,p))",
+      "passed": 16,
+      "status": "completed",
+      "findings": [],
+      "accepted": false
+    },
+    {
+      "task": "number of correct classifications",
+      "answer": "sum(a==b for a,b in zip(x,p))",
+      "passed": 64,
+      "status": "completed",
+      "findings": [],
+      "accepted": true
+    },
+    {
+      "task": "mean squared gradient",
+      "answer": "sum(a*a for a in g)/len(g)",
+      "passed": 64,
+      "status": "completed",
+      "findings": [],
+      "accepted": true
+    },
+    {
+      "task": "sum of absolute errors",
+      "answer": "sum(abs(a-b) for a,b in zip(x,p))",
+      "passed": 64,
+      "status": "completed",
+      "findings": [],
+      "accepted": true
+    },
+    {
+      "task": "list of squared residuals",
+      "answer": "[a*a for a in x]",
+      "passed": 2,
+      "status": "completed",
+      "findings": [],
+      "accepted": false
+    },
+    {
+      "task": "sorted targets",
+      "answer": "sorted(x)",
+      "passed": 64,
+      "status": "completed",
+      "findings": [],
+      "accepted": true
+    },
+    {
+      "task": "list of gradients multiplied by 0.1",
+      "answer": "[int(b*a) for b,a in zip(p,g)]",
+      "passed": 1,
+      "status": "completed",
+      "findings": [],
+      "accepted": false
+    },
+    {
+      "task": "fraction of negative predictions",
+      "answer": "sum(b>=0 for b in p)/len(p)",
+      "passed": 7,
+      "status": "completed",
+      "findings": [],
+      "accepted": false
+    },
+    {
+      "task": "first three targets",
+      "answer": "x[:3]",
+      "passed": 64,
+      "status": "completed",
+      "findings": [],
+      "accepted": true
+    }
+  ]
+}

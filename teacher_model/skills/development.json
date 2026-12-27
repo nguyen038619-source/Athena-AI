@@ -1,0 +1,132 @@
+{
+  "tasks_passed": {
+    "base": 7,
+    "contrast": 7,
+    "coding": 6,
+    "selected": 11
+  },
+  "inputs_per_task": 4096,
+  "abstained": 1,
+  "rows": [
+    {
+      "title": "mean prediction",
+      "chosen": "base",
+      "scores": {
+        "base": 4096,
+        "contrast": 4096,
+        "coding": 4096,
+        "selected": 4096
+      }
+    },
+    {
+      "title": "gradient range",
+      "chosen": "base",
+      "scores": {
+        "base": 4096,
+        "contrast": 67,
+        "coding": 67,
+        "selected": 4096
+      }
+    },
+    {
+      "title": "largest absolute target",
+      "chosen": "contrast",
+      "scores": {
+        "base": 0,
+        "contrast": 4096,
+        "coding": 4096,
+        "selected": 4096
+      }
+    },
+    {
+      "title": "count of negative gradients",
+      "chosen": "base",
+      "scores": {
+        "base": 4096,
+        "contrast": 979,
+        "coding": 4096,
+        "selected": 4096
+      }
+    },
+    {
+      "title": "number of correct classifications",
+      "chosen": "base",
+      "scores": {
+        "base": 4096,
+        "contrast": 4096,
+        "coding": 4096,
+        "selected": 4096
+      }
+    },
+    {
+      "title": "mean squared gradient",
+      "chosen": "contrast",
+      "scores": {
+        "base": 13,
+        "contrast": 4096,
+        "coding": 4096,
+        "selected": 4096
+      }
+    },
+    {
+      "title": "sum of absolute errors",
+      "chosen": "base",
+      "scores": {
+        "base": 4096,
+        "contrast": 4096,
+        "coding": 0,
+        "selected": 4096
+      }
+    },
+    {
+      "title": "list of squared residuals",
+      "chosen": "base",
+      "scores": {
+        "base": 4096,
+        "contrast": 17,
+        "coding": 0,
+        "selected": 4096
+      }
+    },
+    {
+      "title": "sorted targets",
+      "chosen": "contrast",
+      "scores": {
+        "base": 0,
+        "contrast": 4096,
+        "coding": 0,
+        "selected": 4096
+      }
+    },
+    {
+      "title": "list of gradients multiplied by 0.1",
+      "chosen": "coding",
+      "scores": {
+        "base": 0,
+        "contrast": 5,
+        "coding": 4096,
+        "selected": 4096
+      }
+    },
+    {
+      "title": "fraction of negative predictions",
+      "chosen": null,
+      "scores": {
+        "base": 0,
+        "contrast": 576,
+        "coding": 0,
+        "selected": 0
+      }
+    },
+    {
+      "title": "first three targets",
+      "chosen": "base",
+      "scores": {
+        "base": 4096,
+        "contrast": 4096,
+        "coding": 0,
+        "selected": 4096
+      }
+    }
+  ]
+}
