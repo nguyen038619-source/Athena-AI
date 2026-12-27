@@ -12,6 +12,7 @@ import shutil
 import time
 from .contracts import read, digest, fingerprint
 from .storage import atomic
+from .model_artifacts import validate_adapter
 
 
 def environment():
@@ -46,6 +47,7 @@ class FixtureStudent:
         if adapter:
             saved = read(Path(adapter)/"adapter.json")
             if saved["alphabet"] != self.alphabet: raise ValueError("TOKENIZER_MISMATCH")
+            validate_adapter(adapter, {"rank": len(saved["b"])}, "fixture", alphabet=self.alphabet)
             self.a, self.b = saved["a"], saved["b"]
         self.rank = len(self.b)
 
@@ -88,6 +90,9 @@ class FixtureStudent:
 
 
 def peft_model(base, hp, seed, memory_bytes, adapter=None, training=False):
+    if adapter:
+        if training: validate_adapter(adapter, hp, "local_peft")
+        elif not (Path(adapter)/"adapter_model.safetensors").is_file(): raise ValueError("SAFE_ADAPTER_REQUIRED")
     import torch
     from transformers import AutoModelForCausalLM, AutoTokenizer
     from peft import LoraConfig, get_peft_model, PeftModel
@@ -100,14 +105,28 @@ def peft_model(base, hp, seed, memory_bytes, adapter=None, training=False):
         torch.cuda.set_per_process_memory_fraction(min(1.0, memory_bytes/torch.cuda.get_device_properties(0).total_memory))
     model = AutoModelForCausalLM.from_pretrained(base, local_files_only=True, trust_remote_code=False,
                                                use_safetensors=True, torch_dtype=dtype).to(hp["device"])
-    if adapter: model = PeftModel.from_pretrained(model, adapter, is_trainable=False, local_files_only=True)
+    if adapter: model = PeftModel.from_pretrained(model, adapter, is_trainable=training, local_files_only=True)
     elif training:
         # Keep adapters in fp32 for stable unscaled AdamW updates on fp16 bases.
         model = get_peft_model(model, LoraConfig(r=hp["rank"], lora_alpha=hp["rank"]*2,
                          target_modules=hp["target_modules"], lora_dropout=0.0, bias="none", task_type="CAUSAL_LM"))
+    if training:
         for parameter in model.parameters():
             if parameter.requires_grad: parameter.data = parameter.data.float()
     return model, tokenizer
+
+
+def starting_adapter(job, *, training=False):
+    adapter = job.get("starting_adapter")
+    if not adapter: return None
+    expected = job.get("starting_adapter_fingerprint")
+    if not isinstance(expected, str) or not expected: raise ValueError("STARTING_ADAPTER_FINGERPRINT_REQUIRED")
+    if fingerprint(adapter) != expected: raise ValueError("STARTING_ADAPTER_CHANGED")
+    if training:
+        cfg = job["config"]
+        alphabet = read(Path(job["base"])/"fixture.json").get("alphabet") if cfg["mode"] == "fixture" else None
+        validate_adapter(adapter, cfg["hyperparameters"], "fixture" if cfg["mode"] == "fixture" else "local_peft", alphabet=alphabet)
+    return adapter
 
 
 def train(job, emit, boundary):
@@ -116,6 +135,12 @@ def train(job, emit, boundary):
     train_rows = [r for r in records if r["split"] == "train"]
     val_rows = [r for r in records if r["split"] == "validation"]
     out = Path(job["adapter"])
+    parent = starting_adapter(job, training=True)
+    if parent and (out.parent.resolve().is_relative_to(Path(parent).resolve()) or Path(parent).resolve().is_relative_to(out.parent.resolve())):
+        raise ValueError("CANDIDATE_OVERWRITES_PARENT")
+    if out.parent.resolve().is_relative_to(Path(job["base"]).resolve()) or Path(job["base"]).resolve().is_relative_to(out.parent.resolve()):
+        raise ValueError("CANDIDATE_OVERWRITES_BASE")
+    if fingerprint(job["base"]) != job["base_fingerprint"]: raise ValueError("BASE_CHANGED")
     started = time.monotonic(); tokens = 0
     previous = None
     def save_step(step, save):
@@ -126,7 +151,7 @@ def train(job, emit, boundary):
         if previous is not None: shutil.rmtree(previous)
         previous = step_dir
     if cfg["mode"] == "fixture":
-        student = FixtureStudent(job["base"], hp["rank"], cfg["seed"])
+        student = FixtureStudent(job["base"], hp["rank"], cfg["seed"], parent)
         before = digest([student.a, student.b])
         emit("student_loaded", {"trainable_parameters": sum(map(len, student.a))+sum(map(len, student.b)),
                                 "total_parameters": len(student.alphabet)**2+sum(map(len, student.a))+sum(map(len, student.b)),
@@ -145,7 +170,7 @@ def train(job, emit, boundary):
         changed = before != digest([student.a, student.b])
     else:
         import torch
-        model, tokenizer = peft_model(job["base"], hp, cfg["seed"], cfg["budget"]["max_memory_bytes"], training=True)
+        model, tokenizer = peft_model(job["base"], hp, cfg["seed"], cfg["budget"]["max_memory_bytes"], adapter=parent, training=True)
         parameters = [p for p in model.parameters() if p.requires_grad]
         if not parameters: raise ValueError("NO_TRAINABLE_PARAMETERS")
         before = [p.detach().cpu().clone() for p in parameters]
@@ -182,6 +207,8 @@ def train(job, emit, boundary):
         changed = any(not torch.equal(a, b.detach().cpu()) for a, b in zip(before, parameters))
     if not boundary(): return None
     if not changed: raise ValueError("PARAMETERS_UNCHANGED")
+    if fingerprint(job["base"]) != job["base_fingerprint"]: raise ValueError("BASE_CHANGED")
+    starting_adapter(job, training=True)
     # The final alias is copied only after a complete safe checkpoint exists.
     # Cancellation during this copy leaves last_good.json and its adapter intact.
     shutil.copytree(previous, out)
@@ -190,16 +217,20 @@ def train(job, emit, boundary):
                 "elapsed_seconds": time.monotonic()-started, "seed": cfg["seed"], "fixture": cfg["mode"] == "fixture",
                 "dependencies": environment()["dependencies"], "hyperparameters": hp,
                 "adapter_fingerprint": fingerprint(out), "decoding": {"do_sample": False, "max_new_tokens": 128}}
+    if parent:
+        manifest.update(starting_adapter_fingerprint=job["starting_adapter_fingerprint"],
+                        lineage=list(job.get("lineage", [cfg["model_id"]])))
     atomic(out.parent/"checkpoint_manifest.json", manifest)
     return manifest
 
 
 def generator(job):
     cfg = job["config"]; hp = cfg["hyperparameters"]
+    adapter = job.get("load_adapter") or starting_adapter(job)
     if cfg["mode"] == "fixture":
-        return FixtureStudent(job["base"], hp["rank"], cfg["seed"], job.get("load_adapter")).generate
+        return FixtureStudent(job["base"], hp["rank"], cfg["seed"], adapter).generate
     import torch
-    model, tokenizer = peft_model(job["base"], hp, cfg["seed"], cfg["budget"]["max_memory_bytes"], adapter=job.get("load_adapter"))
+    model, tokenizer = peft_model(job["base"], hp, cfg["seed"], cfg["budget"]["max_memory_bytes"], adapter=adapter)
     model.eval()
     def generate(prompt, max_new_tokens=128):
         inputs = tokenizer(prompt+"\n", return_tensors="pt", truncation=True, max_length=hp["sequence_length"]).to(hp["device"])
