@@ -52,8 +52,7 @@ class LabCase(unittest.TestCase):
         original = self.lab.store.model("fixture-student")["fingerprint"]
         atomic(self.root/"models/fixture-student/fixture.json", {"changed": True})
         self.assertEqual(self.lab.store.model("fixture-student")["fingerprint"], original)
-        run = self.create()
-        with self.assertRaisesRegex(ValueError, "BASE_CHANGED"): self.lab.preflight(run["run_id"])
+        with self.assertRaisesRegex(ValueError, "BASE_CHANGED"): self.create()
 
     def test_data_separation(self):
         data = read(self.root/"data/owned.json")

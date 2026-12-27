@@ -1,62 +1,61 @@
 # ATHENA current handoff
 
-Updated: 2026-12-26 (Asia/Saigon). Read this before resuming work.
+Updated: 2026-12-27 (Asia/Saigon). Read this before resuming work.
 
-## Immediate goal
+## Architecture and owner priorities
 
-The owner's revised README is now the architecture reference: ATHENA is a
-separate AI engineering controller training a coding student, with external
-GitHub research and independent engineering branches, plus distinct student and
-controller learning loops. Read `docs/architecture/RECONCILIATION.md` first.
-The coordinator completed its solo existing-code audit/fix gate before assigning
-missing work. Three worker branches will have disjoint ownership; the coordinator
-owns shared supervisor/UI/gateway integration, review and verification. Another
-chat handles cloud setup; do not duplicate it or assume GPU availability.
+README.md is the revised architecture reference: a separate ATHENA AI-engineering
+controller trains a coding student; external source research and independent
+engineering are complementary branches; student optimization and controller
+experience/weight training are separate learning loops. Read CLAUDE.md and
+`docs/architecture/RECONCILIATION.md` for the audit, ownership and exact status.
+Preserve the native UI and existing statistical mathematics. Another chat handles
+cloud setup; do not duplicate that setup or assume a cloud coding host has a GPU.
+The hackathon goal remains a saved real coding-model candidate, model card and
+measured before/after evaluation, not invented improvement claims.
 
-## Implemented and verified
+## Audit and parallel delivery
 
-- Existing C++20/RmlUi desktop, CLI, gateway and KeyForge remain intact.
-- Training Lab connects the native UI to authenticated gateway routes and a
-  Python supervisor, with bounded plans, approval, events, pause/stop, artifacts
-  and report export. Read `DEMO_RUNBOOK.md`, `TRAINING_LAB_ARCHITECTURE.md`,
-  `TRAINING_LAB_PC_SETUP.md`, `EXPERIMENT_PROTOCOL.md` and
-  `training_lab/docs/IMPLEMENTATION_STATUS.md` for exact scope.
-- Verified in the Training Lab chat: native build and UI integration; nine CTest
-  suites; 33 lab tests after the architecture audit; 47 knowledge tests; 73 CodeJudge tests. A labeled CPU
-  character fixture performed eight optimizer steps and a clean adapter reload.
-  This is not a trained pretrained coding model or a coding benchmark.
-- Impression/Skill Gap are existing statistical engines under
-  `backend/knowledge_base`; their algorithms must be preserved. The other
-  implementation chat reported 540 synthetic statistical runs. NNM is pending.
+The coordinator audited/fixed existing code alone before contacting workers.
+Solo fixes covered objective propagation, complete paired comparisons, pinned
+evaluation input, inconclusive promotion, immutable history, role availability,
+correctness-first benchmarking and durable export cleanup. Solo checks passed.
+Three isolated worker branches then delivered research contracts/selection,
+lab-owned knowledge feedback and immutable promoted-adapter continuation. They
+were reviewed/cherry-picked; coordinator owns shared supervisor/UI/API/CLI wiring.
 
-## Blockers and next actions
+Current integration branch: `coord/architecture-reconciliation`. Worker commits
+integrated as `b5c3941`, `b5e4c9d`, `a1956bb`, `22155c6`; solo audit `78174f1`.
+Final coordinator integration is local until explicitly published. Main's prior
+published handoff commit is `5029878`; do not assume cloud already has this work.
 
-- The solo audit fixes complete evaluation pairing, snapshot pinning, conclusive
-  promotion, objective propagation, role availability and durable immutable history.
-  The two research branches, feedback integration and promoted-student continuation
-  are assigned as missing work; they are not yet complete.
-- Real pretrained coding-model training, CUDA/Windows compatibility, local
-  teacher proposal quality and Docker-isolated evaluation are unverified here.
-  No improved coding-model checkpoint is available from this work yet.
-- Use an authorized local/cloud student checkpoint, reviewed licensed and
-  independently verified training data, and a verified isolated runner. Approve
-  the exact bounded plan before training. Save loadable artifacts and measure
-  held-out development performance; report regressions and null results honestly.
-- Do not fabricate metrics, substitute static analysis for passing tests,
-  auto-promote a candidate, overwrite base weights or silently buy cloud compute.
+## Verified and limited scope
 
-## Standing preferences and continuity
+- Native build; 86 integrated lab tests; existing 73 CodeJudge, 47 knowledge and
+  four vault tests passed. All nine CTest suites and final native UI/API checks
+  passed; exact scope is logged in the reconciliation.
+- A tiny CPU character fixture actually updates/reloads adapters and can continue
+  from an explicitly promoted parent. This is not pretrained coding-model training.
+- Research genuinely schedules Branch B's initial callback before acquiring
+  approved sources for A. Demo candidates are owned operator-provided fixtures;
+  live GitHub acquisition and blind model independence are not claimed.
+- Forecasts precede evaluation and actual report contracts update separate
+  student/checkpoint profiles and impressions. Controller experiences remain
+  review-only, training_eligible=false; no automatic controller weight update.
+- Real controller inference, pretrained-student PEFT/CUDA, independent Docker
+  execution, matched training controls, sealed final tests and coding improvement
+  remain unverified or pending. Read README's status table and the demo runbook.
 
-- Preserve the existing UI and the other chat's work. No heavyweight local model
-  downloads, dependency installs or training on this laptop without agreement.
-- Keep prompt/reference files in their original locations. Never archive hidden
-  reasoning, credentials or `.env` contents. Conversation attachments stay references.
-- Maintain this compact vault daily and after substantive work. Private daily
-  transcripts/progress and monthly archives remain Git-ignored; this sanitized
-  handoff can travel with the repository. Do not assume another agent has this
-  chat's full context. Read `CLAUDE.md` and the vault guide on session start.
-- Project code and sanitized vault documentation were committed and pushed to
-  `origin/main` as `dc5db18`; the cloud chat can pull that revision. Private raw
-  transcripts and work records remain local and Git-ignored.
-- Daily vault maintenance is scheduled at 23:00 local time on this device.
-  It needs the app/computer available; it is not a cloud synchronization job.
+## Standing constraints and next steps
+
+Review the verified coordinator branch and use an explicitly
+approved compute/model/data/plan for a real experiment. No paid compute, large
+laptop downloads/training, base overwrite, evaluator manipulation, fictional
+metrics, automatic promotion or third-party pushes. Keep source prompt files in
+Downloads; attached files are references, not copied into the project.
+
+Maintain this one rolling handoff plus compressed daily chat/work files. Raw
+transcripts/progress/archives are Git-ignored and private; no hidden reasoning,
+credentials, tool dumps or attachment bytes. Daily maintenance is scheduled at
+23:00 on this device and requires the app/host available. It is not automatic
+cloud memory transfer; other agents must read the checked-in handoff.

@@ -91,7 +91,7 @@ int main(int argc, char **argv) {
     auto *cfg = group("config");
     auto *lab = group("lab");
     for (const auto &name : {"status", "list", "models", "register", "create", "inspect", "start", "preflight",
-                             "events", "approve", "pause", "resume", "cancel", "reject", "propose", "promote", "report", "comparison", "evidence"}) {
+                             "events", "approve", "pause", "resume", "cancel", "reject", "propose", "promote", "report", "comparison", "evidence", "research", "feedback"}) {
         auto *item = leaf(lab, name, std::string("lab-")+name, "Training Lab via the authenticated gateway");
         std::string command = name;
         if (command == "register" || command == "create") item->add_option("--config", lab_config)->required();
@@ -263,7 +263,7 @@ int main(int argc, char **argv) {
                 path += "/"+opts.id;
                 if (command != "inspect") path += "/"+command;
                 if (command == "events") path += "/"+std::to_string(lab_after);
-                if (command != "inspect" && command != "events" && command != "report" && command != "comparison" && command != "evidence")
+                if (command != "inspect" && command != "events" && command != "report" && command != "comparison" && command != "evidence" && command != "research" && command != "feedback")
                     method = "POST";
                 if (command == "approve") body = {{"plan_id", lab_plan_id}, {"plan_hash", lab_plan_hash}};
             }

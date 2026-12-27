@@ -1,12 +1,12 @@
 # Architecture reconciliation and coordination
 
 Reference: the owner-supplied revised ATHENA README and change-of-plan directive,
-read from Downloads on 2026-12-26. The instruction file stays outside the repo.
+read from Downloads on 2026-12-27. The instruction file stays outside the repo.
 The new architecture is the target; inspected implementation determines status.
 
 ## Solo audit before delegation
 
-No agent is assigned work until the coordinator's existing-code corrections and
+No agent was assigned work until the coordinator's existing-code corrections and
 focused verification pass. Preserve the native UI, statistical policies,
 CodeJudge contracts, immutable bases and fail-closed execution boundary.
 
@@ -26,7 +26,7 @@ CodeJudge contracts, immutable bases and fail-closed execution boundary.
 ## Integration and branch ownership
 
 Coordinator owns README/status, shared supervisor integration, UI/gateway/CLI,
-acceptance tests and final review. Three isolated worker branches will be based
+acceptance tests and final review. Three isolated worker branches were based
 on the verified solo-audit commit. Workers must read README, CLAUDE.md and the
 rolling vault handoff. No shared checkpoint or generated run directory is writable
 by multiple workers. GPU/model downloads, paid compute and real training require
@@ -50,8 +50,9 @@ promotion; made event/model tables immutable; carried the user objective into
 the proposal; normalized the controller role alias; corrected hardcoded
 controller availability and missing-ledger handling; closed read-only ledger
 connections; and enforced correctness evidence before runner benchmarks.
-Unsupported promoted-student continuation now returns an explicit error rather
-than consuming a malformed registry entry; that missing feature is delegated.
+At the solo gate, unsupported promoted-student continuation returned an explicit
+error instead of consuming a malformed registry entry. The runtime worker then
+implemented validated promoted-adapter continuation without mutating its parent.
 
 Actual verification after corrections: native CMake build passed; 33 lab
 tests passed; 73 existing CodeJudge tests passed; 47 existing knowledge tests
@@ -62,3 +63,44 @@ before any worker was contacted.
 The documented owned fixture commands were run: eight actual CPU optimizer
 steps, 320 answer tokens, nonzero parameter change and clean reload. Independent
 evaluation was not run for that fixture smoke; no pretrained/GPU result claimed.
+
+## Worker delivery and coordinator integration
+
+| Worker / branch | Owned files | Reviewed commits | Verification |
+|---|---|---|---|
+| Research / `work/research-candidates` | `training_lab/research/`, focused tests, branch API doc | `139aca7`, `0df4fc5` (integrated `b5c3941`, `b5e4c9d`) | 26 CPU contract/selection tests |
+| Evidence / `work/evidence-feedback` | `training_lab/feedback.py`, focused tests, feedback doc | `55a1804` (integrated `a1956bb`) | 13 forecast/report/replay tests |
+| Runtime / `work/student-runtime` | `model_artifacts.py`, `runtime.py`, focused tests, model doc | `79953c7` (integrated `22155c6`) | 9 focused plus 3 existing CPU fixture checks |
+
+The coordinator reviewed and cherry-picked only disjoint owned files. Shared
+supervisor/API/CLI/UI integration stays on `coord/architecture-reconciliation`.
+No worker wrote to another worktree's checkpoints, changed existing statistical
+policies, downloaded models, ran GPU training, pushed remotely or deployed.
+
+Connected flow: approved objective and immutable model metadata -> baseline
+forecast/evaluation -> lab-owned development evidence -> optional research
+(snapshot and budget pinned; Branch B initial proposal before Branch A sources)
+-> structured approved intervention -> actual adapter update/reload -> candidate
+forecast/evaluation -> paired comparison -> review-only controller experience.
+An explicitly promoted adapter can seed a new bounded student intervention.
+Controller experience remains `training_eligible=false`; controller fine tuning
+is still a separate unavailable workflow, not an implicit ledger side effect.
+
+Both research branches use real callbacks and provenance validation. The provided
+small demo uses owned operator proposals, not two live model research agents.
+Software candidates can receive the same isolated CodeJudge development problem;
+unsupported timing/memory metrics remain unavailable. Training strategies stay
+uncertain without actual matched checkpoint results. A missing external crawler
+is reported rather than replaced by invented GitHub findings.
+
+Final integrated CPU suite: 86 tests passed, including a real tiny adapter
+update/reload with explicitly mocked judge reports, actual knowledge-ledger
+forecast/ingest/replay, and supervisor-level promotion/next-version resolution.
+That test verifies orchestration, not independent program execution or coding
+improvement. Existing 73 CodeJudge, 47 knowledge and four vault tests passed;
+the updated native targets built successfully. Final regression after shared
+integration: all nine CTest suites passed (11.21 seconds), and the full native
+desktop/gateway test passed, including the new research/feedback empty-state
+bindings and preserved credential, event, report and stop controls. Approval review was temporarily unavailable due to an
+account usage limit; after the stated reset, the integrated suite was authorized
+and passed. No approval check was bypassed.

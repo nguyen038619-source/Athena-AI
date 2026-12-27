@@ -30,6 +30,7 @@ class Supervisor:
         self.gate = threading.RLock()
         self.active = None
         self.threads = {}
+        self._feedback = None
         # A dead process cannot safely resume an optimizer. Retain last-good artifacts.
         for run in self.store.list():
             if run["state"] not in TERMINAL | {"CREATED", "AWAITING_APPROVAL", "PROPOSAL"}:
@@ -57,16 +58,61 @@ class Supervisor:
                 "teacher": "registered" if controllers else "not_available",
                 "controller": {"status": "registered" if controllers else "not_available", "model_ids": controllers,
                                "fine_tuning": "unavailable", "weight_updates_require_separate_approval": True},
-                "crawler": "not_available", "research_branches": "not_available", "knowledge_feedback": "not_available",
+                "crawler": "not_available", "research_branches": "optional_approved_research", "knowledge_feedback": "lab_owned_ledger",
                 "knowledge": "configured" if self.knowledge.ledger else "not_available",
                 "modes": ["scaffold", "fixture", "local_peft"], "pause": "between_optimizer_steps_only"}
 
+    def _feedback_bridge(self):
+        if self._feedback is None:
+            from .feedback import FeedbackBridge
+            self._feedback = FeedbackBridge(self.store.root)
+        return self._feedback
+
+    def _evaluation(self, run):
+        value = read(beneath(self.evaluation_root, run["manifest"]["config"]["evaluation"]))
+        if digest(value) != run["manifest"]["data"]["evaluation_hash"]: raise ValueError("EVALUATION_CHANGED")
+        return value
+
+    def _feedback_before(self, run_id, branch, checkpoint_id):
+        run = self.store.get(run_id); cfg = run["manifest"]["config"]
+        ticket = self._feedback_bridge().precommit(run_id=run_id, branch=branch, model_id=cfg["model_id"],
+                    checkpoint_id=checkpoint_id, role="student", tasks=self._evaluation(run)["tasks"],
+                    mode="synthetic" if run["fixture"] else "empirical")
+        feedback = dict(run.get("feedback", {})); feedback[branch] = {"ticket_id": ticket["ticket_id"], "status": "forecast_committed"}
+        self.store.update(run_id, "forecast_committed", {"branch": branch, "ticket_id": ticket["ticket_id"]}, feedback=feedback)
+
+    def _feedback_after(self, run_id, branch, result):
+        run = self.store.get(run_id); feedback = dict(run.get("feedback", {}))
+        if run["fixture"] and any("report" not in t for t in result.get("tasks", [])):
+            context = {"status": "not_available", "reason": "FIXTURE_PROTOCOL_MOCK_HAS_NO_JUDGE_REPORT"}
+        else:
+            self._feedback_bridge().ingest(feedback[branch]["ticket_id"], result, isolation=result.get("isolation"))
+            context = self._feedback_bridge().context(feedback[branch]["ticket_id"])
+            context = dict(context, status="available")
+        feedback[branch].update(context)
+        atomic(self.store.path(run_id, "feedback/"+branch+".json"), feedback[branch])
+        self.store.update(run_id, "knowledge_observations_recorded", {"branch": branch, "status": context["status"]},
+                          feedback=feedback, artifacts=["feedback/"+branch+".json"])
+
+    def _evidence_ids(self, run):
+        ids = ["dataset_snapshot", "baseline_summary"]
+        if run.get("feedback", {}).get("baseline", {}).get("status") == "available": ids.append("development_profile")
+        if run.get("research"): ids.append("research_selection")
+        return ids
+
     def create(self, body):
         cfg = config(body)
-        model = self.store.model(cfg["model_id"])
-        if model.get("kind") == "candidate" or "checkpoint" in model:
-            raise ValueError("PROMOTED_STUDENT_CONTINUATION_UNAVAILABLE")
-        if model.get("role") != "student": raise ValueError("STUDENT_MODEL_REQUIRED")
+        from .model_artifacts import inspect_model, resolve_student
+        resolved = resolve_student(self.store, cfg["model_id"], self.model_root, state_root=self.store.root)
+        if resolved["hyperparameters"]:
+            hp = dict(resolved["hyperparameters"], steps=cfg["hyperparameters"]["steps"])
+            hp.update(body.get("hyperparameters", {}))
+            for key in ("rank", "target_modules", "sequence_length"):
+                if hp[key] != resolved["hyperparameters"][key]: raise ValueError("CONTINUATION_CONFIGURATION_MISMATCH")
+            cfg = config(dict(body, hyperparameters=hp))
+        model = dict(resolved["base_record"], model_id=cfg["model_id"], kind=resolved["model_record"].get("kind", "base"),
+                     starting_adapter=resolved["starting_adapter"], starting_adapter_fingerprint=resolved["starting_adapter_fingerprint"],
+                     lineage=resolved["lineage"], original_base_id=resolved["base_model_id"])
         if cfg["mode"] != "scaffold" and model["backend"] != cfg["mode"]: raise ValueError("BACKEND_MODE_MISMATCH")
         dataset = beneath(self.data_root, cfg["dataset"])
         evaluation = beneath(self.evaluation_root, cfg["evaluation"])
@@ -78,11 +124,21 @@ class Supervisor:
             if teacher["path"] == model["path"]: raise ValueError("TEACHER_MUST_BE_SEPARATE")
             teacher = dict(teacher, status="registered", direction="local_teacher")
         if data["evaluation_count"]*2 > cfg["budget"]["max_samples"]: raise ValueError("SAMPLE_BUDGET_EXCEEDED")
+        research = None
+        if cfg.get("research"):
+            from .research_integration import validate_input
+            research_input = read(beneath(self.data_root, cfg["research"]))
+            validate_input(research_input, cfg)
+            research = {"hash": digest(research_input), "acquisition": "approved_local_sources_only"}
         manifest = {"schema_version": VERSION, "run_id": "run_"+uuid.uuid4().hex, "created_at": now(),
                     "config": cfg, "model": model, "data": data, "teacher": teacher,
                     "limitations": ["Finite tasks do not establish generalization.", "No conventional matched control or retention benchmark has run.",
                                     "License and verification declarations require operator review; heuristic secret scanning is incomplete."]}
+        if research: manifest["research"] = research
         run = self.store.create(manifest)
+        atomic(self.store.path(run["run_id"], "student_metadata.json"),
+               inspect_model(resolved["base_path"], expected_fingerprint=resolved["base_fingerprint"]))
+        if research: atomic(self.store.path(run["run_id"], "research/input.json"), research_input)
         for split in ("train", "validation"):
             atomic(self.store.path(run["run_id"], "datasets/"+split+"_manifest.json"),
                    {"snapshot_hash": data["hash"], "records": [r for r in records["records"] if r["split"] == split]})
@@ -90,13 +146,18 @@ class Supervisor:
         return run
 
     def _job(self, run, operation, **extra):
+        from .model_artifacts import resolve_student
         cfg = dict(run["manifest"]["config"])
         if operation == "train" and run["approval"]:
             cfg["hyperparameters"] = run["plan"]["hyperparameters"]
         run_id = run["run_id"]
         folder = self.store.path(run_id, "jobs/"+uuid.uuid4().hex)
         folder.mkdir(parents=True)
-        return dict(operation=operation, config=cfg, base=str(beneath(self.model_root, run["manifest"]["model"]["path"])),
+        resolved = resolve_student(self.store, cfg["model_id"], self.model_root, state_root=self.store.root)
+        if resolved["starting_adapter_fingerprint"] != run["manifest"]["model"].get("starting_adapter_fingerprint"):
+            raise ValueError("STARTING_ADAPTER_CHANGED")
+        return dict(operation=operation, config=cfg, base=resolved["base_path"],
+                    starting_adapter=resolved["starting_adapter"], starting_adapter_fingerprint=resolved["starting_adapter_fingerprint"], lineage=resolved["lineage"],
                     base_fingerprint=run["manifest"]["model"]["fingerprint"], dataset_hash=run["manifest"]["data"]["hash"],
                     evaluation_hash=run["manifest"]["data"]["evaluation_hash"],
                     dataset=str(self.store.path(run_id, "datasets/snapshot.json")),
@@ -116,7 +177,7 @@ class Supervisor:
         proc = subprocess.Popen([sys.executable, "-m", "training_lab.worker", job["job_path"]], cwd=integrations.REPO,
                                 env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         started = time.monotonic(); position = 0; last_step = 0; last_tokens = 0; memory_sample = 0.0
-        limit = run["manifest"]["config"]["budget"]["max_seconds"]
+        limit = min(run["manifest"]["config"]["budget"]["max_seconds"], job.get("job_timeout_seconds", 3600))
         try:
             while True:
                 current = self.store.get(run_id)
@@ -165,7 +226,7 @@ class Supervisor:
                 proc.terminate()
                 try: proc.wait(timeout=5)
                 except subprocess.TimeoutExpired: proc.kill(); proc.wait(timeout=5)
-            if self.image and operation == "evaluate":
+            if self.image and operation in {"evaluate", "research_evaluate"}:
                 from .isolation import cleanup_job
                 cleanup_job(job["namespace"])
 
@@ -177,10 +238,16 @@ class Supervisor:
             raise ValueError("RUN_DURATION_BUDGET_EXCEEDED")
 
     def preflight(self, run_id):
+        from .model_artifacts import resolve_student
         run = self.store.get(run_id); manifest = run["manifest"]; cfg = manifest["config"]
         data, _ = snapshot(beneath(self.data_root, cfg["dataset"]), beneath(self.evaluation_root, cfg["evaluation"]), require_reports=cfg["mode"] == "local_peft")
         if data != manifest["data"]: raise ValueError("DATA_CHANGED")
+        if cfg.get("research") and digest(read(beneath(self.data_root, cfg["research"]))) != manifest["research"]["hash"]:
+            raise ValueError("RESEARCH_SNAPSHOT_CHANGED")
         if fingerprint(beneath(self.model_root, manifest["model"]["path"])) != manifest["model"]["fingerprint"]: raise ValueError("BASE_CHANGED")
+        resolved = resolve_student(self.store, cfg["model_id"], self.model_root, state_root=self.store.root)
+        if resolved["starting_adapter_fingerprint"] != manifest["model"].get("starting_adapter_fingerprint"):
+            raise ValueError("STARTING_ADAPTER_CHANGED")
         if cfg.get("teacher_id") and fingerprint(beneath(self.model_root, manifest["teacher"]["path"])) != manifest["teacher"]["fingerprint"]:
             raise ValueError("TEACHER_CHANGED")
         from .isolation import DockerRunner
@@ -231,17 +298,23 @@ class Supervisor:
                 self.store.update(run_id, "baseline_started", state="BASELINE_EVALUATION")
                 if scaffold:
                     baseline = {"metrics": {"status": "not_available", "reason": "SCAFFOLD_MODE"}, "tasks": []}
-                else: baseline = self._worker(run_id, "evaluate")
+                else:
+                    self._feedback_before(run_id, "baseline", run["manifest"]["model"].get("starting_adapter_fingerprint") or run["manifest"]["model"]["fingerprint"])
+                    baseline = self._worker(run_id, "evaluate")
+                    self._feedback_after(run_id, "baseline", baseline)
                 atomic(self.store.path(run_id, "baseline/results.json"), baseline)
                 atomic(self.store.path(run_id, "baseline/metrics.json"), baseline["metrics"])
                 self.store.update(run_id, "baseline_recorded", baseline["metrics"], state="PROPOSAL", artifacts=["baseline/metrics.json"])
+                if run["manifest"]["config"].get("research"):
+                    from .research_integration import run as research_run
+                    research_run(self, run_id)
                 self._fixed_plan(run_id)
             self._launch(run_id, begin)
         return self.store.get(run_id)
 
     def _fixed_plan(self, run_id):
         run = self.store.get(run_id); manifest = run["manifest"]; cfg = manifest["config"]
-        evidence = ["dataset_snapshot", "baseline_summary"]
+        evidence = self._evidence_ids(run)
         plan = {"schema_version": VERSION, "plan_id": "plan_"+uuid.uuid4().hex,
                 "base_id": cfg["model_id"], "base_fingerprint": manifest["model"]["fingerprint"], "dataset_hash": manifest["data"]["hash"],
                 "skill_ids": manifest["data"]["skill_ids"], "evidence_ids": evidence,
@@ -253,7 +326,9 @@ class Supervisor:
             proposal = self._worker(run_id, "teacher", teacher_base=str(beneath(self.model_root, manifest["teacher"]["path"])),
                                     proposal_template=plan, proposal_evidence={"dataset": manifest["data"], "baseline_status": "recorded",
                                     "objective": cfg["objective"],
-                                    "note": "Protected task contents and outcomes are withheld from teacher selection."})
+                                    "development_evidence": run.get("feedback", {}).get("baseline", {"status": "not_available"}),
+                                    "research": run.get("research", {"status": "not_available"}),
+                                    "note": "Only approved development summaries are supplied; final/protected test contents and outcomes are withheld."})
             plan = proposal["plan"]
             if plan.get("direction") != "local_teacher": raise ValueError("TEACHER_DIRECTION_MISMATCH")
         validate_plan(plan, manifest, evidence)
@@ -266,7 +341,7 @@ class Supervisor:
         with self.gate:
             run = self.store.get(run_id)
             if run["state"] != "AWAITING_APPROVAL": raise ValueError("ILLEGAL_STATE_TRANSITION")
-            validate_plan(run["plan"], run["manifest"], ["dataset_snapshot", "baseline_summary"])
+            validate_plan(run["plan"], run["manifest"], self._evidence_ids(run))
             if body["plan_id"] != run["plan"]["plan_id"] or body["plan_hash"] != digest(run["plan"]): raise ValueError("STALE_APPROVAL")
             if run["manifest"]["config"]["mode"] == "scaffold": raise ValueError("SCAFFOLD_TRAINING_UNAVAILABLE")
             if self.active: raise ValueError("GPU_JOB_ALREADY_ACTIVE")
@@ -293,19 +368,29 @@ class Supervisor:
         if not reloaded["reload_verified"]: raise ValueError("CHECKPOINT_RELOAD_FAILED")
         if fingerprint(beneath(self.model_root, run["manifest"]["model"]["path"])) != run["manifest"]["model"]["fingerprint"]: raise ValueError("BASE_CHANGED")
         self.store.update(run_id, "checkpoint_reload_verified", reloaded, state="VALIDATION_EVALUATION")
+        self._feedback_before(run_id, "candidate", checkpoint["adapter_fingerprint"])
         candidate = self._worker(run_id, "evaluate", load_adapter=adapter)
+        self._feedback_after(run_id, "candidate", candidate)
         atomic(self.store.path(run_id, "candidate/results.json"), candidate)
         atomic(self.store.path(run_id, "candidate/metrics.json"), candidate["metrics"])
         self.store.update(run_id, "evaluation_completed", candidate["metrics"], state="COMPARISON", artifacts=["candidate/metrics.json"])
         baseline = read(self.store.path(run_id, "baseline/results.json"))
         from .comparison import compare
-        evaluation = read(beneath(self.evaluation_root, run["manifest"]["config"]["evaluation"]))
-        if digest(evaluation) != run["manifest"]["data"]["evaluation_hash"]: raise ValueError("EVALUATION_CHANGED")
+        evaluation = self._evaluation(run)
         comparison = dict(compare(baseline, candidate, [t["id"] for t in evaluation["tasks"]]),
                           fixed_control={"status": "not_run"}, direction=run["plan"]["direction"], fixture=run["fixture"],
                           limitations=run["manifest"]["limitations"])
         atomic(self.store.path(run_id, "comparison/metrics.json"), comparison)
         atomic(self.store.path(run_id, "comparison/plots.json"), {"series": self.store.get(run_id)["metrics"]})
+        feedback = self.store.get(run_id).get("feedback", {})
+        if all(feedback.get(branch, {}).get("status") == "available" for branch in ("baseline", "candidate")):
+            experience = self._feedback_bridge().experience(run_id=run_id,
+                controller_id=run["manifest"]["config"].get("teacher_id", "manual-fixed-plan"),
+                baseline_ticket_id=feedback["baseline"]["ticket_id"], candidate_ticket_id=feedback["candidate"]["ticket_id"],
+                plan_id=run["plan"]["plan_id"])
+            feedback = dict(feedback, controller_experience=experience)
+            atomic(self.store.path(run_id, "feedback/summary.json"), feedback)
+            self.store.update(run_id, "controller_experience_recorded", {"training_eligible": False}, feedback=feedback)
         self.store.update(run_id, "comparison_completed", {"delta": comparison["delta"]}, state="COMPLETE", comparison=comparison)
 
     def command(self, run_id, action, body):
@@ -319,7 +404,7 @@ class Supervisor:
                 run = self.store.get(run_id)
                 if run["state"] != "AWAITING_APPROVAL" or run["plan"]["direction"] != "manual_fixed_plan":
                     raise ValueError("MANUAL_AWAITING_PLAN_REQUIRED")
-                plan = validate_plan(body["plan"], run["manifest"], ["dataset_snapshot", "baseline_summary"])
+                plan = validate_plan(body["plan"], run["manifest"], self._evidence_ids(run))
                 if plan["direction"] != "manual_fixed_plan": raise ValueError("MANUAL_PLAN_DIRECTION_REQUIRED")
                 atomic(self.store.path(run_id, "plan.json"), plan)
                 return self.store.update(run_id, "plan_edited", {"plan_id": plan["plan_id"]}, plan=plan, approval=None)
@@ -350,7 +435,7 @@ class Supervisor:
                 checkpoint = read(self.store.path(run_id, "candidate/checkpoint_manifest.json"))
                 if fingerprint(self.store.path(run_id, "candidate/adapter")) != checkpoint["adapter_fingerprint"]:
                     raise ValueError("CANDIDATE_CHANGED")
-                record = {"model_id": "candidate_"+run_id, "kind": "candidate", "role": "student", "continuation": "unavailable",
+                record = {"model_id": "candidate_"+run_id, "kind": "candidate", "role": "student", "continuation": "requires_new_approval",
                           "base_id": run["manifest"]["model"]["model_id"],
                           "adapter": str(self.store.path(run_id, "candidate/adapter")), "checkpoint": checkpoint, "promoted_at": now()}
                 self.store.register(record)

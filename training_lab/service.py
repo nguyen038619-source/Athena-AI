@@ -46,7 +46,8 @@ def route(lab, method, path, body):
         run_id, artifact = artifact_match.groups(); lab.store.get(run_id)
         allowed = {"manifest": "manifest.json", "plan": "plan.json", "preflight": "preflight.json",
                    "checkpoint": "candidate/checkpoint_manifest.json", "baseline-metrics": "baseline/metrics.json",
-                   "candidate-metrics": "candidate/metrics.json", "comparison": "comparison/metrics.json", "metrics-series": "comparison/plots.json"}
+                   "candidate-metrics": "candidate/metrics.json", "comparison": "comparison/metrics.json", "metrics-series": "comparison/plots.json",
+                   "research": "research/selection.json", "feedback": "feedback/summary.json", "student-metadata": "student_metadata.json"}
         if artifact not in allowed: raise ValueError("ARTIFACT_NOT_EXPOSED")
         from .contracts import read
         file = lab.store.path(run_id, allowed[artifact])
@@ -62,6 +63,8 @@ def route(lab, method, path, body):
             events = lab.store.events(run_id, after)
             return 200, {"events": events, "cursor": events[-1]["sequence"] if events else after}
         if action == "comparison": return 200, {"comparison": lab.store.get(run_id)["comparison"]}
+        if action == "research": return 200, {"research": lab.store.get(run_id).get("research", {"status": "not_available"})}
+        if action == "feedback": return 200, {"feedback": lab.store.get(run_id).get("feedback", {"status": "not_available"})}
         if action == "report": return 200, lab.store.export(run_id)
         if action == "evidence":
             run = lab.store.get(run_id)

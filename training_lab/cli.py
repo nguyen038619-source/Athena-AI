@@ -30,12 +30,34 @@ def fixture_init(root):
         "prompt": "Read a line and print its character count.", "skill_ids": ["python_basics"], "license": "owned",
         "problem": {"schema_version": "1.0.0", "language": "python", "tests": [
             {"id": "empty", "input": "\n", "expected": "0\n"}, {"id": "hello", "input": "hello\n", "expected": "5\n"}]}}]})
-    cfg = {"model_id": "fixture-student", "dataset": "owned.json", "evaluation": "owned.json", "mode": "scaffold"}
+    cfg = {"model_id": "fixture-student", "dataset": "owned.json", "evaluation": "owned.json", "mode": "scaffold",
+           "objective": "Compare bounded training strategies for Python basics."}
     atomic(root/"scaffold.json", cfg)
     atomic(root/"fixture-run.json", dict(cfg, mode="fixture"))
     registration = {"model_id": "fixture-student", "path": "fixture-student", "license": "owned",
                     "provenance": "ATHENA owned synthetic character-model fixture v1", "backend": "fixture"}
     atomic(root/"register.json", registration)
+    requirement = {"schema_version": "1.0.0", "requirement_id": "python-basics-v1", "objective": cfg["objective"],
+                   "skill_ids": ["python_basics"], "evidence_ids": ["dataset_snapshot", "baseline_summary"],
+                   "baseline_artifact": "baseline_summary", "evaluation_protocol": "static-v1", "hardware_snapshot_id": None, "fixture": True}
+    research_budget = {"max_seconds": 10.0, "max_candidates": 2, "max_source_bytes": 4096,
+                       "max_steps": 4, "max_tokens": 8192, "max_memory_bytes": 6442450944}
+    def candidate(ident, origin, lr):
+        external = origin == "external_research"
+        return {"schema_version": "1.0.0", "candidate_id": ident, "origin": origin, "intervention_type": "training_strategy",
+                "requirement_id": requirement["requirement_id"], "evidence_ids": requirement["evidence_ids"],
+                "source_ids": ["owned-reference"] if external else [], "license": "owned",
+                "provenance": [{"source_id": "owned-reference", "revision": "owned-v1", "license": "owned", "attribution": "ATHENA owned fixture"}] if external else [],
+                "baseline_artifact": "baseline_summary", "language": None, "code": None,
+                "configuration": {"steps": 4, "learning_rate": lr}, "expected_outcome": "Unknown; requires actual matched student experiments.",
+                "resource_budget": research_budget, "verification_status": "pending", "fixture": True}
+    atomic(root/"data/owned-research.json", {"requirement": requirement, "budget": research_budget,
+        "sources": [{"source_id": "owned-reference", "repository": "owned:athena-fixture", "revision": "owned-v1", "path": "reference.py",
+                     "license": "owned", "attribution": "ATHENA owned fixture", "approved": True, "training_eligible": True,
+                     "code": "def reference_learning_rate():\n    return 0.001\n", "fixture": True}],
+        "independent_candidate": candidate("independent-fixed", "independent_engineering", .0005),
+        "external_candidate": candidate("external-fixed", "external_research", .001)})
+    atomic(root/"research-run.json", dict(cfg, research="owned-research.json"))
     return {"status": "created", "fixture": True, "workspace": str(root.resolve()), "config": str((root/"scaffold.json").resolve())}
 
 
@@ -73,7 +95,7 @@ def main(argv=None):
     for name in ("register", "create"):
         p = sub.add_parser(name); p.add_argument("--config", required=True)
     sub.add_parser("list"); sub.add_parser("status")
-    for name in ("inspect", "start", "preflight", "pause", "resume", "cancel", "reject", "propose", "promote", "report", "events", "comparison", "evidence", "approve"):
+    for name in ("inspect", "start", "preflight", "pause", "resume", "cancel", "reject", "propose", "promote", "report", "events", "comparison", "evidence", "research", "feedback", "approve"):
         p = sub.add_parser(name); p.add_argument("run_id")
         if name == "approve": p.add_argument("--plan-id", required=True); p.add_argument("--plan-hash", required=True)
         if name == "events": p.add_argument("--after", type=int, default=0)
@@ -130,7 +152,7 @@ def main(argv=None):
             else:
                 from .contracts import identifier
                 identifier(args.run_id)
-                read_only = {"inspect", "report", "events", "comparison", "evidence"}
+                read_only = {"inspect", "report", "events", "comparison", "evidence", "research", "feedback"}
                 suffix = "" if command == "inspect" else "/"+command
                 if command == "events": suffix += "/"+str(args.after)
                 body = {"plan_id": args.plan_id, "plan_hash": args.plan_hash} if command == "approve" else {}

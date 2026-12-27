@@ -50,6 +50,12 @@ def identifier(value):
     return value
 
 
+def skill_identifier(value):
+    if not isinstance(value, str) or not re.fullmatch(r"[A-Za-z0-9_.:-]{1,128}", value):
+        raise ValueError("INVALID_SKILL_IDENTIFIER")
+    return value
+
+
 def bounded(value, low, high, integer=False):
     if type(value) not in ({int} if integer else {int, float}) or not math.isfinite(value) or not low <= value <= high:
         raise ValueError("INVALID_NUMERIC_BOUND")
@@ -84,12 +90,14 @@ def fingerprint(path):
 
 
 def config(data):
-    fields(data, ("model_id", "dataset", "evaluation"), ("mode", "budget", "hyperparameters", "seed", "teacher_id", "objective"))
+    fields(data, ("model_id", "dataset", "evaluation"), ("mode", "budget", "hyperparameters", "seed", "teacher_id", "objective", "research"))
     result = dict(data)
     identifier(data["model_id"])
     result.setdefault("objective", "Evaluate the approved bounded coding-model intervention.")
     if not isinstance(result["objective"], str) or not 1 <= len(result["objective"].strip()) <= 2000:
         raise ValueError("INVALID_OBJECTIVE")
+    if "research" in data and (not isinstance(data["research"], str) or not 1 <= len(data["research"]) <= 256):
+        raise ValueError("INVALID_RESEARCH_PATH")
     if data.get("teacher_id"):
         identifier(data["teacher_id"])
         if data["teacher_id"] == data["model_id"]: raise ValueError("TEACHER_MUST_BE_SEPARATE")
@@ -139,6 +147,8 @@ def validate_plan(plan, manifest, evidence_ids):
     hp, envelope = plan["hyperparameters"], cfg["hyperparameters"]
     fields(hp, envelope)
     for key in ("steps", "rank"): bounded(hp[key], 1, envelope[key], True)
+    if manifest["model"].get("starting_adapter") and hp["rank"] != envelope["rank"]:
+        raise ValueError("CONTINUATION_CONFIGURATION_MISMATCH")
     bounded(hp["learning_rate"], 1e-6, envelope["learning_rate"])
     if any(hp[k] != envelope[k] for k in ("sequence_length", "target_modules", "device")):
         raise ValueError("PLAN_OUTSIDE_OPERATOR_ENVELOPE")
@@ -147,7 +157,7 @@ def validate_plan(plan, manifest, evidence_ids):
     if not isinstance(plan["evidence_ids"], list) or not plan["evidence_ids"] or set(plan["evidence_ids"])-set(evidence_ids):
         raise ValueError("MISSING_EVIDENCE")
     if not isinstance(plan["skill_ids"], list) or not plan["skill_ids"]: raise ValueError("SKILLS_REQUIRED")
-    for skill in plan["skill_ids"]: identifier(skill)
+    for skill in plan["skill_ids"]: skill_identifier(skill)
     if set(plan["skill_ids"])-set(manifest["data"]["skill_ids"]): raise ValueError("UNKNOWN_TARGET_SKILL")
     if not isinstance(plan["rationale"], str) or not 1 <= len(plan["rationale"]) <= 1000: raise ValueError("INVALID_RATIONALE")
     return plan

@@ -256,6 +256,8 @@ void Workspace::lab_response(const Completed &done) {
     if (done.purpose == "lab-profile" || done.purpose == "lab-impression")
         text("lab-knowledge", body.dump(2));
     if (body.contains("comparison")) text("lab-comparison", body["comparison"].dump(2));
+    if (body.contains("research")) text("lab-research", body["research"].dump(2));
+    if (body.contains("feedback")) text("lab-feedback", body["feedback"].dump(2));
     if (body.contains("events")) {
         for (const auto &event : body["events"]) {
             auto seq = event.value("sequence", 0ULL);
@@ -292,7 +294,8 @@ void Workspace::lab_response(const Completed &done) {
     text("lab-mode", (state == "COMPLETE" ? "RECORDED EXPERIMENT / " : "") + mode_label);
     auto preflight = body.value("preflight", Json::object());
     text("lab-session", "Run: " + run + "\nPhase: " + state + " / Student: " + manifest["config"].value("model_id", "") +
-         "\nTeacher: " + manifest.value("teacher", Json::object()).value("status", "not_available") + " / Created: " + body.value("created_at", "") +
+         "\nController: " + manifest.value("teacher", Json::object()).value("model_id", "not registered") +
+         " / " + manifest.value("teacher", Json::object()).value("status", "not_available") + " / Created: " + body.value("created_at", "") +
          "\nDevice: " + preflight.value("environment", Json::object()).value("device", "not probed") +
          " / Ready: " + preflight.value("ready", Json()).dump() + "\nError: " + body.value("error", Json()).dump());
     std::string phases;
@@ -396,7 +399,8 @@ void Workspace::action(const std::string &action) {
             path += "/runs/"+run;
             if (command.rfind("artifact-", 0) == 0) path += "/artifact/"+command.substr(9);
             else if (command != "load") path += "/"+command;
-            if (command != "load" && command != "report" && command != "comparison" && command != "evidence" && command.rfind("artifact-", 0) != 0) method = "POST";
+            if (command != "load" && command != "report" && command != "comparison" && command != "evidence" &&
+                command != "research" && command != "feedback" && command.rfind("artifact-", 0) != 0) method = "POST";
             if (command == "approve") {
                 if (lab_plan_id_.empty()) throw ApiError(400, "INVALID_REQUEST", "Open and review the plan first.");
                 body = {{"plan_id", lab_plan_id_}, {"plan_hash", lab_plan_hash_}};
@@ -710,6 +714,12 @@ void Workspace::self_test() {
             if (document->GetElementById("response")->GetInnerRML().find("artifact_id") == std::string::npos)
                 throw std::runtime_error("Training Lab artifact retrieval failed");
             action("lab-evidence"); wait();
+            action("lab-research"); wait();
+            if (document->GetElementById("lab-research")->GetInnerRML().find("not_available") == std::string::npos)
+                throw std::runtime_error("Research unavailable-state binding failed");
+            action("lab-feedback"); wait();
+            if (document->GetElementById("lab-feedback")->GetInnerRML().find("not_available") == std::string::npos)
+                throw std::runtime_error("Feedback unavailable-state binding failed");
             action("lab-report"); wait();
             action("lab-cancel"); wait();
             if (document->GetElementById("lab-session")->GetInnerRML().find("CANCELLED") == std::string::npos)

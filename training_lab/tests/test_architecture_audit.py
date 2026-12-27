@@ -62,9 +62,9 @@ class RegistryAudit(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "STUDENT_MODEL_REQUIRED"):
             self.lab.create(dict(read(self.root/"scaffold.json"), model_id="controller"))
 
-    def test_candidate_continuation_explicitly_unavailable(self):
+    def test_candidate_without_promotion_remains_invalid(self):
         self.lab.store.register({"model_id": "promoted", "kind": "candidate", "role": "student"})
-        with self.assertRaisesRegex(ValueError, "CONTINUATION_UNAVAILABLE"):
+        with self.assertRaisesRegex(ValueError, "EXPLICIT_PROMOTION_REQUIRED"):
             self.lab.create(dict(read(self.root/"scaffold.json"), model_id="promoted"))
 
     def test_immutable_event_and_model_tables(self):
