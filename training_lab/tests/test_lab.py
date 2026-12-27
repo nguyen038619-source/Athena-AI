@@ -52,8 +52,7 @@ class LabCase(unittest.TestCase):
         original = self.lab.store.model("fixture-student")["fingerprint"]
         atomic(self.root/"models/fixture-student/fixture.json", {"changed": True})
         self.assertEqual(self.lab.store.model("fixture-student")["fingerprint"], original)
-        run = self.create()
-        with self.assertRaisesRegex(ValueError, "BASE_CHANGED"): self.lab.preflight(run["run_id"])
+        with self.assertRaisesRegex(ValueError, "BASE_CHANGED"): self.create()
 
     def test_data_separation(self):
         data = read(self.root/"data/owned.json")
@@ -229,7 +228,7 @@ class LabCase(unittest.TestCase):
         atomic(self.lab.store.path(run_id, "control.json"), {"action": "run"})
         def worker(run_id, operation, **kwargs):
             if operation == "evaluate":
-                return {"tasks": [{"task_id": "protocol-mock-only", "passed": False, "code": "print(0)\n"}],
+                return {"tasks": [{"task_id": "length_test", "valid": True, "passed": False, "code": "print(0)\n"}],
                         "metrics": {"evaluated": 1, "valid": 1, "passing": 0, "pass_at_1": 0.0, "fixture": True}}
             return actual_worker(run_id, operation, **kwargs)
         with patch.object(self.lab, "preflight", return_value={"ready": True}), patch.object(self.lab, "_worker", side_effect=worker):

@@ -22,8 +22,8 @@
 5. Evaluate the unchanged student under deterministic greedy decoding with at
    most 128 new tokens per task. Model outputs receive no execution assistance.
    Both branches use the same prompts, task order, decoding and judge limits.
-   Treat these tasks as a held-out development comparison. This version does not
-   implement a separately sealed final-test service or cross-run reuse embargo.
+   Treat these tasks as a held-out development comparison. A separate
+   one-shot sealed final test exists (`lab final-evaluate`); it never feeds back.
    Do not call the results a final generalization benchmark.
 6. Review the exact proposal, evidence references and uncertainty. Approval binds
    `plan_id` and canonical SHA-256 `plan_hash`. Manual edits can lower optimizer
@@ -43,7 +43,8 @@
    tests. Python is the supported isolated language; C++ isolation is unavailable.
 9. Compare paired task outcomes, correctness counts and denominators, report
    regressions and expose the verified textual diff. `fixed_control` stays
-   `not_run`; matched conventional fine tuning and retention tasks are pending.
+   `not_run` until `student-control.json` is run as its own matched experiment;
+   retention tasks are pending.
    Runtime measurements are per-task observed wall time including container startup; peak candidate memory
    is unsupported and must remain null. A lower loss does not imply coding gains.
 10. Export manifests, plan, approval records, event history, metrics, evidence and
@@ -70,6 +71,6 @@ complete experiment still requires independent isolated evaluation; the
 
 Secret scanning is heuristic and cannot certify data privacy. Licenses require
 human review; family labels require independent curation. Known protected data,
-unknown licenses, duplicates and unresolved verification are rejected. No
-crawler, external acquisition, publishing, source execution on the host, teacher
-fine tuning or NNM algorithm is enabled.
+unknown licenses, duplicates and unresolved verification are rejected. GitHub reads
+need an exact owner-approved scope, and controller fine tuning needs its own approval
+and explicit start. No publishing, host execution of generated code or NNM is enabled.

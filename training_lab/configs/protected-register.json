@@ -1,0 +1,5 @@
+{
+  "protocol_id": "student-final-v1",
+  "path": "pc-v1/student_diagnostics.json",
+  "split": "protected_test"
+}

@@ -255,7 +255,19 @@ void Workspace::lab_response(const Completed &done) {
     if (done.response.status >= 400) return;
     if (done.purpose == "lab-profile" || done.purpose == "lab-impression")
         text("lab-knowledge", body.dump(2));
+    if (done.purpose.rfind("lab-pipe-", 0) == 0) {
+        text("lab-pipeline", body.dump(2));
+        if (body.contains("study_id") && body.contains("preparation_hash")) {
+            lab_study_ = body.value("study_id", ""); lab_study_hash_ = body.value("preparation_hash", "");
+            lab_study_adapter_ = body.contains("checkpoint") && body["checkpoint"].is_object()
+                                     ? body["checkpoint"].value("adapter_fingerprint", "") : "";
+            if (auto *control = dynamic_cast<Rml::ElementFormControl *>(document->GetElementById("lab_study"))) control->SetValue(lab_study_);
+        }
+        return;
+    }
     if (body.contains("comparison")) text("lab-comparison", body["comparison"].dump(2));
+    if (body.contains("research")) text("lab-research", body["research"].dump(2));
+    if (body.contains("feedback")) text("lab-feedback", body["feedback"].dump(2));
     if (body.contains("events")) {
         for (const auto &event : body["events"]) {
             auto seq = event.value("sequence", 0ULL);
@@ -292,7 +304,8 @@ void Workspace::lab_response(const Completed &done) {
     text("lab-mode", (state == "COMPLETE" ? "RECORDED EXPERIMENT / " : "") + mode_label);
     auto preflight = body.value("preflight", Json::object());
     text("lab-session", "Run: " + run + "\nPhase: " + state + " / Student: " + manifest["config"].value("model_id", "") +
-         "\nTeacher: " + manifest.value("teacher", Json::object()).value("status", "not_available") + " / Created: " + body.value("created_at", "") +
+         "\nController: " + manifest.value("teacher", Json::object()).value("model_id", "not registered") +
+         " / " + manifest.value("teacher", Json::object()).value("status", "not_available") + " / Created: " + body.value("created_at", "") +
          "\nDevice: " + preflight.value("environment", Json::object()).value("device", "not probed") +
          " / Ready: " + preflight.value("ready", Json()).dump() + "\nError: " + body.value("error", Json()).dump());
     std::string phases;
@@ -377,6 +390,33 @@ void Workspace::action(const std::string &action) {
             method = "POST";
             body = parse_payload(value(command == "create" ? "lab_config" : "lab_registration"));
             path += command == "create" ? "/runs" : "/models";
+        } else if (command.rfind("pipe-", 0) == 0) {
+            auto verb = command.substr(5);
+            if (verb == "readiness") { method = "POST"; path += "/readiness"; }
+            else if (verb == "datasets") { method = "POST"; path += "/datasets/prepare"; }
+            else if (verb == "studies") path += "/controller";
+            else if (verb == "prepare") { method = "POST"; path += "/controller/prepare"; body = parse_payload(value("lab_controller")); }
+            else {
+                auto study = value("lab_study");
+                if (!std::regex_match(study, std::regex("[A-Za-z0-9_-]{1,96}")))
+                    throw ApiError(400, "INVALID_REQUEST", "Enter a valid controller study identifier.");
+                path += "/controller/" + study;
+                if (verb != "status") { method = "POST"; path += "/" + verb; }
+                if (verb == "approve" || verb == "start" || verb == "promote") {
+                    // Bind the decision to exactly what is on screen.
+                    if (study != lab_study_ || lab_study_hash_.empty())
+                        throw ApiError(400, "INVALID_REQUEST", "Open and review the controller study first.");
+                    if (verb == "promote") {
+                        if (lab_study_adapter_.empty()) throw ApiError(400, "INVALID_REQUEST", "No evaluated controller adapter is available.");
+                        body = {{"adapter_fingerprint", lab_study_adapter_}};
+                    } else body = {{"preparation_hash", lab_study_hash_}};
+                }
+                if (verb == "start") {
+                    if (value("lab_train") != "TRAIN")
+                        throw ApiError(400, "CONFIRMATION_REQUIRED", "Type TRAIN to start controller weight updates.");
+                    body["execute"] = true;
+                }
+            }
         } else if (command == "status") path += "/status";
         else if (command == "list") path += "/runs";
         else if (command == "models") path += "/models";
@@ -396,7 +436,8 @@ void Workspace::action(const std::string &action) {
             path += "/runs/"+run;
             if (command.rfind("artifact-", 0) == 0) path += "/artifact/"+command.substr(9);
             else if (command != "load") path += "/"+command;
-            if (command != "load" && command != "report" && command != "comparison" && command != "evidence" && command.rfind("artifact-", 0) != 0) method = "POST";
+            if (command != "load" && command != "report" && command != "comparison" && command != "evidence" &&
+                command != "research" && command != "feedback" && command.rfind("artifact-", 0) != 0) method = "POST";
             if (command == "approve") {
                 if (lab_plan_id_.empty()) throw ApiError(400, "INVALID_REQUEST", "Open and review the plan first.");
                 body = {{"plan_id", lab_plan_id_}, {"plan_hash", lab_plan_hash_}};
@@ -710,6 +751,18 @@ void Workspace::self_test() {
             if (document->GetElementById("response")->GetInnerRML().find("artifact_id") == std::string::npos)
                 throw std::runtime_error("Training Lab artifact retrieval failed");
             action("lab-evidence"); wait();
+            action("lab-research"); wait();
+            if (document->GetElementById("lab-research")->GetInnerRML().find("not_available") == std::string::npos)
+                throw std::runtime_error("Research unavailable-state binding failed");
+            action("lab-feedback"); wait();
+            if (document->GetElementById("lab-feedback")->GetInnerRML().find("not_available") == std::string::npos)
+                throw std::runtime_error("Feedback unavailable-state binding failed");
+            action("lab-pipe-readiness"); wait();
+            if (document->GetElementById("lab-pipeline")->GetInnerRML().find("PRETRAINING_READINESS") == std::string::npos)
+                throw std::runtime_error("Pipeline readiness binding failed");
+            action("lab-pipe-studies"); wait();
+            if (document->GetElementById("lab-pipeline")->GetInnerRML().find("studies") == std::string::npos)
+                throw std::runtime_error("Controller study binding failed");
             action("lab-report"); wait();
             action("lab-cancel"); wait();
             if (document->GetElementById("lab-session")->GetInnerRML().find("CANCELLED") == std::string::npos)

@@ -75,9 +75,13 @@ Response Gateway::route(const GatewayRequest &request, const std::string &id) {
     if (request.path.rfind("/v1/training-lab", 0) == 0) {
         if (request.method != "GET" && request.method != "POST")
             throw ApiError(405, "METHOD_NOT_ALLOWED", "Training Lab supports GET and POST.");
-        require_scope(identity, request.method == "GET" || request.path.find("/knowledge/") != std::string::npos
+        require_scope(identity, request.method == "GET" || request.path.rfind("/v1/training-lab/knowledge/", 0) == 0
                                     ? "lab:read" : "lab:operate");
-        if (request.path.ends_with("/approve")) require_scope(identity, "lab:approve");
+        // Controller weight updates and one-shot sealed tests need the owner's approval permission.
+        const bool controller_start = request.path.rfind("/v1/training-lab/controller/", 0) == 0 &&
+                                      request.path.ends_with("/start");
+        if (request.path.ends_with("/approve") || request.path.ends_with("/final-evaluate") || controller_start)
+            require_scope(identity, "lab:approve");
         if (request.path.ends_with("/promote")) require_scope(identity, "lab:promote");
         if (request.method == "POST" && request.path == "/v1/training-lab/models")
             require_scope(identity, "models:write");
@@ -88,8 +92,8 @@ Response Gateway::route(const GatewayRequest &request, const std::string &id) {
     if (request.method == "GET" &&
         (request.path == "/v1/system/status" || request.path == "/v1/system/capabilities")) {
         require_scope(identity, "system:read");
-        Json modules = {{"nnm", "research_pending"},        {"impression", "research_pending"},
-                        {"skill_gap", "research_pending"},  {"exploration", "research_pending"},
+        Json modules = {{"nnm", "research_pending"},        {"impression", "not_connected_to_legacy_api"},
+                        {"skill_gap", "not_connected_to_legacy_api"},  {"exploration", "research_pending"},
                         {"data_discovery", "unavailable"},  {"data_filtering", "unavailable"},
                         {"data_evaluation", "unavailable"}, {"conversation", "unavailable"}};
         Json result = {{"gateway", "available"},
@@ -97,6 +101,18 @@ Response Gateway::route(const GatewayRequest &request, const std::string &id) {
                        {"environment", environment_},
                        {"backend", "unavailable"},
                        {"modules", modules}};
+        auto lab = training_lab_request("GET", "/v1/training-lab/status", Json::object());
+        if (lab.status == 200) {
+            result["training_lab"] = lab.body;
+            result["modules"]["training_lab"] = "available";
+            result["modules"]["impression"] = "statistical_lab_adapter";
+            result["modules"]["skill_gap"] = "statistical_lab_adapter";
+            result["modules"]["controller"] = lab.body.value("teacher", "not_available");
+        } else {
+            result["training_lab"] = {{"status", "unavailable"}};
+            result["modules"]["training_lab"] = "unavailable";
+            result["modules"]["controller"] = "not_available";
+        }
         if (request.path == "/v1/system/status") {
             result["request_count"] = requests_.load();
             std::lock_guard lock(history_mutex_);

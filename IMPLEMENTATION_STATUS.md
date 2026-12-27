@@ -1,25 +1,42 @@
 # Verified implementation status
 
-This additive status records the Impression/Skill Gap implementation phase. Earlier
-native application work remains documented in `IMPLEMENTATION_HANDOVER.md`.
+The current architecture reference is [README.md](README.md). The coordinator's
+[reconciliation and verification](docs/architecture/RECONCILIATION.md) records the
+solo audit before parallel work, actual corrections, branch ownership and tests.
 
-The [standalone knowledge engines](backend/knowledge_base/README.md) implement
-statistical learning, uncertainty-aware capability profiles, immutable evidence
-replay and budgeted assessment proposals. Their [detailed status](backend/knowledge_base/IMPLEMENTATION_STATUS.md)
-and [PC handover](docs/integration/PC_MODEL_TRAINING_HANDOVER.md) distinguish working
-equations from deferred neural training and product integration.
+Existing foundations were preserved: native C++20/RmlUi desktop and CLI,
+authenticated gateway/KeyForge, CodeJudge, hardware palace and standalone
+Impression/Skill Gap statistical engines. Earlier phase details remain in
+[IMPLEMENTATION_HANDOVER.md](IMPLEMENTATION_HANDOVER.md),
+[knowledge status](backend/knowledge_base/IMPLEMENTATION_STATUS.md),
+[CodeJudge handover](CodeJudge/docs/HANDOVER.md) and
+[hardware status](hardware_palace/docs/IMPLEMENTATION_STATUS.md).
 
-Recorded research: 540/540 synthetic comparison runs, no failed runs, ten held-out
-seeds per policy/scenario. [Full results](docs/research/EXPERIMENT_RESULTS.md) include
-negative outcomes from wrong difficulty anchors; no coding-model improvement is
-claimed. All original UI/CLI/gateway, CodeJudge, hardware-palace and NNM/inference
-implementation files are unchanged in this phase.
+Added in the architecture reconciliation: complete-pair and result-denominator
+checks; pinned evaluation and compatible model lineage; correctness-first
+research selection; independent-first research scheduling with approved local
+sources; precommitted development forecasts and idempotent outcome feedback;
+review-only controller experiences; explicit promoted-student continuation; and
+additive native UI/API/CLI reporting. Existing mathematical policies are unchanged.
 
-Validation: knowledge-engine suite 47 tests; existing CodeJudge suite 73 tests;
-existing native repository CTest suite 7 tests. Final execution outcomes are
-reported with the implementation commit. Native suites cover prior functionality,
-not integration of these new engines into the UI or gateway.
+Verification: 86 integrated Training Lab tests; 73 CodeJudge tests; 47 knowledge
+tests; four vault tests; native build; all nine CTest suites and full native
+desktop/gateway integration passed. Exact scope is recorded in the reconciliation. The tiny CPU fixture performs real parameter updates/reload;
+synthetic judge/report contracts test orchestration, not an independent coding
+benchmark. The recorded 540 synthetic statistical comparisons likewise do not
+establish neural coding improvement.
 
-No user prompt was copied into the repository. `CLAUDE.md` remains the shared
-instruction file with the existing prompt-cleanup rule. No weights, neural
-training, package publication, remote push or deployment were performed.
+The pre-training pass added the dataset factory, separate controller training and
+promotion, scoped agent tools, a read-only GitHub reader, readiness checks, sealed
+final evaluation and a dry run; see
+[MASTER_PIPELINE](docs/architecture/MASTER_PIPELINE.md) for tests and limits.
+
+No real pretrained coding-model or GPU experiment is claimed. A live GitHub
+acquisition, a real controller fine tune, a completed matched control and retention
+tests remain pending. CUDA/target-PC and Docker paths need
+actual approved environments. No models/packages were silently acquired, no paid
+compute was started, and no runtime controller is implied merely by using an AI
+coding assistant to implement this repository.
+
+Use [DEMO_RUNBOOK.md](DEMO_RUNBOOK.md) for the smallest honest demos and
+[TRAINING_LAB_PC_SETUP.md](TRAINING_LAB_PC_SETUP.md) for model/runtime prerequisites.

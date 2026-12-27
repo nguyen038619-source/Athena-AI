@@ -1,7 +1,7 @@
 """Owned/approved source snapshots; strict family and normalized-code separation."""
 import hashlib
 import re
-from .contracts import fields, identifier, digest, read
+from .contracts import fields, identifier, skill_identifier, digest, read
 
 LICENSES = {"owned", "CC0-1.0", "MIT", "Apache-2.0", "BSD-3-Clause"}
 
@@ -12,7 +12,8 @@ def code_hash(text):
 
 def snapshot(dataset_path, evaluation_path, *, require_reports=False):
     dataset, evaluation = read(dataset_path), read(evaluation_path)
-    fields(dataset, ("schema_version", "records"))
+    fields(dataset, ("schema_version", "records"), ("role",))
+    if dataset.get("role", "student") != "student": raise ValueError("STUDENT_DATASET_REQUIRED")
     fields(evaluation, ("schema_version", "tasks"))
     if dataset["schema_version"] != "1.0.0" or evaluation["schema_version"] != "1.0.0": raise ValueError("SCHEMA_VERSION_MISMATCH")
     if not isinstance(dataset["records"], list) or not 2 <= len(dataset["records"]) <= 1024: raise ValueError("INVALID_DATASET_SIZE")
@@ -28,7 +29,7 @@ def snapshot(dataset_path, evaluation_path, *, require_reports=False):
             raise ValueError("DATA_NOT_TRAINING_ELIGIBLE")
         if not isinstance(row["source_revision"], str) or not row["source_revision"]: raise ValueError("PROVENANCE_REQUIRED")
         if not isinstance(row["skill_ids"], list) or not row["skill_ids"]: raise ValueError("SKILLS_REQUIRED")
-        for skill in row["skill_ids"]: identifier(skill)
+        for skill in row["skill_ids"]: skill_identifier(skill)
         for key in ("prompt", "answer"):
             if not isinstance(row[key], str) or not 1 <= len(row[key]) <= 8192: raise ValueError("INVALID_RECORD_TEXT")
             if re.search(r"(?i)(BEGIN .*PRIVATE KEY|ak_athena_|(?:api_key|password|access_token)\s*[:=]\s*['\"]?\w{8})", row[key]):
@@ -57,7 +58,7 @@ def snapshot(dataset_path, evaluation_path, *, require_reports=False):
         if task["license"] not in LICENSES: raise ValueError("EVALUATION_LICENSE_REQUIRED")
         if not isinstance(task["prompt"], str) or not 1 <= len(task["prompt"]) <= 8192: raise ValueError("INVALID_EVALUATION_PROMPT")
         if not isinstance(task["skill_ids"], list) or not task["skill_ids"]: raise ValueError("SKILLS_REQUIRED")
-        for skill in task["skill_ids"]: identifier(skill)
+        for skill in task["skill_ids"]: skill_identifier(skill)
         ProblemSpec.from_dict(task["problem"])
     return {"hash": digest(dataset), "evaluation_hash": digest(evaluation),
             "train_count": sum(r["split"] == "train" for r in dataset["records"]),

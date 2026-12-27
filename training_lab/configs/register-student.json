@@ -1,0 +1,8 @@
+{
+  "model_id": "student-base",
+  "path": "student-base",
+  "license": "Apache-2.0",
+  "provenance": "REPLACE: source URL and exact revision of the approved student checkpoint",
+  "backend": "local_peft",
+  "role": "student"
+}

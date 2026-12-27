@@ -126,6 +126,51 @@ print('ISOLATION_PROBE_OK')
     def cleanup(self, artifact):
         if artifact is not None: shutil.rmtree(artifact)
 
+    def benchmark(self, source, problem, report, *, repetitions=3, warmups=1, max_budget_seconds=30, cancel=None):
+        """Measure actual correct container runs; no invented CPU/RSS or scaling."""
+        from dataclasses import replace
+        import statistics
+        from codejudge.contracts import Metric
+        from codejudge.judging import check_output
+        if not self.capability().available:
+            return replace(report, status="inconclusive", performance=(), limitations=report.limitations+("ISOLATION_UNAVAILABLE",))
+        if (report.source_hash != source.hash or report.status != "completed" or not report.test_results or
+            any(r.run.verdict != "accepted" for r in report.test_results)):
+            return replace(report, status="inconclusive", performance=(), limitations=report.limitations+("CORRECTNESS_REQUIRED_BEFORE_BENCHMARK",))
+        deadline = time.monotonic()+max_budget_seconds
+        class Budget:
+            def is_set(self): return time.monotonic() >= deadline or cancel is not None and cancel.is_set()
+        budget = Budget(); artifact = None; values = []; attempted = 0; reason = None
+        try:
+            artifact, compiled = self.prepare(source, problem.limits, cancel=budget)
+            if compiled.verdict != "accepted": reason = compiled.reason or "BENCHMARK_PREPARE_FAILED"
+            else:
+                for repetition in range(warmups+repetitions):
+                    for fixture in problem.tests:
+                        if budget.is_set(): reason = "BENCHMARK_CANCELLED_OR_BUDGET_EXCEEDED"; break
+                        capture = self.run(artifact, fixture.input, problem.limits, cancel=budget)
+                        attempted += 1
+                        if capture.result.verdict != "accepted" or not check_output(capture.stdout, fixture.expected, problem.checker):
+                            reason = "BENCHMARK_CORRECTNESS_OR_RESOURCE_FAILURE"; break
+                        if repetition >= warmups:
+                            if capture.result.wall_seconds is None: reason = "RUNNER_TIMING_UNAVAILABLE"; break
+                            values.append(capture.result.wall_seconds)
+                    if reason: break
+        finally:
+            if artifact is not None: self.cleanup(artifact)
+        note = ("Container wall time includes startup; compilation/preparation is excluded. CPU time and peak RSS are unmeasured.",
+                "Warmups="+str(warmups)+" repetitions="+str(repetitions)+" attempted="+str(attempted)+" measured="+str(len(values))+"; no scaling/asymptotic proof.")
+        if reason:
+            return replace(report, status="inconclusive", performance=(), limitations=report.limitations+note+(reason,))
+        median = statistics.median(values)
+        metrics = (Metric("wall_time", median, "seconds", "docker-container-wall-includes-startup", "measured"),
+                   Metric("wall_time_mad", statistics.median(abs(v-median) for v in values), "seconds", "median-absolute-deviation", "measured"),
+                   Metric("wall_samples", len(values), "count", "successful-post-warmup-container-runs", "measured"),
+                   Metric("cpu_time", None, "seconds", "docker-runner", "unavailable", "RUNNER_COUNTER_UNAVAILABLE"),
+                   Metric("peak_rss", None, "bytes", "docker-runner", "unavailable", "RUNNER_COUNTER_UNAVAILABLE"))
+        return replace(report, performance=metrics, limitations=report.limitations+note,
+                       unsupported_metrics=report.unsupported_metrics+("empirical_scaling",))
+
 
 def cleanup_job(namespace):
     """Supervisor cleanup also runs after a worker is forcibly terminated."""

@@ -35,6 +35,10 @@ class Store:
             CREATE TABLE IF NOT EXISTS models(id TEXT PRIMARY KEY, payload TEXT NOT NULL);
             CREATE TABLE IF NOT EXISTS runs(id TEXT PRIMARY KEY, payload TEXT NOT NULL);
             CREATE TABLE IF NOT EXISTS events(run TEXT, seq INTEGER, payload TEXT NOT NULL, PRIMARY KEY(run,seq));
+            CREATE TRIGGER IF NOT EXISTS immutable_events_update BEFORE UPDATE ON events BEGIN SELECT RAISE(ABORT,'APPEND_ONLY_EVENTS'); END;
+            CREATE TRIGGER IF NOT EXISTS immutable_events_delete BEFORE DELETE ON events BEGIN SELECT RAISE(ABORT,'APPEND_ONLY_EVENTS'); END;
+            CREATE TRIGGER IF NOT EXISTS immutable_models_update BEFORE UPDATE ON models BEGIN SELECT RAISE(ABORT,'IMMUTABLE_MODEL_REGISTRY'); END;
+            CREATE TRIGGER IF NOT EXISTS immutable_models_delete BEFORE DELETE ON models BEGIN SELECT RAISE(ABORT,'IMMUTABLE_MODEL_REGISTRY'); END;
         """)
 
     def path(self, run_id, artifact=""):
@@ -113,6 +117,10 @@ class Store:
         with self.lock: return {loads(r[0])["state"] for r in self.db.execute("SELECT payload FROM events WHERE run=?", (run_id,))}
 
     def export(self, run_id):
+        with self.lock:
+            return self._export(run_id)
+
+    def _export(self, run_id):
         run = self.get(run_id)
         with self.lock:
             events = [loads(r[0]) for r in self.db.execute("SELECT payload FROM events WHERE run=? ORDER BY seq", (run_id,))]

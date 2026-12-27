@@ -1,5 +1,6 @@
 """Read-only bridges to existing statistical research and hardware contracts."""
 from pathlib import Path
+from contextlib import closing
 import sys
 
 REPO = Path(__file__).resolve().parents[1]
@@ -27,19 +28,19 @@ class KnowledgeBridge:
         from athena_knowledge.contracts import Scope
         with tempfile.TemporaryDirectory(prefix="athena-knowledge-view-") as folder:
             target = Path(folder)/"view.sqlite"
-            with sqlite3.connect(Path(self.ledger).resolve().as_uri()+"?mode=ro", uri=True) as source, sqlite3.connect(target) as copy:
+            with closing(sqlite3.connect(Path(self.ledger).resolve().as_uri()+"?mode=ro", uri=True)) as source, closing(sqlite3.connect(target)) as copy:
                 source.backup(copy)
             with KnowledgeRuntime(target) as runtime: return {"status": "available", "profile": runtime.profile(Scope.from_dict(scope))}
 
     def impression(self, evidence_id):
-        if not self.ledger: return {"status": "not_available", "reason": "KNOWLEDGE_LEDGER_NOT_CONFIGURED"}
+        if not self.ledger or not Path(self.ledger).is_file(): return {"status": "not_available", "reason": "KNOWLEDGE_LEDGER_NOT_CONFIGURED"}
         # Same read-only boundary, including restricted/audit behavior in the original API.
         import sqlite3
         from athena_knowledge.runtime import KnowledgeRuntime
         import tempfile
         with tempfile.TemporaryDirectory(prefix="athena-impression-view-") as folder:
             target = Path(folder)/"view.sqlite"
-            with sqlite3.connect(Path(self.ledger).resolve().as_uri()+"?mode=ro", uri=True) as source, sqlite3.connect(target) as copy:
+            with closing(sqlite3.connect(Path(self.ledger).resolve().as_uri()+"?mode=ro", uri=True)) as source, closing(sqlite3.connect(target)) as copy:
                 source.backup(copy)
             with KnowledgeRuntime(target) as runtime: return {"status": "available", "impression": runtime.get_impression(evidence_id)}
 

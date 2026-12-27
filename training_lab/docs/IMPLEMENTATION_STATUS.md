@@ -14,7 +14,7 @@ with a fail-closed capability probe; read-only existing Skill Gap/Impression led
 queries; existing hardware snapshot validation. These optional adapters require
 the actual owner-provisioned models/dependencies/runner and target-machine checks.
 
-Verified on this macOS host: native CMake build; 20 Training Lab CPU/contract tests;
+Verified on this macOS host: native CMake build; 86 Training Lab CPU/contract tests (after architecture reconciliation);
 real rank-factorized fixture training with 8 optimizer updates, 320 answer tokens,
 nonzero adapter change and reload; real authenticated loopback gateway/native CLI
 scaffold flow; native desktop creation, backend polling, proposal display,
@@ -31,10 +31,12 @@ before/after coding scores; measured neural improvement. Installed optional ML
 dependencies are absent. Docker is absent. No coding benchmark or GPU run is
 claimed. The fixture training test does not complete the full experiment path.
 
-Pending scope: QLoRA, conventional matched control, retention benchmark, separate
-sealed final-test service, cross-run contamination registry, resumed optimizer
+Since added: sealed final tests, controller training/promotion and scoped GitHub
+reads (see `docs/architecture/MASTER_PIPELINE.md`).
+
+Pending scope: QLoRA, a completed matched control, retention benchmark, cross-run contamination registry, resumed optimizer
 after process exit, hard CPU trainer RAM quota, public/multi-tenant deployment,
-crawler acquisition and NNM. Skill Gap and Impression algorithms remain owned by
+live crawler acquisition and NNM. Skill Gap and Impression algorithms remain owned by
 the existing research modules. No replacement mathematical scoring is added.
 
 Run the reproducible checks in [the runbook](../../DEMO_RUNBOOK.md). The full
@@ -46,3 +48,18 @@ A recorded real CPU fixture smoke artifact is stored in
 [fixture-smoke-v1.json](../experiments/fixture-smoke-v1.json), including metrics,
 versions and source hashes. An owned fixture workspace was also prepared at
 `.athena/lab-workspace` on this development host. No service is left running.
+
+## Revised architecture reconciliation (2026-12-27)
+
+The two research branch contracts, independent-first scheduling, approved local
+source snapshots, evidence-gated selection, lab-owned knowledge feedback and
+promoted-student continuation are now connected to the supervisor. Registry
+metadata inspection uses actual local files and leaves unobserved counters null.
+Both native/Python CLIs expose `research` and `feedback`; the additive UI panels
+show branch provenance and separate student/controller experience records.
+
+Tests distinguish real tiny CPU optimization from synthetic judge protocol
+fixtures. No live GitHub crawler, real controller inference, pretrained model
+training, Docker execution or GPU run is claimed. Training-strategy research
+candidates remain unverified until actual matched checkpoint results are supplied.
+Read `docs/architecture/RECONCILIATION.md` for ownership, commits and exact scope.

@@ -1,491 +1,401 @@
-<div align="center">
+# ATHENA
 
-# A T H E N A
+### An AI engineering agent that trains other AI models.
 
-### Intelligence for Intelligence.
+ATHENA is a local-first, experimental AI training system for coding models. It investigates whether a specialized AI engineering agent can identify another model's weaknesses, research alternative implementations, design training interventions, and improve the model through verified experiments.
 
-**An experimental, API-first data intelligence system designed to discover what AI models need to learn next.**
+**Engineering intelligence that engineers intelligence.**
 
-[Vision](#vision) · [Architecture](#system-architecture) · [Research](#research-architecture) · [API](#developer-api) · [Evaluation](#scientific-evaluation) · [Roadmap](#roadmap)
+> **ForgeHacks project status:** This README describes the current architecture and demonstration protocol. Implementation and experiments are ongoing. Planned capabilities are not claims of completed functionality, measured model improvements, formal verification, or quantum computational advantage. The repository's actual implementation and test results should determine the final feature and experiment status.
 
-`Research prototype` · `API-first` · `Quantum-inspired research`
+## Implementation status (inspected repository)
 
-</div>
+Inspected and reconciled on 2026-12-27. The architecture below is the target design. **Partial** means code exists but
+its complete runtime path or model-specific behavior is not verified.
 
----
-
-## Overview
-
-ATHENA is a proposed autonomous training-data discovery and evaluation platform. Rather than building another general-purpose assistant, ATHENA investigates how intelligence can improve the information available to other intelligence systems.
-
-A developer supplies a training objective, existing dataset information, and, where available, downstream model evaluation results. ATHENA is designed to identify deficiencies, discover candidate data, estimate its potential learning utility, acquire permitted records, and deliver reproducible datasets through an API. Subsequent training outcomes provide feedback for future acquisition decisions.
-
-The underlying experimental architecture is **Neural Network for Machines (NNM)**, supported by **Impression Technology** and **Skill Gap Technology**. NNM remains reserved research. Impression and Skill Gap now have standalone CPU-only statistical implementations in [backend/knowledge_base](backend/knowledge_base/README.md), authorized by the revised implementation directive. Their validation is synthetic and does not establish neural-model improvement.
-
-> **Project status:** The vision and proposed contracts below exceed the implemented product. See the verified status table and [implementation status](IMPLEMENTATION_STATUS.md). Standalone statistical engines, CodeJudge and hardware infrastructure exist; no neural training, quantum advantage or public deployment is claimed.
-
-## Vision
-
-AI development depends on data, computation, architecture and optimization. More data is not necessarily better data: redundant samples, incorrect labels, distribution mismatch and contamination can consume resources without improving the capabilities a developer actually needs.
-
-ATHENA asks a narrower question:
-
-**Given a particular model, its current capabilities, a target objective and a finite budget, what information should it acquire next?**
-
-A dataset search engine finds relevant sources. A quality pipeline measures their properties. ATHENA's proposed intelligence layer goes further by investigating model-conditioned learning utility: the expected contribution of additional data to a specific downstream objective.
-
-The vision is AI improving AI through a closed data-acquisition feedback loop, not an assertion that ATHENA autonomously trains or controls arbitrary external models.
-
-## The problem
-
-| Challenge | Consequence | ATHENA's intended response |
+| Subsystem | Status | Inspected evidence / remaining gap |
 |---|---|---|
-| Fragmented data sources | Expensive manual discovery | Unified repository connectors |
-| Redundancy | Wasted training and storage resources | Deduplication and coverage analysis |
-| Missing capabilities | Persistent model failure modes | Skill Gap investigation |
-| Uncertain dataset utility | Expensive trial-and-error training | Model-conditioned utility estimation |
-| Distribution mismatch | Poor generalization | Target-aware candidate evaluation |
-| Unclear licensing | Legal and operational risk | Provenance and license reporting |
-| Static acquisition strategies | Repeated inefficient decisions | Learning from measured outcomes |
+| Native RmlUi desktop, CLI, authenticated gateway and KeyForge | Implemented | Native build and integration suites; preserved UI |
+| Student registry, immutable bases, approvals, events and Training Lab controls | Implemented | `training_lab/`; immutable promoted-adapter lineage and new approved student interventions supported |
+| ATHENA controller inference / structured proposals | Partial | Separate local-model adapter; no owner-provisioned controller run verified |
+| Real pretrained-student LoRA training | Partial | Reviewed optional PEFT runtime; only labeled CPU character-fixture updates/reload measured here |
+| CodeJudge static analysis | Implemented | Existing analysis/report suite; bounded/unknown claims remain explicit |
+| Independent dynamic judge | Partial | Fail-closed Python Docker adapter with correctness-gated wall-time benchmarking; no compatible local daemon/image exercised here |
+| Impression, Skill Gap and knowledge ledger | Implemented | Standalone statistical policies, immutable replay, synthetic experiments |
+| Automatic development feedback into both knowledge engines | Implemented | Lab-owned ledger precommits forecasts, ingests verified report contracts, preserves replay and separates model/checkpoint scopes |
+| Hardware Memory Palace | Partial | macOS native inventory verified; Linux/Windows inventory and target-PC GPU suitability unverified |
+| Branch A source research / Branch B independent engineering | Partial | Typed independent-first scheduling, approved local sources and evidence-gated selection tested. A read-only GitHub reader fetches exact approved files at a pinned commit but has not been run live, does not discover repositories by itself, and is not yet fed into Branch A automatically |
+| Pre-training readiness, dataset factory and dry run | Implemented | `training_lab dry-run` reaches owner approval with no optimizer step; 50 controller records, 8 development and 13 sealed tasks. Student rows stay ineligible until an isolated judge accepts them |
+| Separate controller fine tuning and evaluated promotion | Partial | Prepare, approve, train, evaluate and promote tested on a character fixture; a promoted adapter is used by later proposals. No real controller has been tuned |
+| Sealed final-test service | Partial | One-shot, hash-pinned, excluded from feedback; not yet run through a real isolated judge |
+| Matched fixed-training control | Partial | Matched configuration prepared and checked; not run |
+| Retention benchmark, QLoRA | Planned | LoRA is the implemented adapter method |
+| RattleCP, NNM and Monte Carlo policy exploration | Planned | Optional future research, not a verified demo dependency |
+| Improved coding-model checkpoint and before/after benchmark | Unavailable | No approved pretrained-model/GPU experiment has completed here |
 
-## Intended users
+See [architecture reconciliation](docs/architecture/RECONCILIATION.md) for the delta
+map, solo fixes, actual verification and isolated branch ownership. Existing
+foundations and new work are identified there. The ordered steps for a real run
+are in [the target-PC handoff](docs/AFTERNOON_HANDOFF.md); no inference that an AI coding
+assistant was ATHENA's runtime controller is intended.
 
-- ML engineers building specialized models.
-- Research laboratories investigating data-efficient learning.
-- AI startups operating under constrained training budgets.
-- Developers integrating data discovery into automated training pipelines.
-- Dataset curators evaluating coverage, quality and provenance.
+## Why ATHENA?
 
-## Product experience
+Modern coding models can write programs, debug software and analyze algorithms, but improving the models themselves still requires significant engineering work. Engineers must diagnose weaknesses, select relevant training data, configure optimization routines, evaluate checkpoints and investigate regressions.
 
-ATHENA is designed as developer infrastructure first, with a dashboard as an optional human interface.
+ATHENA started as a system for discovering useful training data. That raised a more interesting question: how can an AI determine which information is worth learning in the first place?
 
-| Interface | Intended role |
-|---|---|
-| REST API | Machine-to-machine discovery, acquisition and feedback |
-| API keys | Scoped programmatic authentication |
-| CLI | Reproducible human and automated workflows |
-| Python SDK | Integration with training and evaluation scripts |
-| TypeScript SDK | Application and service integration |
-| Web dashboard | Dataset inspection, job monitoring and research diagnostics |
+Instead of trying to compete with frontier laboratories through computational scale, we decided to investigate smarter training decisions on consumer hardware.
 
-A downstream model need not communicate in natural language. Its training controller can submit structured observations directly. A restricted symbolic language interface may translate supported human requests into the same schema without requiring a pretrained LLM.
+**Research question:** Can AI-directed capability diagnosis, comparative code research and adaptive training improve a coding model more efficiently than conventional fine-tuning under a comparable computational budget?
+
+Our initial target users are independent AI developers, students and researchers working with locally trainable models.
+
+## What makes ATHENA different?
+
+ATHENA is not simply an interface for an existing coding model. Its design combines a specialized AI engineering controller with an independent verification system and a training runtime.
+
+- **Two research branches:** Search existing implementations and independently develop alternatives, then compare them using evidence.
+- **Two learning loops:** Improve a separate student model; learn from intervention outcomes to improve the ATHENA controller.
+- **Skill Gap Technology:** Diagnose what a model needs to learn.
+- **Impression Technology:** Preserve observations and discrepancies between expected and observed outcomes.
+- **CodeJudge:** Verify functionality before evaluating computational efficiency.
+- **Hardware Memory Palace:** Incorporate actual resource limits into training and optimization decisions.
+- **Training Lab:** Run controlled experiments against independent evaluation protocols.
+
+This is an experimental combination of established techniques including code analysis, curriculum learning, teacher–student training, parameter-efficient fine-tuning, and evidence-based experimentation. The effectiveness and novelty of the combined approach must be assessed empirically.
 
 ## System architecture
 
 ```mermaid
 flowchart TD
-    A[External training pipeline] --> B[API / CLI / SDK / Dashboard]
-    B --> C[Gateway and request validation]
-    C --> D[Orchestration engine]
-    D --> E[Skill Gap Technology]
-    E --> F[Discovery and candidate generation]
-    F --> G[NNM utility evaluation]
-    G --> H[Acquisition policy and budget checks]
-    H --> I[Authorized data acquisition]
-    I --> J[Processing, quality and provenance]
-    J --> K[Dataset manifest and delivery]
-    K --> A
-    A --> L[Downstream evaluation feedback]
-    L --> M[Impression Technology]
-    M --> G
-    D <--> N[Memory and experiment storage]
-    D <--> O[Verification and monitoring]
+    U["User / target model"] --> UI["RmlUi desktop / CLI"]
+    UI <--> API["API gateway"]
+    API <--> C["ATHENA: AI engineering controller"]
+    C <--> KB["Knowledge base"]
+    C --> D["Target model and architecture diagnostics"]
+    D --> SG["Skill Gap Technology"]
+    D --> I["Impression Technology"]
+    SG --> C
+    I --> KB
+    C --> P["Research plan and capability targets"]
+    H["Hardware Memory Palace"] --> P
+    P --> A["Branch A: GitHub research"]
+    P --> B["Branch B: independent engineering"]
+    A --> A2["Eligible code + analysis + refined candidate"]
+    B --> B2["Independent candidate / training intervention"]
+    A2 --> J["CodeJudge: correctness first"]
+    B2 --> J
+    J --> CMP["Comparable efficiency reports"]
+    CMP --> S["Approved experiment plan"]
+    S --> L["Training Lab / isolated execution"]
+    M["Immutable student base checkpoint"] --> L
+    L --> K["Candidate artifact or adapter"]
+    K --> E["Independent student evaluation"]
+    E --> SG
+    E --> I
+    E --> G["Protected checkpoint review"]
+    G --> V["Approved student version"]
+    KB --> C
+    KB --> F["Eligible verified controller training experiences"]
+    F --> T["Separate supervised controller fine-tuning"]
+    T --> C2["Evaluated controller candidate"]
+    C2 --> Q["Human-approved controller version"]
+    Q --> C
 ```
 
-All intelligence components shown above are proposed integration boundaries. The conventional infrastructure must remain usable independently, and unavailable research modules must return explicit errors rather than fabricated decisions.
+### The two model roles
 
-### Conventional infrastructure
-
-| Subsystem | Responsibilities |
+| Role | Responsibility |
 |---|---|
-| Gateway | Authentication, authorization, schema validation, rate limits |
-| Orchestration | Job lifecycle, scheduling, cancellation, budgets, event routing |
-| Discovery | Search permitted repositories, normalize candidate metadata |
-| Acquisition | Authorized downloads, retries, checksums, caching, quotas |
-| Processing | Schema validation, normalization, format conversion, deduplication |
-| Quality | Observable integrity, coverage and label statistics |
-| Provenance | Source identifiers, licenses, versions, transformation lineage |
-| Memory | Persistent observations, experiment history, checkpoint references |
-| Training runtime | Batching, lifecycle management, checkpoint interfaces |
-| Inference runtime | Model loading, execution contracts, resource reporting |
-| Mathematical runtime | Real/complex numerical primitives and reproducible randomness |
-| Verification | Independent evaluation, experiment tracking and audit logs |
+| **ATHENA controller (teacher)** | An open-weight coding model specialized toward AI engineering. Interprets user objectives, analyzes student architecture and evidence, researches implementations, proposes experiments and interprets results. |
+| **Student model** | A separately registered, locally trainable coding model. Receives controlled fine-tuning or other approved interventions. Its original checkpoint remains unchanged. |
 
-## Research architecture
+The controller's software tools, external knowledge, trainable weights, and underlying inference implementation are distinct. Reading code or storing a new observation does not modify neural parameters. Any controller weight update requires an explicit, separate training operation.
 
-### 1. Neural Network for Machines (NNM)
+## How the training process works
 
-NNM is an experimental machine-native intelligence architecture. Its purpose is not to imitate human neural biology or reproduce a conventional language model. ATHENA provides a concrete environment in which to investigate whether alternative representations and learning mechanisms can improve sequential data acquisition decisions.
+### 1. Register and inspect the student
 
-The proposed quantum-inspired direction investigates computational representations motivated by quantum mathematics, potentially including complex-valued states and interference-like transformations. The final representation, operators, parameterization and training procedure are not yet specified.
+The user selects a target model and defines the desired programming capabilities, constraints and training objective through the desktop application or CLI.
 
-**Quantum-inspired does not mean quantum hardware.** A classical implementation does not automatically inherit quantum speedups, and explicit simulation of arbitrary quantum states may incur exponential costs. Any advantage must be established against appropriate classical baselines under matched resource constraints.
+The backend inspects accessible metadata: checkpoint identity, model architecture, tokenizer, supported training configuration, module structure, and hardware requirements. It establishes a baseline on development tasks using a fixed evaluation protocol.
 
-Open questions include representation semantics, normalization, computational scaling, stability, interpretability, and whether the proposed mechanisms offer measurable benefits beyond conventional real-valued alternatives.
+ATHENA does not infer a precise internal cause of failure from a single incorrect answer. Observed performance issues and proposed explanations are recorded separately.
 
-### 2. Skill Gap Technology
+### 2. Diagnose skill gaps and record impressions
 
-Skill Gap Technology is the proposed mechanism for directing investigation toward missing capabilities and potentially useful information.
+Skill Gap Technology uses verified observations to identify underperforming or uncertain capabilities, such as graph algorithms, dynamic programming, numerical reasoning, debugging, memory efficiency or boundary conditions.
 
-It distinguishes three separate problems:
+Impression Technology records the relevant code patterns, observations, expectations and outcomes in the knowledge base. The controller can retrieve this information when choosing a research question or training intervention.
 
-| Gap | Meaning |
-|---|---|
-| Internal knowledge gap | What ATHENA does not yet know about sources, utility or acquisition outcomes |
-| External skill gap | What a downstream model cannot reliably accomplish |
-| Data gap | What missing or underrepresented information might address that deficiency |
+Together they establish an evidence-backed research plan before either research branch begins.
 
-A weak evaluation result does not establish that more data will solve the problem. Architecture limitations, optimization failures, ambiguous labels and evaluation design may also explain poor performance. ATHENA must represent uncertainty rather than treating every error as a data deficiency.
+### 3. Explore two complementary approaches
 
-Potential inputs include task objectives, slice-level evaluation results, existing dataset summaries, error distributions, candidate metadata and budget constraints. Potential outputs include investigation objectives, requests for additional evidence, candidate acquisition proposals and termination recommendations.
+**Branch A — External research.** The GitHub crawler discovers appropriately licensed implementations relevant to the targeted capability, model component, training algorithm or engineering problem. ATHENA examines these implementations and, when appropriate, develops a refined candidate that fits the local system.
 
-The standalone implementation estimates binary reference-task capability with uncertainty and proposes finite assessments by expected information per declared cost. Broader data-gap attribution remains research. The implemented Bayesian and information-gain components use established mathematics; no novelty is claimed.
+**Branch B — Independent engineering.** Given the same requirements and resource constraints, ATHENA independently proposes a candidate implementation, training configuration or fine-tuning strategy.
 
-### 3. Impression Technology
+The branches are logically parallel. On a constrained machine they may be scheduled sequentially; GPU-heavy jobs need not run simultaneously. Both branches retain the original inputs, provenance, assumptions and proposed changes.
 
-Impression Technology is the proposed adaptive mechanism through which ATHENA learns from the consequences of its previous decisions.
+Candidate types are kept distinct:
 
-For example, ATHENA may predict that a candidate dataset will improve a model's performance on a particular evaluation slice. Once a controlled training experiment is complete, observed performance can be compared with the prediction. The resulting evidence may inform subsequent decisions.
-
-Unexpected outcomes are not inherently trustworthy or useful. Corrupted data, noisy evaluation and unrelated training changes can also produce surprising results. The research must address evidence reliability, uncertainty, stability, catastrophic forgetting and attribution of outcomes to acquisition decisions.
-
-The standalone implementation defines Bernoulli surprise, proper forecast scores and statistical posterior revision. It does not implement a neural optimizer or learn causal dataset-to-training effects; those broader objectives remain deferred.
-
-### 4. Experimental probabilistic exploration
-
-ATHENA may investigate probabilistic search, including Monte Carlo-inspired approaches, to compare acquisition strategies under uncertainty and limited resources. These ideas are a research direction, not an implemented feature. Any implementation must be independently developed and compared with simpler search or selection policies.
-
-### Relationship between the modules
-
-```mermaid
-flowchart LR
-    A[Observations] --> B[Skill Gap]
-    B --> C[Investigation objectives]
-    C --> D[Candidate sources]
-    D --> E[NNM and exploration]
-    E --> F[Acquisition decision]
-    F --> G[Verified data and evaluation]
-    G --> H[Impression]
-    H --> E
-    G --> B
-```
-
-## Data utility: the research objective
-
-Let M denote a downstream model checkpoint, D its existing training data, S a candidate data subset, T a fixed training procedure, and V an independent evaluation set. A reference definition of marginal utility is:
-
-```text
-U(S | M, D, T, V) = P(T(M, D ∪ S), V) - P(T(M, D), V)
-```
-
-Here P is a performance metric oriented so that larger values are better. Both training branches must use comparable compute budgets, schedules and evaluation conditions. This definition is an evaluation reference, not the proposed NNM learning rule.
-
-A candidate's value depends on the target model, task, training procedure and existing data. Utility is not an intrinsic universal score attached to a dataset. Interactions between samples can also make individual utility estimates misleading.
-
-The central challenge is estimating useful acquisition decisions without exhaustively retraining the downstream model for every candidate. ATHENA will investigate inexpensive observations and feedback as potential predictors, while measuring the cost of the estimation process itself.
-
-## Data lifecycle
-
-1. **Specify:** Register an objective, modality, constraints and available model observations.
-2. **Inspect:** Validate inputs and characterize existing data and evaluation coverage.
-3. **Investigate:** Request gap assessments from available research modules.
-4. **Discover:** Retrieve candidate metadata from authorized sources.
-5. **Evaluate:** Measure observable quality and request experimental utility estimates when supported.
-6. **Acquire:** Enforce permissions, budgets, rate limits and download restrictions.
-7. **Process:** Normalize formats, detect duplicates, validate records and retain lineage.
-8. **Deliver:** Export a dataset and reproducible manifest.
-9. **Measure:** Receive downstream training outcomes from the developer's pipeline.
-10. **Adapt:** Submit verified feedback through the standalone Impression evidence API; product orchestration remains future work.
-
-### Observable quality versus predicted utility
-
-Quality measurements may include missing values, label availability, schema consistency, class distributions, duplicate rates, corruption and provenance completeness. These measurements do not establish that a dataset will improve a model. Predicted utility and experimentally measured utility must be stored separately, with their methods and uncertainty documented.
-
-### Source strategy
-
-Initial candidate integrations include Hugging Face Datasets, OpenML, UCI and Zenodo, subject to their documented access conditions and dataset-specific licenses. Prefer repository APIs and explicit download permissions over unrestricted crawling. Source support must be verified before being marked operational.
-
-## Developer API
-
-> **Proposed contract:** The following examples describe the intended interface. They are not executable against a verified live ATHENA service yet.
-
-Base path: `/v1`. Authentication: scoped bearer credentials over HTTPS in deployed environments. Keys must never be committed to source control or embedded in browser bundles.
-
-| Method | Endpoint | Purpose |
+| Intervention type | What changes | How it is evaluated |
 |---|---|---|
-| POST | `/v1/models` | Register downstream model metadata |
-| POST | `/v1/evaluations` | Submit evaluation observations |
-| POST | `/v1/discovery/jobs` | Request candidate discovery |
-| GET | `/v1/discovery/jobs/{id}` | Inspect discovery status |
-| POST | `/v1/acquisition/jobs` | Request permitted acquisition |
-| GET | `/v1/acquisition/jobs/{id}` | Inspect acquisition status |
-| GET | `/v1/datasets` | List available dataset records |
-| GET | `/v1/datasets/{id}` | Retrieve dataset metadata |
-| GET | `/v1/datasets/{id}/manifest` | Retrieve provenance and export manifest |
-| POST | `/v1/feedback` | Report measured downstream outcomes |
-| GET | `/v1/system/status` | Inspect subsystem availability |
+| Software optimization | Training, inference or supporting code | Functional tests, benchmark conditions, runtime and memory |
+| Training strategy | Dataset composition, learning rate, adapter or curriculum settings | Controlled student training and identical held-out assessment |
+| Model parameter update | Trainable weights or adapter tensors | Checkpoint reload, parameter-change verification, behavioral evaluation |
+| Architecture experiment | Supported model structure or implementation | Compatibility, correctness, resource use and controlled model tests |
 
-### Example: request training data
+Architecture editing is an optional research extension, not required for the first demo. Unsupported model transformations must be rejected rather than silently approximated.
 
-```bash
-curl -X POST "$ATHENA_BASE_URL/v1/discovery/jobs" \
-  -H "Authorization: Bearer $ATHENA_API_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "objective": "Improve industrial defect classification",
-    "model_id": "defect-classifier-v1",
-    "modality": "image",
-    "target_samples": 5000,
-    "constraints": {
-      "max_download_bytes": 1000000000,
-      "license_policy": "commercial_use",
-      "require_labels": true
-    }
-  }'
-```
+### 4. Compare candidate implementations
 
-Illustrative response:
+CodeJudge applies a correctness-first approach inspired by competitive programming judges.
 
-```json
-{
-  "job_id": "example_job_001",
-  "status": "queued",
-  "mode": "simulation",
-  "research_modules_available": false
-}
-```
+1. Validate specifications and compatibility.
+2. Run compilation and correctness tests where applicable.
+3. Reject or defer candidates with failures or insufficient evidence.
+4. Evaluate supported complexity bounds and measure runtime and memory under comparable conditions.
+5. Produce structured reports that identify trade-offs, evidence and unresolved properties.
 
-### Example: submit downstream feedback
+CodeJudge does not assume that a finite test suite proves universal correctness, that empirical scaling proves asymptotic complexity, or that an efficient training routine necessarily produces a smarter model.
 
-```json
-{
-  "job_id": "example_job_001",
-  "model_id": "defect-classifier-v1",
-  "evaluation_id": "heldout-eval-v1",
-  "metric": "macro_f1",
-  "baseline": 0.72,
-  "candidate": 0.78,
-  "training_protocol_id": "protocol-v1",
-  "mode": "simulation"
-}
-```
+When one branch proposes a training strategy rather than a directly comparable code implementation, the relevant comparison is a controlled training experiment, not a forced code-score contest.
 
-Values are illustrative, not measured ATHENA results. A production feedback record should also identify checkpoint versions, dataset manifests, seeds, training budgets and relevant confounders.
+### 5. Execute and evaluate the training intervention
 
-### Contract conventions
+The Training Lab validates the selected intervention, its dataset snapshot, hardware constraints and approved budget. A trusted training runtime performs the experiment against an isolated copy of the original model.
 
-Use versioned schemas, stable resource identifiers, pagination, explicit job states, idempotency for job creation, structured errors, bounded retries and cancellation. Distinguish conventional, simulation and experimental execution modes. Never silently fall back to simulated intelligence.
+Our initial approach targets parameter-efficient fine-tuning using LoRA or QLoRA, where supported, rather than full-model training from scratch.
 
-Proposed job states: `queued`, `running`, `succeeded`, `failed`, `cancelled`, `blocked`.
+For a frozen pretrained weight matrix $W_0$, a low-rank update has the form:
 
-Proposed error codes: `INVALID_REQUEST`, `BUDGET_EXCEEDED`, `LICENSE_UNRESOLVED`, `SOURCE_UNAVAILABLE`, `RESEARCH_MODULE_NOT_IMPLEMENTED`.
+$$
+W' = W_0 + \frac{\alpha}{r}BA
+$$
 
-## CLI
+This allows the training runtime to optimize a smaller set of adapter parameters. The actual trainable parameter count, configuration, loss, elapsed time, token budget and checkpoint identity are recorded.
 
-The CLI is intended to support interactive developers and automated pipelines equally. Machine-readable JSON output, stable exit codes, non-interactive execution and cancellation are first-class requirements.
+The resulting candidate is independently evaluated on previously unseen programming problems. Development-validation feedback is used for iterative improvement; final protected evaluation is separated from these loops.
 
-```bash
-# Proposed commands; not verified executable commands
-athena status
-athena doctor
-athena discover --objective "Improve defect classification" --modality image --samples 5000
-athena jobs list --json
-athena jobs inspect example_job_001
-athena datasets inspect example_dataset_001
-athena datasets export example_dataset_001 --format parquet
-athena research status
-```
+### 6. Learn from the outcome and iterate
 
-## SDK integration
+Every completed intervention produces a record containing its objective, candidate or checkpoint, evidence, resource consumption, assumptions, and measured outcome.
 
-Conceptual Python usage:
+- **Student learning loop:** Approved experiments update a candidate student checkpoint. The next iteration uses the latest approved student version.
+- **Controller learning loop:** Skill Gap and Impression update the evidence store and inform ATHENA's subsequent decisions. Verified, training-eligible experiences may also be used in a separate controller fine-tuning experiment. A controller candidate is evaluated before human-approved promotion.
 
-```python
-import os
-from athena import Athena  # proposed SDK, not a published package claim
+Neither loop guarantees improvement. Failed interventions and regressions are retained as useful experimental evidence.
 
-client = Athena(
-    api_key=os.environ["ATHENA_API_KEY"],
-    base_url=os.environ["ATHENA_BASE_URL"],
-)
-job = client.discovery.create(
-    objective="Improve industrial defect classification",
-    modality="image",
-    target_samples=5000,
-)
-print(job.id)
-```
+## Core engineering subsystems
 
-The future SDK should separate transport from typed contracts, support timeouts and explicit errors, and never trigger unbounded acquisition or training jobs implicitly.
-
-## Web dashboard
-
-The proposed dashboard includes a discovery workspace, dataset inspector, model workspace, job monitor, API console, research laboratory and benchmark laboratory. Design should prioritize accessible typography, dense but readable technical information, clear empty states and honest module status. Demonstration fixtures must be visibly labeled. The dashboard is optional for API consumers.
-
-## Scientific evaluation
-
-### Hypotheses
-
-- Model-conditioned acquisition can improve target performance per acquired sample compared with relevance-only discovery.
-- Feedback from controlled outcomes can improve future utility estimates.
-- The experimental NNM representation may offer benefits over a capacity-matched conventional representation; this remains unproven.
-
-### Initial experiment
-
-Use a small public classification dataset with permitted use. Partition it into initial training data, an acquisition pool, a validation set and a locked test set. Construct a controlled underrepresented capability or class. Give each policy the same acquisition budget and downstream training protocol. Compare performance across multiple random seeds. Keep test labels inaccessible to acquisition decisions and report uncertainty across runs.
-
-| Baseline | Purpose |
+| Component | Purpose |
 |---|---|
-| No acquisition | Establish benefit beyond continued training |
-| Random acquisition | Establish a simple budget-matched reference |
-| Metadata/relevance ranking | Test against conventional discovery |
-| Uncertainty or diversity selection | Compare against established active learning approaches |
-| Capacity-matched classical model | Isolate the proposed representation's contribution |
+| ATHENA inference engine | Model loading, reasoning, tool-mediated research and structured intervention proposals |
+| RmlUi desktop, CLI, API gateway | User interaction, task submission, experiment monitoring and control |
+| Skill Gap | Versioned capability profiles, uncertainty, diagnosis and prioritization |
+| Impression | Immutable experience records, expectation-versus-outcome feedback and evidence-based updates |
+| Knowledge base | Provenance, historical experiments, verified code and eligible training examples |
+| GitHub crawler | Scoped source acquisition and analysis, licensing and dataset provenance |
+| CodeJudge | Static analysis, runtime correctness, supported complexity assessment and performance benchmarking |
+| Hardware Memory Palace | Hardware resource graph, telemetry and budget constraints |
+| Training Lab | Model registration, controlled training, checkpointing, independent evaluation and reports |
+| RattleCP | Optional experimental integration for formal contracts and supported verification properties |
+| KeyForge | Implemented local developer credential and API-access management using established security primitives |
 
-### Metrics
+The controller is not the sole judge of its own output. Evaluation, training execution, authorization and checkpoint promotion remain separate responsibilities.
 
-Report downstream accuracy or task-appropriate F1, slice-level performance, improvement per acquired sample, improvement per byte, acquisition latency, total compute, peak memory, calibration of utility estimates, duplicate rate and provenance completeness. Compare total costs, including ATHENA's own computation.
+## Preliminary mathematical formulation
 
-### Ablation studies
+These are transparent reference formulations for the research architecture, not claims about finalized proprietary learning laws or implemented experimental policies.
 
-Once the research modules exist, compare full ATHENA with each module disabled or replaced by a documented baseline. Use controlled conditions to isolate the contribution of Skill Gap, Impression and NNM. Report negative results and failure cases as well as successes.
+### Capability representation
 
-Controlled synthetic statistical comparisons are recorded in [experiment results](docs/research/EXPERIMENT_RESULTS.md). No downstream coding-model or neural-training benchmark is asserted.
+Let $c_i$ denote an independently measured capability of a model. For a binary success metric, a point estimate is:
 
-## Related research
+$$
+\hat{p}_i = \frac{s_i}{n_i}
+$$
 
-ATHENA intersects with established work in active learning, data valuation, dataset curation, curriculum learning, influence functions, continual learning, complex-valued neural networks and quantum-inspired machine learning. The existence of these fields means novelty cannot be established merely by combining their terminology.
+where $s_i$ is the number of verified successful attempts and $n_i$ is the number of comparable verified attempts.
 
-Starting points for a literature review:
+Given a defined target $\tau_i$, the point gap is:
 
-- Burr Settles, *Active Learning Literature Survey* (2009).
-- Pang Wei Koh and Percy Liang, *Understanding Black-box Predictions via Influence Functions* (2017).
-- Amirata Ghorbani and James Zou, *Data Shapley: Equitable Valuation of Data for Machine Learning* (2019).
-- DataComp authors, *DataComp: In Search of the Next Generation of Multimodal Datasets* (2023; consult the original paper for full author list).
+$$
+g_i = \max(0, \tau_i - \hat{p}_i)
+$$
 
-These are background references, not evidence that ATHENA's proposed mechanisms work. A formal literature review and verified bibliography remain outstanding.
+Sample size, uncertainty and task difficulty matter: a weakly sampled capability is not necessarily deficient, and missing evidence is not a failure. A gap provides a research target, not proof of its cause.
 
-## Proposed repository structure
+### Impression and experimental feedback
 
-```text
-ATHENA/
-├── apps/
-│   ├── web/
-│   └── cli/
-├── packages/
-│   ├── contracts/
-│   ├── sdk-python/
-│   └── sdk-typescript/
-├── core/
-│   ├── neural_network/     # reserved research
-│   ├── impression/         # conceptual; implemented under backend/knowledge_base
-│   ├── skill_gap/          # conceptual; implemented under backend/knowledge_base
-│   └── exploration/        # reserved research
-├── engines/
-│   ├── orchestration/
-│   ├── training/
-│   ├── inference/
-│   ├── mathematics/
-│   ├── memory/
-│   └── verification/
-├── data/
-│   ├── discovery/
-│   ├── acquisition/
-│   ├── processing/
-│   ├── quality/
-│   └── provenance/
-├── infrastructure/
-├── benchmarks/
-├── research/
-├── docs/
-├── tests/
-└── README.md
+For intervention $a_t$ applied to checkpoint $M_{\theta_t}$, let
+
+$$
+M_{\theta_{t+1}} = T(M_{\theta_t}, a_t)
+$$
+
+and define its observed capability change as:
+
+$$
+\Delta c_{i,t} = c_i(\theta_{t+1}) - c_i(\theta_t).
+$$
+
+With an expectation recorded before observing the result,
+
+$$
+\delta_{i,t} = \Delta c_{i,t} - \widehat{\Delta c}_{i,t}.
+$$
+
+The prediction discrepancy is one source of evidence about the controller's expectations. It does not automatically justify a large neural update: reliability, comparable conditions, metric direction, uncertainty, and possible confounding must be considered.
+
+### Training intervention selection
+
+A candidate constrained objective is:
+
+$$
+\max_{a \in \mathcal{A}_{\mathrm{allowed}}}
+\; \mathbb{E}[\mathbf{w}^{\top}\Delta\mathbf{c}(a)]
+- \lambda C(a) - \mu R(a).
+$$
+
+Here $C$ represents normalized computational expenditure, $R$ represents normalized regressions, and $\mathbf{w}$ expresses declared capability priorities. Feasibility constraints include available VRAM, elapsed time, data access, and the approved training budget.
+
+This is a research objective, not proof that a particular optimizer is the best policy. Scores must preserve units, sample counts and uncertainty before combining normalized metrics.
+
+## Hardware-aware training
+
+The target demonstration machine is a consumer desktop:
+
+| Hardware | Target configuration |
+|---|---|
+| CPU | AMD Ryzen 9 7900X |
+| System RAM | 32 GB |
+| GPU | NVIDIA GeForce RTX 3060 Ti |
+| Dedicated VRAM | 8 GB |
+
+The Hardware Memory Palace represents CPU and logical-core relationships, cache hierarchies, memory pools, GPU resources and relevant execution limits as a typed graph. Measurements and unavailable values are distinguished.
+
+The trainer checks actual available memory, backend compatibility, storage and workload limits. Small open-weight models are the intended initial targets. Qwen2.5-Coder-0.5B-Instruct and Qwen2.5-Coder-1.5B-Instruct are candidate starting checkpoints, subject to authorization, license and actual compatibility. The model used in the final experiment must be recorded from the run manifest.
+
+## Experimental evaluation
+
+A meaningful comparison requires distinguishing improvements to the software stack from improvements to the neural network.
+
+| Group | Purpose |
+|---|---|
+| Original student | Establish unchanged baseline behavior |
+| Fixed fine-tuning control | Establish a conventional training comparison |
+| ATHENA-directed candidate | Evaluate the effect of adaptive intervention decisions |
+| Unadapted controller (optional) | Measure whether specialist controller fine-tuning adds value |
+
+The student groups start with identical original weights and equivalent evaluation conditions. Where applicable, training data access, token counts, computational budgets, and adapter configurations must be matched or differences disclosed.
+
+We record pass@1 or correctness rate with sample denominators, per-skill success, supported complexity evidence, runtime, memory, training time, token count and retention. Model-only evaluation and tool-assisted performance are reported separately. No improvement is assumed.
+
+The first demonstration focuses on the smallest reproducible end-to-end experiment rather than a claim of general superiority.
+
+### Demonstration checklist
+
+- Register a fresh student model and preserve its original checkpoint.
+- Show capability diagnosis and a selected intervention.
+- Compare independent and externally researched implementations where available.
+- Show actual training telemetry and a saved candidate adapter.
+- Evaluate original and candidate checkpoints on the same independent tasks.
+- Export the configuration, evidence, measured results, and limitations.
+
+If a mechanism or experiment is unavailable, it should be explicitly marked as pending. Synthetic fixtures must not be presented as measured runs. A fixed-plan baseline must not be called ATHENA-directed training.
+
+**Benchmark results:** No measured improvements are claimed in this draft. Publish results only after the actual run is complete and independently checked.
+
+## Technology stack and interfaces
+
+The design uses a native C++ frontend with RmlUi, CMake for native builds, and Python for model training, orchestration and analysis. The AI training stack targets PyTorch, Hugging Face Transformers and PEFT with compatible CUDA/QLoRA support. Code analysis targets native compiler tooling and independent test execution. The GitHub API supplies authorized source discovery.
+
+Exact dependencies, model revisions, supported toolchains and working commands must be drawn from the implemented repository and its dependency manifests. Rattle, optional hardware backends and alternative trainers are not required for the core demonstration.
+
+### Getting started
+
+Use the setup and launch instructions verified for the actual repository and target hardware. A complete demonstration should expose equivalent operations to:
+
+1. Build or launch the native application or CLI.
+2. Initialize the local backend and register a trainable student checkpoint.
+3. Run environment and isolation preflight checks.
+4. Register an approved dataset and evaluation protocol.
+5. Create, approve, run and monitor a bounded experiment.
+6. Reload and evaluate the resulting checkpoint.
+7. Export the experiment report.
+
+Executable commands and dependency versions must be verified against the current project before publishing. This draft intentionally does not invent installation or build commands.
+
+## Tested local commands and smallest honest demo
+
+The verified development environment is macOS arm64, Python 3.15.2, C++20 and
+CMake with the repository's cached native dependencies. No pretrained checkpoint
+revision is registered by this reconciliation. No model or GPU package is
+silently downloaded. Optional package ranges are in
+`training_lab/requirements-ml.txt`; they are not a tested PC/GPU lock.
+
+```sh
+cmake --build build -j 4
+ctest --test-dir build --output-on-failure
+python3 -m unittest discover -s training_lab/tests -q
+PYTHONPATH=CodeJudge/src python3 -m unittest discover -s CodeJudge/tests -q
+python3 -m unittest discover -s backend/knowledge_base/tests -q
+python3 -m training_lab --help
 ```
 
-This tree is a proposed organization, not an inventory of existing files.
+For a new owned synthetic fixture workspace (choose an unused path):
 
-## Proposed technology stack
+```sh
+python3 -m training_lab init-fixture --workspace /private/tmp/athena-owned-demo
+python3 -m training_lab fixture-smoke --workspace /private/tmp/athena-owned-demo
+```
 
-| Layer | Candidate technology |
-|---|---|
-| Web | React, TypeScript, Vite |
-| CLI and scientific integration | Python |
-| Backend | FastAPI |
-| Performance-critical runtime | C++20, CMake, optional Python bindings |
-| Local persistence | SQLite |
-| Dataset exchange | Parquet, JSONL, CSV |
-| API contracts | OpenAPI and JSON Schema |
+These commands perform a real tiny CPU adapter update and reload, explicitly
+**not** a pretrained coding-model benchmark or isolated dynamic evaluation.
+Owned ASCII coding examples and the character fixture are generated by the
+fixture initializer. The optional `research-run.json` also contains two reviewed
+operator-provided proposal fixtures and an owned source snapshot; no model
+independence or live GitHub crawl is claimed. The base has no third-party pretrained revision; provenance
+is `athena-owned-fixture-v1`, with operator-owned example licensing. Outputs are
+`smoke/adapter/`, `smoke/checkpoint_manifest.json`, `smoke/last_good.json` and
+`smoke/result.json`. To inspect the optional research/scaffold flow, register the
+base through the authenticated gateway and create a run from `research-run.json`;
+`athena lab research RUN_ID` and `athena lab feedback RUN_ID` expose actual records.
+Training-policy candidates remain uncertain until matched experiments exist.
+A historical labeled fixture measurement is stored at
+`training_lab/experiments/fixture-smoke-v1.json`, bound to its recorded source
+hashes; it is not a fresh run of every later code revision.
 
-The initial target is local execution on consumer hardware without mandatory paid APIs or cloud GPUs. Technology choices remain provisional until implementation and profiling justify them.
+For the authenticated scaffold/native UI and approved local-model path, follow
+[DEMO_RUNBOOK.md](DEMO_RUNBOOK.md) and
+[TRAINING_LAB_PC_SETUP.md](TRAINING_LAB_PC_SETUP.md). A real model run additionally
+requires approved safetensors weights/tokenizer and license, verified eligible
+data, compatible ML dependencies and a successfully probed independent runner.
+The active cloud setup is handled by another chat; this audit does not start
+paid compute, download models or claim a GPU is present.
 
-## Installation and quickstart
+## Responsible operation and limitations
 
-Verified installation and launch commands are pending implementation. No package publication, hosted service or repository URL is assumed. Before release, replace this section with tested prerequisites, dependency installation, configuration, launch commands, a demonstration workflow and troubleshooting instructions.
+- Generated code is untrusted. Dynamic execution requires verified isolation, resource limits and restricted network/filesystem access.
+- The model controller proposes structured interventions; it does not have unrestricted host access or authority to modify protected tests, training controls, or its own permissions.
+- Original checkpoints are immutable. Candidate versions are evaluated and promoted explicitly.
+- Only licensed, training-eligible material with traceable provenance enters training datasets.
+- Training and protected test data are separated. Benchmark contamination and duplicate problem families are investigated.
+- Runtime measurements are empirical; complexity and formal correctness claims are limited to the evidence actually available.
+- A small experiment cannot establish generalization, autonomous scientific discovery, or superiority to frontier models.
 
-## Responsible data acquisition and security
+## Future research
 
-Public accessibility is not equivalent to permission for training or redistribution. ATHENA should record dataset-specific terms, flag unresolved licenses, respect access controls and rate limits, and avoid collecting sensitive personal information. Export permissions must be evaluated separately from acquisition permissions.
+The near-term goal is to complete reproducible comparisons against conventional fine-tuning and quantify the contribution of each implemented subsystem.
 
-Operational requirements include scoped API credentials, secret redaction, tenant isolation for any hosted deployment, input validation, download quotas, protection against unsafe archives and server-side request forgery, and prohibition on executing untrusted dataset code. Treat external content as untrusted data, not system instructions. Maintain audit trails and allow cancellation of expensive operations.
+Further directions include Monte Carlo exploration of alternative training strategies, uncertainty-aware curriculum optimization, intervention policy learning across student models, and optional quantum-inspired neural representations.
 
-## Implementation status
-
-Phase I infrastructure is implemented locally in C++20. See [IMPLEMENTATION_HANDOVER.md](IMPLEMENTATION_HANDOVER.md) for verified build/launch commands, tests, dependency versions and platform limitations. The native desktop uses RmlUi; earlier web/Python stack descriptions remain proposed alternatives rather than implemented components.
-
-| Component | Verified local status |
-|---|---|
-| Native RmlUi desktop | Implemented and rendered on macOS |
-| Conversational terminal | Implemented; opens with `athena` after installation; research engine pending |
-| CLI automation commands | Implemented; use the shared gateway |
-| Shared client and REST contracts | Implemented; OpenAPI documented |
-| Loopback API gateway | Implemented and tested |
-| KeyForge credentials | Generation, authentication, scopes, expiration, revocation and rotation tested |
-| Discovery, filtering, evaluation and resource engines | Unavailable; authorized valid requests return HTTP 501 |
-| NNM | Research pending |
-| Impression Technology | Standalone Python statistical engine; exact Beta and experimental grid policies; native UI/gateway wiring deferred |
-| Skill Gap Technology | Standalone profiles, uncertainty and information-per-cost proposals; native UI/gateway wiring deferred |
-| Probabilistic exploration | Research pending |
-| Scientific benchmarks | 540 controlled synthetic statistical runs recorded; downstream model evaluation deferred |
-| Public deployment | Not deployed |
-
-## Roadmap
-
-**Phase I — Developer experience:** README, interface design, API schemas, CLI and clearly labeled demonstration fixtures.
-
-**Phase II — Conventional infrastructure:** Functional source connectors, acquisition, validation, manifests, orchestration and reproducible baseline experiments.
-
-**Phase III — Research implementation:** Independently formulate and implement NNM, Impression and Skill Gap mechanisms, preserving explicit integration boundaries.
-
-**Phase IV — Scientific validation:** Controlled comparisons, ablations, resource measurements and documented limitations.
-
-**Phase V — Productization:** Production authentication, deployment, observability, reliability, permissions and integrations with external training pipelines.
-
-## Hackathon demonstration target
-
-A credible minimum demonstration is one narrow end-to-end workflow: submit a training objective, inspect an existing dataset, discover permitted candidate sources, acquire a bounded subset, produce a provenance manifest and compare downstream results with a simple baseline. Demonstrate experimental intelligence only if the corresponding implementation and measurements exist. Clearly label mock interfaces and planned functionality.
-
-## Limitations
-
-- A black-box model API does not expose weights or gradients; capability estimates must rely on permitted behavioral evaluations or developer-supplied observations.
-- Data acquisition cannot guarantee model improvement.
-- Dataset utility depends on training protocol and evaluation design.
-- Continuous learning may introduce instability and forgetting.
-- Quantum-inspired computation has no established advantage in this project.
-- Broad source coverage, licensing automation and production-scale reliability remain future engineering work.
-
-## License and contributors
-
-License: not yet selected. No open-source licensing grant is implied by this document. Confirm the repository license and third-party obligations before distribution.
-
-Contributors: to be confirmed by the project owner. Add accurate contributor credits and any hackathon-required AI-tool disclosures before submission.
+We want to investigate whether a quantum-inspired inference architecture can explore unconventional training strategies effectively under a matched computational budget. This is a hypothesis, not an assertion that a quantum neural network inherently evaluates more possibilities or achieves quantum speedup. The current demonstration does not require quantum hardware or NNM.
 
 ---
 
-<div align="center">
-
-**ATHENA**
-
-*Better intelligence begins with better data.*
-
-</div>
+ATHENA is an attempt to engineer not just a more capable model, but a more systematic process for improving models.

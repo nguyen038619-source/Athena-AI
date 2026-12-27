@@ -87,3 +87,21 @@ and COMPLETE status. This version has no replay animation and no claim that
 opening recorded artifacts starts a new live experiment. The CLI remains usable
 without the desktop. There is a cursor polling command, not an implemented
 `watch` command.
+
+
+For the revised two-branch scaffold demo, a fresh fixture setup also generates
+`data/owned-research.json` and `research-run.json`. Register the fixture base,
+create a run from `research-run.json`, start it and inspect:
+
+```text
+build/athena lab research RUN_ID --json
+build/athena lab feedback RUN_ID --json
+```
+
+The scaffold genuinely schedules independent-first callbacks and validates the
+owned source snapshot. Its proposals are explicitly operator-provided fixtures;
+there is no live GitHub crawl, model independence claim, completed strategy
+comparison or student benchmark. A real controller, approved data and verified
+runner remain required for an empirical model experiment. Development forecast
+and outcome records live in a dedicated lab-owned ledger; the externally
+configured read-only knowledge ledger is not modified.
