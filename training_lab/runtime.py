@@ -224,8 +224,9 @@ def train(job, emit, boundary):
             # Encode prefix and answer separately so masking cannot depend on a BPE boundary.
             prefix = tokenizer(row["prompt"]+"\n", add_special_tokens=True)["input_ids"]
             answer = tokenizer(row["answer"], add_special_tokens=False)["input_ids"]
-            ids = (prefix+answer)[:hp["sequence_length"]]
-            if len(prefix) >= len(ids): raise ValueError("ANSWER_TRUNCATED")
+            ids = prefix+answer
+            # A cut-off answer would silently become a wrong training target.
+            if not answer or len(ids) > hp["sequence_length"]: raise ValueError("ANSWER_TRUNCATED")
             return ids, [-100]*len(prefix)+ids[len(prefix):]
         def batch(rows):
             encoded = [encode(row) for row in rows]; width = max(len(ids) for ids, _ in encoded)
@@ -296,7 +297,8 @@ def generator(job):
     model, tokenizer = peft_model(job["base"], hp, cfg["seed"], cfg["budget"]["max_memory_bytes"], adapter=adapter)
     model.eval()
     def generate(prompt, max_new_tokens=128):
-        inputs = tokenizer(prompt+"\n", return_tensors="pt", truncation=True, max_length=hp["sequence_length"]).to(hp["device"])
+        inputs = tokenizer(prompt+"\n", return_tensors="pt").to(hp["device"])
+        if inputs["input_ids"].shape[1] > hp["sequence_length"]: raise ValueError("PROMPT_EXCEEDS_SEQUENCE_LENGTH")
         with torch.no_grad():
             output = model.generate(**inputs, do_sample=False, max_new_tokens=max_new_tokens, pad_token_id=tokenizer.pad_token_id)
         if callable(job.get("generation_callback")):

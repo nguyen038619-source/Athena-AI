@@ -12,7 +12,8 @@ def code_hash(text):
 
 def snapshot(dataset_path, evaluation_path, *, require_reports=False):
     dataset, evaluation = read(dataset_path), read(evaluation_path)
-    fields(dataset, ("schema_version", "records"))
+    fields(dataset, ("schema_version", "records"), ("role",))
+    if dataset.get("role", "student") != "student": raise ValueError("STUDENT_DATASET_REQUIRED")
     fields(evaluation, ("schema_version", "tasks"))
     if dataset["schema_version"] != "1.0.0" or evaluation["schema_version"] != "1.0.0": raise ValueError("SCHEMA_VERSION_MISMATCH")
     if not isinstance(dataset["records"], list) or not 2 <= len(dataset["records"]) <= 1024: raise ValueError("INVALID_DATASET_SIZE")

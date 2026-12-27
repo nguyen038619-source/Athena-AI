@@ -11,7 +11,8 @@ from ..contracts import fields, identifier
 def source_record(value, requirement, budget):
     fields(value, ("source_id", "repository", "revision", "path", "license", "attribution", "approved", "training_eligible", "code", "fixture"), ("content_hash",))
     identifier(value["source_id"])
-    if value["approved"] is not True or value["training_eligible"] is not True: raise ValueError("SOURCE_NOT_ELIGIBLE")
+    if value["approved"] is not True: raise ValueError("SOURCE_NOT_ELIGIBLE")
+    if type(value["training_eligible"]) is not bool: raise ValueError("SOURCE_EXPORT_POLICY_REQUIRED")
     if value["license"] not in LICENSES: raise ValueError("SOURCE_LICENSE_UNRESOLVED")
     if type(value["fixture"]) is not bool or value["fixture"] != requirement.fixture: raise ValueError("RESEARCH_FIXTURE_MODE_MISMATCH")
     for key, limit in (("repository", 256), ("revision", 128), ("path", 256), ("attribution", 512)): text(value[key], limit)

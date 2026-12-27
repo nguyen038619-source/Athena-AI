@@ -31,6 +31,9 @@ class Supervisor:
         self.active = None
         self.threads = {}
         self._feedback = None
+        self.external_cancellations = {}
+        self.external_cancel_events = {}
+        self._pipeline = None
         # A dead process cannot safely resume an optimizer. Retain last-good artifacts.
         for run in self.store.list():
             if run["state"] not in TERMINAL | {"CREATED", "AWAITING_APPROVAL", "PROPOSAL"}:
@@ -57,10 +60,16 @@ class Supervisor:
         return {"schema_version": VERSION, "status": "available", "active_run": self.active,
                 "teacher": "registered" if controllers else "not_available",
                 "controller": {"status": "registered" if controllers else "not_available", "model_ids": controllers,
-                               "fine_tuning": "unavailable", "weight_updates_require_separate_approval": True},
-                "crawler": "not_available", "research_branches": "optional_approved_research", "knowledge_feedback": "lab_owned_ledger",
+                               "fine_tuning": "prepared_requires_owner_start", "weight_updates_require_separate_approval": True},
+                "crawler": "scoped_read_only_requires_owner_scope", "research_branches": "optional_approved_research", "knowledge_feedback": "lab_owned_ledger",
                 "knowledge": "configured" if self.knowledge.ledger else "not_available",
                 "modes": ["scaffold", "fixture", "local_peft"], "pause": "between_optimizer_steps_only"}
+
+    def pipeline(self):
+        if self._pipeline is None:
+            from .pipeline import PipelineService
+            self._pipeline = PipelineService(self)
+        return self._pipeline
 
     def _feedback_bridge(self):
         if self._feedback is None:
@@ -168,6 +177,9 @@ class Supervisor:
 
     def _worker(self, run_id, operation, **extra):
         run = self.store.get(run_id); job = self._job(run, operation, **extra)
+        if operation == "final_evaluate":
+            job["evaluation"] = job.pop("protected_evaluation_path")
+            job["evaluation_hash"] = job.pop("protected_evaluation_hash")
         job["namespace"] = Path(job["job_path"]).parent.name
         atomic(job["job_path"], job)
         # Workers receive only runtime essentials, not gateway credentials or arbitrary env.
@@ -182,8 +194,10 @@ class Supervisor:
             while True:
                 current = self.store.get(run_id)
                 if current["state"] == "CANCELLED": raise ValueError("CANCELLED")
+                flag = self.external_cancel_events.get(self.active)
+                if flag is not None and flag.is_set(): raise ValueError("CANCELLED")
                 if time.monotonic()-started > limit: raise ValueError("WORKER_RUNTIME_BUDGET_EXCEEDED")
-                self._budget(current)
+                self._budget(current, include_duration=operation != "final_evaluate")
                 if time.monotonic()-memory_sample > .25:
                     memory_sample = time.monotonic()
                     memory = resident_bytes(proc.pid)
@@ -204,7 +218,8 @@ class Supervisor:
                                 if payload["step"] != last_step+1: raise ValueError("REPLAYED_WORKER_EVENT")
                                 bounded(payload["step"], 1, current["manifest"]["config"]["hyperparameters"]["steps"], True)
                                 bounded(payload["tokens"], last_tokens, current["manifest"]["config"]["budget"]["max_tokens"], True)
-                                for key in ("training_loss", "validation_loss", "step_seconds"): bounded(payload[key], 0, 1e9)
+                                for key in ("training_loss", "step_seconds"): bounded(payload[key], 0, 1e9)
+                                if payload["validation_loss"] is not None: bounded(payload["validation_loss"], 0, 1e9)
                                 if payload["gpu_memory_bytes"] is not None: bounded(payload["gpu_memory_bytes"], 0, current["manifest"]["config"]["budget"]["max_memory_bytes"], True)
                                 last_step, last_tokens = payload["step"], payload["tokens"]
                                 self.store.update(run_id, kind, payload, metrics=self.store.get(run_id)["metrics"]+[payload])
@@ -226,15 +241,17 @@ class Supervisor:
                 proc.terminate()
                 try: proc.wait(timeout=5)
                 except subprocess.TimeoutExpired: proc.kill(); proc.wait(timeout=5)
-            if self.image and operation in {"evaluate", "research_evaluate"}:
+            # Protected-test code and reports never persist in candidate-visible run artifacts.
+            if operation == "final_evaluate": Path(job["result"]).unlink(missing_ok=True)
+            if self.image and operation in {"evaluate", "research_evaluate", "final_evaluate"}:
                 from .isolation import cleanup_job
                 cleanup_job(job["namespace"])
 
-    def _budget(self, run):
+    def _budget(self, run, include_duration=True):
         cfg = run["manifest"]["config"]; path = self.store.path(run["run_id"])
         if sum(p.stat().st_size for p in path.rglob("*") if p.is_file()) > cfg["budget"]["max_disk_bytes"]:
             raise ValueError("DISK_BUDGET_EXCEEDED")
-        if run.get("started_wall") and time.time()-run["started_wall"] > cfg["budget"]["max_seconds"]:
+        if include_duration and run.get("started_wall") and time.time()-run["started_wall"] > cfg["budget"]["max_seconds"]:
             raise ValueError("RUN_DURATION_BUDGET_EXCEEDED")
 
     def preflight(self, run_id):
@@ -454,6 +471,10 @@ class Supervisor:
     def close(self):
         with self.gate:
             if self.active:
-                run = self.store.get(self.active)
-                if run["state"] not in TERMINAL: self.command(self.active, "cancel", {})
+                if self.active in self.external_cancellations:
+                    try: self.external_cancellations[self.active]()
+                    except ValueError: pass  # Already finished between the check and the cancel.
+                else:
+                    run = self.store.get(self.active)
+                    if run["state"] not in TERMINAL: self.command(self.active, "cancel", {})
         for thread in list(self.threads.values()): thread.join(timeout=20)

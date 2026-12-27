@@ -94,7 +94,7 @@ class SourceContracts(unittest.TestCase):
         self.assertNotEqual(provider.acquire(requirement(), {})[0]["code"], "changed")
 
     def test_ineligible_unknown_license_paths_and_secrets_refused(self):
-        for change in ({"license": "unknown"}, {"approved": False}, {"training_eligible": False}, {"path": "../secret"},
+        for change in ({"license": "unknown"}, {"approved": False}, {"training_eligible": "yes"}, {"path": "../secret"},
                        {"path": ".env"}, {"path": "C:\\secret"}, {"code": "api_key='abcdefghijklmnop'"}, {"fixture": False}):
             with self.assertRaises(ValueError): OwnedSourceProvider([dict(source(), **change)]).acquire(requirement(), {})
 

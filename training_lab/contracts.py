@@ -116,13 +116,17 @@ def config(data):
         bounded(budget[key], 1, high, True)
     result["budget"] = budget
     hp = {"steps": min(8, budget["max_steps"]), "learning_rate": 0.001, "rank": 4, "sequence_length": 128,
-          "target_modules": ["q_proj", "v_proj"], "device": "cpu"}
+          "target_modules": ["q_proj", "v_proj"], "device": "cpu", "micro_batch_size": 1,
+          "gradient_accumulation_steps": 1, "save_every": 1, "eval_every": 1}
     fields(data.get("hyperparameters", {}), (), hp)
     hp.update(data.get("hyperparameters", {}))
     bounded(hp["steps"], 1, budget["max_steps"], True)
     bounded(hp["learning_rate"], 1e-6, 0.1)
     bounded(hp["rank"], 1, 16, True)
-    bounded(hp["sequence_length"], 16, 512, True)
+    bounded(hp["sequence_length"], 16, 2048, True)
+    bounded(hp["micro_batch_size"], 1, 4, True)
+    bounded(hp["gradient_accumulation_steps"], 1, 16, True)
+    for name in ("save_every", "eval_every"): bounded(hp[name], 1, hp["steps"], True)
     if hp["device"] not in {"cpu", "cuda"}: raise ValueError("INVALID_DEVICE")
     if not isinstance(hp["target_modules"], list) or not 1 <= len(hp["target_modules"]) <= 8:
         raise ValueError("INVALID_ADAPTER_TARGETS")
@@ -151,6 +155,8 @@ def validate_plan(plan, manifest, evidence_ids):
         raise ValueError("CONTINUATION_CONFIGURATION_MISMATCH")
     bounded(hp["learning_rate"], 1e-6, envelope["learning_rate"])
     if any(hp[k] != envelope[k] for k in ("sequence_length", "target_modules", "device")):
+        raise ValueError("PLAN_OUTSIDE_OPERATOR_ENVELOPE")
+    if any(hp.get(k, 1) != envelope.get(k, 1) for k in ("micro_batch_size", "gradient_accumulation_steps", "save_every", "eval_every")):
         raise ValueError("PLAN_OUTSIDE_OPERATOR_ENVELOPE")
     if plan["evaluation_strategy"] != "paired-greedy-v1" or plan["direction"] not in {"manual_fixed_plan", "local_teacher"}:
         raise ValueError("UNSUPPORTED_PLAN")
