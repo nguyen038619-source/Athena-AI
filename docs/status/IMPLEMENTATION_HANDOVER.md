@@ -4,7 +4,7 @@ ATHENA now has a native C++20/RmlUi desktop, an independent C++ CLI, a local HTT
 
 ## Build
 
-Run from the repository root. Existing local prerequisites are CMake, a C++20 compiler, GLFW, FreeType, OpenSSL 3 and SQLite. Dependency versions and archive hashes are documented in [docs/DEPENDENCIES.md](docs/DEPENDENCIES.md). This implementation was built and executed on arm64 macOS only.
+Run from the repository root. Existing local prerequisites are CMake, a C++20 compiler, GLFW, FreeType, OpenSSL 3 and SQLite. Dependency versions and archive hashes are documented in [docs/DEPENDENCIES.md](../DEPENDENCIES.md). This implementation was built and executed on arm64 macOS only.
 
 ```sh
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
@@ -37,7 +37,7 @@ Run the independently executable CLI:
 ./build/athena doctor --json
 ```
 
-To install `athena` and `athena-gateway` into a chosen prefix and use them from any directory, see [CLI_INSTALLATION.md](docs/integration/CLI_INSTALLATION.md). A bare `athena` in a terminal opens the conversational training-data workspace; `athena chat` opens it explicitly. Redirected invocation shows help, and JSON/automation commands remain non-interactive. No package-manager package or binary release has been published.
+To install `athena` and `athena-gateway` into a chosen prefix and use them from any directory, see [CLI_INSTALLATION.md](../integration/CLI_INSTALLATION.md). A bare `athena` in a terminal opens the conversational training-data workspace; `athena chat` opens it explicitly. Redirected invocation shows help, and JSON/automation commands remain non-interactive. No package-manager package or binary release has been published.
 
 Initialize the local administrator once, with its one-time secret delivered directly into the current shell's environment. This avoids a plaintext bootstrap file. It does not persist the secret or print it to ordinary terminal output. Save the credential into your secure store before ending that shell.
 
@@ -96,7 +96,7 @@ Conversational terminal sessions send raw natural-language descriptions through 
 | POST discovery/filtering/evaluation jobs | Authentication, scopes and schema validation, then explicit 501 |
 | Jobs, datasets, exports, models and feedback | Authenticated reserved contracts; explicit 501 |
 
-All paths, fields, required scopes and response conventions are in [docs/api/openapi.yaml](docs/api/openapi.yaml). That file uses JSON syntax, which is valid YAML 1.2. README examples outside the updated implementation-status section remain the earlier product specification; use the handover/OpenAPI for implemented paths.
+All paths, fields, required scopes and response conventions are in [docs/api/openapi.yaml](../api/openapi.yaml). That file uses JSON syntax, which is valid YAML 1.2. README examples outside the updated implementation-status section remain the earlier product specification; use the handover/OpenAPI for implemented paths.
 
 ## Validation
 
@@ -111,14 +111,14 @@ The tests cover secure random credential uniqueness, verification, invalid secre
 
 Native checks exercise every workspace, keyboard text input, pointer navigation, collapse, form values, credential dialogs, window resizing, DPI ratio changes and actual UI HTTP issuance/listing/rotation/revocation. Evaluation from the UI returns the explicit unavailable response. All test credentials are generated in temporary stores and redacted from reports.
 
-Actual framebuffer captures are in [docs/screenshots/](docs/screenshots/). The computer-use tool timed out attaching to the native app, so verification used the app's native render loop, in-app assertions and real front-buffer captures. Multi-monitor transitions, screen-reader accessibility, IME composition, clipboard manager behavior and Windows/Linux visuals remain untested. These are not claimed as verified.
+Actual framebuffer captures are in [docs/screenshots/](../screenshots). The computer-use tool timed out attaching to the native app, so verification used the app's native render loop, in-app assertions and real front-buffer captures. Multi-monitor transitions, screen-reader accessibility, IME composition, clipboard manager behavior and Windows/Linux visuals remain untested. These are not claimed as verified.
 
 ## Security and integration
 
-KeyForge uses OpenSSL CSPRNG secrets of 256 bits, HMAC-SHA256 verifiers, constant-time comparison and SQLite metadata. State is owner-only; unsafe existing permissions and symlinks are refused. Separate administrator authority, project/environment binding, expiration, revocation and scope checks are enforced at the gateway. The service is hard-bound to IPv4 loopback, with four workers, a 16-connection task queue, 64 KiB bodies and bounded socket inactivity timeouts. Minute quotas are single-process. Full security decisions and limits are in [CREDENTIAL_ARCHITECTURE.md](docs/security/CREDENTIAL_ARCHITECTURE.md).
+KeyForge uses OpenSSL CSPRNG secrets of 256 bits, HMAC-SHA256 verifiers, constant-time comparison and SQLite metadata. State is owner-only; unsafe existing permissions and symlinks are refused. Separate administrator authority, project/environment binding, expiration, revocation and scope checks are enforced at the gateway. The service is hard-bound to IPv4 loopback, with four workers, a 16-connection task queue, 64 KiB bodies and bounded socket inactivity timeouts. Minute quotas are single-process. Full security decisions and limits are in [CREDENTIAL_ARCHITECTURE.md](../security/CREDENTIAL_ARCHITECTURE.md).
 
 The server verifier key is an owner-only file, not a hardware-backed vault. Memory/clipboard erasure is best effort. No TLS, remote deployment, distributed quota service, administrative federation, automatic recovery, scientific jobs or production operations are included. Keep this local. The macOS bundle includes UI resources but still depends on installed native dynamic libraries; it is not signed, notarized or packaged for distribution.
 
-Backend integration lives at `communication/backend_bridge/backend.hpp`, with construction in `apps/gateway/main.cpp`. Native UI and CLI share `communication/client/` and `communication/contracts/`. Researchers can replace `UnavailableBackend` without rewriting the access/presentation layers. Before connecting long-running computation, add bounded job scheduling, deadlines/cancellation and context-aware resource ownership, as detailed in [BACKEND_INTEGRATION.md](docs/integration/BACKEND_INTEGRATION.md).
+Backend integration lives at `communication/backend_bridge/backend.hpp`, with construction in `apps/gateway/main.cpp`. Native UI and CLI share `communication/client/` and `communication/contracts/`. Researchers can replace `UnavailableBackend` without rewriting the access/presentation layers. Before connecting long-running computation, add bounded job scheduling, deadlines/cancellation and context-aware resource ownership, as detailed in [BACKEND_INTEGRATION.md](../integration/BACKEND_INTEGRATION.md).
 
 Research directories remain untouched. No neural layers, quantum operations, model training/inference, gap detection, curiosity, Monte Carlo policies, discovery, extraction, filtering, ranking, quality scoring, deduplication, verification or scientific mathematics were implemented.

@@ -73,4 +73,4 @@ trusted daemon/kernel and provisioned image; it is not a VM security claim.
 This adapter has not been exercised against Docker on this development host.
 
 Current limitations and measured verification are recorded in
-[training_lab/docs/IMPLEMENTATION_STATUS.md](training_lab/docs/IMPLEMENTATION_STATUS.md).
+[training_lab/docs/IMPLEMENTATION_STATUS.md](../../training_lab/docs/IMPLEMENTATION_STATUS.md).

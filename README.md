@@ -1,6 +1,8 @@
 # ATHENA
 
-### An AI engineering agent that trains other AI models.
+### The AI engineer that trains other AIs.
+
+**It finds what a coding model can't do, teaches it on your own hardware, then tests whether it actually learned.**
 
 ATHENA is a local-first, experimental AI training system for coding models. It investigates whether a specialized AI engineering agent can identify another model's weaknesses, research alternative implementations, design training interventions, and improve the model through verified experiments.
 
@@ -41,6 +43,22 @@ map, solo fixes, actual verification and isolated branch ownership. Existing
 foundations and new work are identified there. The ordered steps for a real run
 are in [the target-PC handoff](docs/AFTERNOON_HANDOFF.md); no inference that an AI coding
 assistant was ATHENA's runtime controller is intended.
+
+## Repository map
+
+Most relevant first:
+
+| Folder | What it holds |
+|---|---|
+| [`teacher_model/`](teacher_model/README.md) | The teacher: planning policy, training harness, checkpoints and recorded student results |
+| `training_lab/` | Supervised experiments: approvals, datasets, training, evaluation and reports |
+| [`CodeJudge/`](CodeJudge/README.md) | Checks generated code for correctness, then efficiency |
+| [`backend/knowledge_base/`](backend/knowledge_base/README.md) | Skill Gap and Impression engines |
+| [`hardware_palace/`](hardware_palace/README.md) | Inspects the machine so training fits it |
+| `apps/`, `ui/` | Native desktop app, command line and gateway programs |
+| `gateway/`, `communication/`, `keyforge/` | Local API server, client contracts and API keys |
+| `scripts/`, `tests/`, `cmake/` | Report builders, integration tests and build support |
+| `docs/` | [Guides](docs/guides), [status](docs/status), [architecture](docs/architecture), [research](docs/research) and offline result pages |
 
 ## Why ATHENA?
 
@@ -374,8 +392,8 @@ A historical labeled fixture measurement is stored at
 hashes; it is not a fresh run of every later code revision.
 
 For the authenticated scaffold/native UI and approved local-model path, follow
-[DEMO_RUNBOOK.md](DEMO_RUNBOOK.md) and
-[TRAINING_LAB_PC_SETUP.md](TRAINING_LAB_PC_SETUP.md). A real model run additionally
+[docs/guides/DEMO_RUNBOOK.md](docs/guides/DEMO_RUNBOOK.md) and
+[docs/guides/TRAINING_LAB_PC_SETUP.md](docs/guides/TRAINING_LAB_PC_SETUP.md). A real model run additionally
 requires approved safetensors weights/tokenizer and license, verified eligible
 data, compatible ML dependencies and a successfully probed independent runner.
 The active cloud setup is handled by another chat; this audit does not start

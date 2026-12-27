@@ -111,4 +111,8 @@ configs use the `pc-v2` data name, so an older session retrains instead of mixin
 
 Checks on macOS: 189 lab tests (one skipped: needs PyTorch), 73 CodeJudge, 47 knowledge,
 four vault, all native CTest suites, dry run with zero optimizer steps. Not exercised:
-real models, PyTorch, CUDA, real Docker, WSL2. TEST_RESULTS.md records an earlier pass.
+real models, PyTorch, CUDA, real Docker, WSL2. `docs/status/TEST_RESULTS.md` records an earlier pass.
+
+Repository tidy (2026-12-27): root guides and status notes moved to `docs/guides`, `docs/status`,
+`docs/architecture` and `docs/research`; two pointer-only root pages were removed. Code folders did not
+move. README has a new hook and repository map; the GitHub description is set.

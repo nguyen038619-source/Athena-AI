@@ -39,7 +39,7 @@ after process exit, hard CPU trainer RAM quota, public/multi-tenant deployment,
 live crawler acquisition and NNM. Skill Gap and Impression algorithms remain owned by
 the existing research modules. No replacement mathematical scoring is added.
 
-Run the reproducible checks in [the runbook](../../DEMO_RUNBOOK.md). The full
+Run the reproducible checks in [the runbook](../../docs/guides/DEMO_RUNBOOK.md). The full
 `local_peft` command path is implemented but cannot be reported operational until
 an approved local model, ML environment and verified isolated runner complete it
 on the target PC.

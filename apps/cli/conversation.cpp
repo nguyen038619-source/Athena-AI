@@ -106,7 +106,7 @@ int run_conversation(const ClientConfig &config, bool no_color) {
         }
         if (line == "/setup") {
             std::cout << "ATHENA is installed. A separate local gateway supplies authenticated access.\n\n"
-                         "1. Follow IMPLEMENTATION_HANDOVER.md for first-run administrator bootstrap.\n"
+                         "1. Follow docs/status/IMPLEMENTATION_HANDOVER.md for first-run administrator bootstrap.\n"
                          "2. Start athena-gateway with the same project and environment as this session.\n"
                          "3. Supply ATHENA_API_KEY, or use athena auth login --token-stdin on macOS.\n"
                          "4. Run athena again. Use athena config set endpoint to change the local port.\n\n"
