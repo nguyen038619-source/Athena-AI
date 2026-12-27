@@ -10,6 +10,60 @@ ATHENA is a local-first, experimental AI training system for coding models. It i
 
 > **ForgeHacks project status:** This README describes the current architecture and demonstration protocol. Implementation and experiments are ongoing. Planned capabilities are not claims of completed functionality, measured model improvements, formal verification, or quantum computational advantage. The repository's actual implementation and test results should determine the final feature and experiment status.
 
+## Run it
+
+ATHENA runs in your terminal, on your device. **The model being trained is a local file, so it needs no API key.**
+
+**1. Get it and see the recorded result.** This needs only Git and Python 3.12 or newer:
+
+```sh
+git clone https://github.com/nguyen038619-source/Athena-AI.git
+cd Athena-AI
+python3 -m training_lab results
+```
+
+On Windows, type `python` instead of `python3`.
+
+**2. Train a student yourself.** Download the [7B teacher](https://huggingface.co/Qwen/Qwen2.5-Coder-7B-Instruct-GGUF/resolve/main/qwen2.5-coder-7b-instruct-q4_k_m.gguf)
+and the [0.5B student](https://huggingface.co/Qwen/Qwen2.5-Coder-0.5B-Instruct-GGUF/resolve/main/qwen2.5-coder-0.5b-instruct-q4_k_m.gguf)
+into the `Athena-AI` folder, then:
+
+```sh
+python3 -m pip install -r teacher_model/requirements.txt --extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cpu
+python3 -m training_lab ask
+```
+
+Type a goal, then choose `plan`, `train` or `twice`. Results are saved in `runs/`. It can teach four skills so far:
+gradients, prediction errors, classification and statistics.
+
+**3. Or connect an AI agent through MCP.** The bridge lets an agent such as Claude Code or Codex work with ATHENA:
+
+```text
+AI agent  <-- MCP over stdin/stdout -->  ATHENA bridge  <-->  teacher and student models on your device
+```
+
+Add this to your agent's MCP settings, with your own full paths:
+
+```json
+{
+  "mcpServers": {
+    "athena": {
+      "command": "python3",
+      "args": ["-m", "training_lab", "mcp",
+               "--teacher", "/full/path/qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+               "--student", "/full/path/qwen2.5-coder-0.5b-instruct-q4_k_m.gguf"],
+      "env": {"PYTHONPATH": "/full/path/Athena-AI"}
+    }
+  }
+}
+```
+
+The agent can read results, check code, plan a lesson and follow a run. It can train only if you add `--allow-training`
+to `args`. The bridge opens no network port, and a run stops if the agent disconnects. Leave out the two model paths to
+try it without downloading anything. The agent you connect may use its own online account; ATHENA and the student do not.
+
+*Tested:* the bridge's connection, tools and safety checks. *Not yet tested:* a full training run started through the bridge.
+
 ## Recorded result
 
 **See it:** download the repository and open [`demo/index.html`](demo/index.html) in a browser. It replays this run step by step, offline.
@@ -40,7 +94,8 @@ its complete runtime path or model-specific behavior is not verified.
 
 | Subsystem | Status | Inspected evidence / remaining gap |
 |---|---|---|
-| Native RmlUi desktop, CLI, authenticated gateway and KeyForge | Implemented | Native build and integration suites; preserved UI |
+| Terminal commands and local MCP bridge | Implemented | `training_lab ask`, `results` and `mcp`; no API key. Training through the bridge is not yet run with real models |
+| Native desktop, C++ CLI, gateway and KeyForge | Optional | Earlier interface, still built and tested. Its gateway uses a local access key of its own; terminal training does not need it |
 | Student registry, immutable bases, approvals, events and Training Lab controls | Implemented | `training_lab/`; immutable promoted-adapter lineage and new approved student interventions supported |
 | ATHENA controller inference / structured proposals | Partial | Separate local-model adapter; no owner-provisioned controller run verified |
 | Real pretrained-student LoRA training | Partial | Reviewed optional PEFT runtime; only labeled CPU character-fixture updates/reload measured here |
@@ -75,12 +130,12 @@ Most relevant first:
 |---|---|
 | [`teacher_model/`](teacher_model/README.md) | The teacher: planning policy, training harness, checkpoints and recorded student results |
 | [`demo/`](demo/index.html) | Offline replay of the recorded training run |
-| `training_lab/` | Supervised experiments: approvals, datasets, training, evaluation and reports |
+| `training_lab/` | Terminal commands, the MCP bridge and supervised experiments |
 | [`CodeJudge/`](CodeJudge/README.md) | Checks generated code for correctness, then efficiency |
 | [`backend/knowledge_base/`](backend/knowledge_base/README.md) | Skill Gap and Impression engines |
 | [`hardware_palace/`](hardware_palace/README.md) | Inspects the machine so training fits it |
-| `apps/`, `ui/` | Native desktop app, command line and gateway programs |
-| `gateway/`, `communication/`, `keyforge/` | Local API server, client contracts and API keys |
+| `apps/`, `ui/` | Optional native programs, including the earlier desktop app |
+| `gateway/`, `communication/`, `keyforge/` | Optional local API server and its access keys |
 | `scripts/`, `tests/`, `cmake/` | Report builders, integration tests and build support |
 | `docs/` | [Guides](docs/guides), [status](docs/status), [architecture](docs/architecture), [research](docs/research) and offline result pages |
 
@@ -353,27 +408,17 @@ The first demonstration focuses on the smallest reproducible end-to-end experime
 
 If a mechanism or experiment is unavailable, it should be explicitly marked as pending. Synthetic fixtures must not be presented as measured runs. A fixed-plan baseline must not be called ATHENA-directed training.
 
-**Benchmark results:** No measured improvements are claimed in this draft. Publish results only after the actual run is complete and independently checked.
+**Benchmark results:** See the [recorded result](#recorded-result) and its limits.
 
 ## Technology stack and interfaces
 
-The design uses a native C++ frontend with RmlUi, CMake for native builds, and Python for model training, orchestration and analysis. The AI training stack targets PyTorch, Hugging Face Transformers and PEFT with compatible CUDA/QLoRA support. Code analysis targets native compiler tooling and independent test execution. The GitHub API supplies authorized source discovery.
+People use ATHENA from the terminal, and AI agents connect through a local MCP bridge. Python handles model training, orchestration and analysis; the optional native programs use C++ and CMake. The AI training stack targets PyTorch, Hugging Face Transformers and PEFT with compatible CUDA/QLoRA support. Code analysis targets native compiler tooling and independent test execution. The GitHub API supplies authorized source discovery.
 
 Exact dependencies, model revisions, supported toolchains and working commands must be drawn from the implemented repository and its dependency manifests. Rattle, optional hardware backends and alternative trainers are not required for the core demonstration.
 
 ### Getting started
 
-Use the setup and launch instructions verified for the actual repository and target hardware. A complete demonstration should expose equivalent operations to:
-
-1. Build or launch the native application or CLI.
-2. Initialize the local backend and register a trainable student checkpoint.
-3. Run environment and isolation preflight checks.
-4. Register an approved dataset and evaluation protocol.
-5. Create, approve, run and monitor a bounded experiment.
-6. Reload and evaluate the resulting checkpoint.
-7. Export the experiment report.
-
-Executable commands and dependency versions must be verified against the current project before publishing. This draft intentionally does not invent installation or build commands.
+Follow [Run it](#run-it). The commands below are for developers.
 
 ## Tested local commands and smallest honest demo
 

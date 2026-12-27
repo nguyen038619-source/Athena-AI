@@ -14,3 +14,5 @@ node_modules/
 conversation_vault/daily/
 conversation_vault/archives/
 conversation_vault/.lock
+
+runs/
