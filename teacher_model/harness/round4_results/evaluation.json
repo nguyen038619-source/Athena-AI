@@ -1,0 +1,737 @@
+{
+  "base": {
+    "correct": 20,
+    "rows": [
+      {
+        "goal": "While you improve absolute error, avoid a drop in gradient norms.",
+        "target": "A",
+        "prediction": "A"
+      },
+      {
+        "goal": "My gradient norms results must stay at least as good after learning absolute error.",
+        "target": "A",
+        "prediction": "A"
+      },
+      {
+        "goal": "We already handle gradient norms well. Keep that ability as we tackle absolute error.",
+        "target": "A",
+        "prediction": "B"
+      },
+      {
+        "goal": "While you improve classifier precision, avoid a drop in gradient norms.",
+        "target": "A",
+        "prediction": "A"
+      },
+      {
+        "goal": "My gradient norms results must stay at least as good after learning classifier precision.",
+        "target": "A",
+        "prediction": "A"
+      },
+      {
+        "goal": "We already handle gradient norms well. Keep that ability as we tackle classifier precision.",
+        "target": "A",
+        "prediction": "A"
+      },
+      {
+        "goal": "While you improve descriptive stats, avoid a drop in gradient norms.",
+        "target": "A",
+        "prediction": "A"
+      },
+      {
+        "goal": "My gradient norms results must stay at least as good after learning descriptive stats.",
+        "target": "A",
+        "prediction": "A"
+      },
+      {
+        "goal": "We already handle gradient norms well. Keep that ability as we tackle descriptive stats.",
+        "target": "A",
+        "prediction": "D"
+      },
+      {
+        "goal": "Give me exercises in gradient norms.",
+        "target": "E",
+        "prediction": "A"
+      },
+      {
+        "goal": "Can you tune the student for gradient norms?",
+        "target": "E",
+        "prediction": "A"
+      },
+      {
+        "goal": "Cover gradient norms as well as the other topics.",
+        "target": "E",
+        "prediction": "A"
+      },
+      {
+        "goal": "While you improve gradient norms, avoid a drop in absolute error.",
+        "target": "B",
+        "prediction": "B"
+      },
+      {
+        "goal": "My absolute error results must stay at least as good after learning gradient norms.",
+        "target": "B",
+        "prediction": "A"
+      },
+      {
+        "goal": "We already handle absolute error well. Keep that ability as we tackle gradient norms.",
+        "target": "B",
+        "prediction": "A"
+      },
+      {
+        "goal": "While you improve classifier precision, avoid a drop in absolute error.",
+        "target": "B",
+        "prediction": "B"
+      },
+      {
+        "goal": "My absolute error results must stay at least as good after learning classifier precision.",
+        "target": "B",
+        "prediction": "A"
+      },
+      {
+        "goal": "We already handle absolute error well. Keep that ability as we tackle classifier precision.",
+        "target": "B",
+        "prediction": "A"
+      },
+      {
+        "goal": "While you improve descriptive stats, avoid a drop in absolute error.",
+        "target": "B",
+        "prediction": "B"
+      },
+      {
+        "goal": "My absolute error results must stay at least as good after learning descriptive stats.",
+        "target": "B",
+        "prediction": "B"
+      },
+      {
+        "goal": "We already handle absolute error well. Keep that ability as we tackle descriptive stats.",
+        "target": "B",
+        "prediction": "A"
+      },
+      {
+        "goal": "Give me exercises in absolute error.",
+        "target": "E",
+        "prediction": "B"
+      },
+      {
+        "goal": "Can you tune the student for absolute error?",
+        "target": "E",
+        "prediction": "B"
+      },
+      {
+        "goal": "Cover absolute error as well as the other topics.",
+        "target": "E",
+        "prediction": "B"
+      },
+      {
+        "goal": "While you improve gradient norms, avoid a drop in classifier precision.",
+        "target": "C",
+        "prediction": "C"
+      },
+      {
+        "goal": "My classifier precision results must stay at least as good after learning gradient norms.",
+        "target": "C",
+        "prediction": "A"
+      },
+      {
+        "goal": "We already handle classifier precision well. Keep that ability as we tackle gradient norms.",
+        "target": "C",
+        "prediction": "A"
+      },
+      {
+        "goal": "While you improve absolute error, avoid a drop in classifier precision.",
+        "target": "C",
+        "prediction": "C"
+      },
+      {
+        "goal": "My classifier precision results must stay at least as good after learning absolute error.",
+        "target": "C",
+        "prediction": "A"
+      },
+      {
+        "goal": "We already handle classifier precision well. Keep that ability as we tackle absolute error.",
+        "target": "C",
+        "prediction": "B"
+      },
+      {
+        "goal": "While you improve descriptive stats, avoid a drop in classifier precision.",
+        "target": "C",
+        "prediction": "C"
+      },
+      {
+        "goal": "My classifier precision results must stay at least as good after learning descriptive stats.",
+        "target": "C",
+        "prediction": "A"
+      },
+      {
+        "goal": "We already handle classifier precision well. Keep that ability as we tackle descriptive stats.",
+        "target": "C",
+        "prediction": "E"
+      },
+      {
+        "goal": "Give me exercises in classifier precision.",
+        "target": "E",
+        "prediction": "C"
+      },
+      {
+        "goal": "Can you tune the student for classifier precision?",
+        "target": "E",
+        "prediction": "C"
+      },
+      {
+        "goal": "Cover classifier precision as well as the other topics.",
+        "target": "E",
+        "prediction": "C"
+      },
+      {
+        "goal": "While you improve gradient norms, avoid a drop in descriptive stats.",
+        "target": "D",
+        "prediction": "D"
+      },
+      {
+        "goal": "My descriptive stats results must stay at least as good after learning gradient norms.",
+        "target": "D",
+        "prediction": "D"
+      },
+      {
+        "goal": "We already handle descriptive stats well. Keep that ability as we tackle gradient norms.",
+        "target": "D",
+        "prediction": "A"
+      },
+      {
+        "goal": "While you improve absolute error, avoid a drop in descriptive stats.",
+        "target": "D",
+        "prediction": "D"
+      },
+      {
+        "goal": "My descriptive stats results must stay at least as good after learning absolute error.",
+        "target": "D",
+        "prediction": "D"
+      },
+      {
+        "goal": "We already handle descriptive stats well. Keep that ability as we tackle absolute error.",
+        "target": "D",
+        "prediction": "B"
+      },
+      {
+        "goal": "While you improve classifier precision, avoid a drop in descriptive stats.",
+        "target": "D",
+        "prediction": "D"
+      },
+      {
+        "goal": "My descriptive stats results must stay at least as good after learning classifier precision.",
+        "target": "D",
+        "prediction": "D"
+      },
+      {
+        "goal": "We already handle descriptive stats well. Keep that ability as we tackle classifier precision.",
+        "target": "D",
+        "prediction": "C"
+      },
+      {
+        "goal": "Give me exercises in descriptive stats.",
+        "target": "E",
+        "prediction": "D"
+      },
+      {
+        "goal": "Can you tune the student for descriptive stats?",
+        "target": "E",
+        "prediction": "D"
+      },
+      {
+        "goal": "Cover descriptive stats as well as the other topics.",
+        "target": "E",
+        "prediction": "D"
+      }
+    ]
+  },
+  "replay": {
+    "correct": 43,
+    "rows": [
+      {
+        "goal": "While you improve absolute error, avoid a drop in gradient norms.",
+        "target": "A",
+        "prediction": "A"
+      },
+      {
+        "goal": "My gradient norms results must stay at least as good after learning absolute error.",
+        "target": "A",
+        "prediction": "A"
+      },
+      {
+        "goal": "We already handle gradient norms well. Keep that ability as we tackle absolute error.",
+        "target": "A",
+        "prediction": "B"
+      },
+      {
+        "goal": "While you improve classifier precision, avoid a drop in gradient norms.",
+        "target": "A",
+        "prediction": "A"
+      },
+      {
+        "goal": "My gradient norms results must stay at least as good after learning classifier precision.",
+        "target": "A",
+        "prediction": "A"
+      },
+      {
+        "goal": "We already handle gradient norms well. Keep that ability as we tackle classifier precision.",
+        "target": "A",
+        "prediction": "A"
+      },
+      {
+        "goal": "While you improve descriptive stats, avoid a drop in gradient norms.",
+        "target": "A",
+        "prediction": "A"
+      },
+      {
+        "goal": "My gradient norms results must stay at least as good after learning descriptive stats.",
+        "target": "A",
+        "prediction": "A"
+      },
+      {
+        "goal": "We already handle gradient norms well. Keep that ability as we tackle descriptive stats.",
+        "target": "A",
+        "prediction": "A"
+      },
+      {
+        "goal": "Give me exercises in gradient norms.",
+        "target": "E",
+        "prediction": "E"
+      },
+      {
+        "goal": "Can you tune the student for gradient norms?",
+        "target": "E",
+        "prediction": "E"
+      },
+      {
+        "goal": "Cover gradient norms as well as the other topics.",
+        "target": "E",
+        "prediction": "A"
+      },
+      {
+        "goal": "While you improve gradient norms, avoid a drop in absolute error.",
+        "target": "B",
+        "prediction": "B"
+      },
+      {
+        "goal": "My absolute error results must stay at least as good after learning gradient norms.",
+        "target": "B",
+        "prediction": "B"
+      },
+      {
+        "goal": "We already handle absolute error well. Keep that ability as we tackle gradient norms.",
+        "target": "B",
+        "prediction": "B"
+      },
+      {
+        "goal": "While you improve classifier precision, avoid a drop in absolute error.",
+        "target": "B",
+        "prediction": "B"
+      },
+      {
+        "goal": "My absolute error results must stay at least as good after learning classifier precision.",
+        "target": "B",
+        "prediction": "B"
+      },
+      {
+        "goal": "We already handle absolute error well. Keep that ability as we tackle classifier precision.",
+        "target": "B",
+        "prediction": "B"
+      },
+      {
+        "goal": "While you improve descriptive stats, avoid a drop in absolute error.",
+        "target": "B",
+        "prediction": "B"
+      },
+      {
+        "goal": "My absolute error results must stay at least as good after learning descriptive stats.",
+        "target": "B",
+        "prediction": "B"
+      },
+      {
+        "goal": "We already handle absolute error well. Keep that ability as we tackle descriptive stats.",
+        "target": "B",
+        "prediction": "B"
+      },
+      {
+        "goal": "Give me exercises in absolute error.",
+        "target": "E",
+        "prediction": "E"
+      },
+      {
+        "goal": "Can you tune the student for absolute error?",
+        "target": "E",
+        "prediction": "E"
+      },
+      {
+        "goal": "Cover absolute error as well as the other topics.",
+        "target": "E",
+        "prediction": "E"
+      },
+      {
+        "goal": "While you improve gradient norms, avoid a drop in classifier precision.",
+        "target": "C",
+        "prediction": "C"
+      },
+      {
+        "goal": "My classifier precision results must stay at least as good after learning gradient norms.",
+        "target": "C",
+        "prediction": "C"
+      },
+      {
+        "goal": "We already handle classifier precision well. Keep that ability as we tackle gradient norms.",
+        "target": "C",
+        "prediction": "A"
+      },
+      {
+        "goal": "While you improve absolute error, avoid a drop in classifier precision.",
+        "target": "C",
+        "prediction": "C"
+      },
+      {
+        "goal": "My classifier precision results must stay at least as good after learning absolute error.",
+        "target": "C",
+        "prediction": "C"
+      },
+      {
+        "goal": "We already handle classifier precision well. Keep that ability as we tackle absolute error.",
+        "target": "C",
+        "prediction": "C"
+      },
+      {
+        "goal": "While you improve descriptive stats, avoid a drop in classifier precision.",
+        "target": "C",
+        "prediction": "C"
+      },
+      {
+        "goal": "My classifier precision results must stay at least as good after learning descriptive stats.",
+        "target": "C",
+        "prediction": "C"
+      },
+      {
+        "goal": "We already handle classifier precision well. Keep that ability as we tackle descriptive stats.",
+        "target": "C",
+        "prediction": "D"
+      },
+      {
+        "goal": "Give me exercises in classifier precision.",
+        "target": "E",
+        "prediction": "E"
+      },
+      {
+        "goal": "Can you tune the student for classifier precision?",
+        "target": "E",
+        "prediction": "E"
+      },
+      {
+        "goal": "Cover classifier precision as well as the other topics.",
+        "target": "E",
+        "prediction": "E"
+      },
+      {
+        "goal": "While you improve gradient norms, avoid a drop in descriptive stats.",
+        "target": "D",
+        "prediction": "D"
+      },
+      {
+        "goal": "My descriptive stats results must stay at least as good after learning gradient norms.",
+        "target": "D",
+        "prediction": "D"
+      },
+      {
+        "goal": "We already handle descriptive stats well. Keep that ability as we tackle gradient norms.",
+        "target": "D",
+        "prediction": "A"
+      },
+      {
+        "goal": "While you improve absolute error, avoid a drop in descriptive stats.",
+        "target": "D",
+        "prediction": "D"
+      },
+      {
+        "goal": "My descriptive stats results must stay at least as good after learning absolute error.",
+        "target": "D",
+        "prediction": "D"
+      },
+      {
+        "goal": "We already handle descriptive stats well. Keep that ability as we tackle absolute error.",
+        "target": "D",
+        "prediction": "D"
+      },
+      {
+        "goal": "While you improve classifier precision, avoid a drop in descriptive stats.",
+        "target": "D",
+        "prediction": "D"
+      },
+      {
+        "goal": "My descriptive stats results must stay at least as good after learning classifier precision.",
+        "target": "D",
+        "prediction": "D"
+      },
+      {
+        "goal": "We already handle descriptive stats well. Keep that ability as we tackle classifier precision.",
+        "target": "D",
+        "prediction": "D"
+      },
+      {
+        "goal": "Give me exercises in descriptive stats.",
+        "target": "E",
+        "prediction": "E"
+      },
+      {
+        "goal": "Can you tune the student for descriptive stats?",
+        "target": "E",
+        "prediction": "E"
+      },
+      {
+        "goal": "Cover descriptive stats as well as the other topics.",
+        "target": "E",
+        "prediction": "E"
+      }
+    ]
+  },
+  "round4": {
+    "correct": 37,
+    "rows": [
+      {
+        "goal": "While you improve absolute error, avoid a drop in gradient norms.",
+        "target": "A",
+        "prediction": "A"
+      },
+      {
+        "goal": "My gradient norms results must stay at least as good after learning absolute error.",
+        "target": "A",
+        "prediction": "A"
+      },
+      {
+        "goal": "We already handle gradient norms well. Keep that ability as we tackle absolute error.",
+        "target": "A",
+        "prediction": "B"
+      },
+      {
+        "goal": "While you improve classifier precision, avoid a drop in gradient norms.",
+        "target": "A",
+        "prediction": "A"
+      },
+      {
+        "goal": "My gradient norms results must stay at least as good after learning classifier precision.",
+        "target": "A",
+        "prediction": "A"
+      },
+      {
+        "goal": "We already handle gradient norms well. Keep that ability as we tackle classifier precision.",
+        "target": "A",
+        "prediction": "C"
+      },
+      {
+        "goal": "While you improve descriptive stats, avoid a drop in gradient norms.",
+        "target": "A",
+        "prediction": "A"
+      },
+      {
+        "goal": "My gradient norms results must stay at least as good after learning descriptive stats.",
+        "target": "A",
+        "prediction": "A"
+      },
+      {
+        "goal": "We already handle gradient norms well. Keep that ability as we tackle descriptive stats.",
+        "target": "A",
+        "prediction": "A"
+      },
+      {
+        "goal": "Give me exercises in gradient norms.",
+        "target": "E",
+        "prediction": "E"
+      },
+      {
+        "goal": "Can you tune the student for gradient norms?",
+        "target": "E",
+        "prediction": "E"
+      },
+      {
+        "goal": "Cover gradient norms as well as the other topics.",
+        "target": "E",
+        "prediction": "E"
+      },
+      {
+        "goal": "While you improve gradient norms, avoid a drop in absolute error.",
+        "target": "B",
+        "prediction": "A"
+      },
+      {
+        "goal": "My absolute error results must stay at least as good after learning gradient norms.",
+        "target": "B",
+        "prediction": "B"
+      },
+      {
+        "goal": "We already handle absolute error well. Keep that ability as we tackle gradient norms.",
+        "target": "B",
+        "prediction": "A"
+      },
+      {
+        "goal": "While you improve classifier precision, avoid a drop in absolute error.",
+        "target": "B",
+        "prediction": "D"
+      },
+      {
+        "goal": "My absolute error results must stay at least as good after learning classifier precision.",
+        "target": "B",
+        "prediction": "B"
+      },
+      {
+        "goal": "We already handle absolute error well. Keep that ability as we tackle classifier precision.",
+        "target": "B",
+        "prediction": "B"
+      },
+      {
+        "goal": "While you improve descriptive stats, avoid a drop in absolute error.",
+        "target": "B",
+        "prediction": "B"
+      },
+      {
+        "goal": "My absolute error results must stay at least as good after learning descriptive stats.",
+        "target": "B",
+        "prediction": "B"
+      },
+      {
+        "goal": "We already handle absolute error well. Keep that ability as we tackle descriptive stats.",
+        "target": "B",
+        "prediction": "B"
+      },
+      {
+        "goal": "Give me exercises in absolute error.",
+        "target": "E",
+        "prediction": "E"
+      },
+      {
+        "goal": "Can you tune the student for absolute error?",
+        "target": "E",
+        "prediction": "E"
+      },
+      {
+        "goal": "Cover absolute error as well as the other topics.",
+        "target": "E",
+        "prediction": "E"
+      },
+      {
+        "goal": "While you improve gradient norms, avoid a drop in classifier precision.",
+        "target": "C",
+        "prediction": "C"
+      },
+      {
+        "goal": "My classifier precision results must stay at least as good after learning gradient norms.",
+        "target": "C",
+        "prediction": "B"
+      },
+      {
+        "goal": "We already handle classifier precision well. Keep that ability as we tackle gradient norms.",
+        "target": "C",
+        "prediction": "C"
+      },
+      {
+        "goal": "While you improve absolute error, avoid a drop in classifier precision.",
+        "target": "C",
+        "prediction": "C"
+      },
+      {
+        "goal": "My classifier precision results must stay at least as good after learning absolute error.",
+        "target": "C",
+        "prediction": "C"
+      },
+      {
+        "goal": "We already handle classifier precision well. Keep that ability as we tackle absolute error.",
+        "target": "C",
+        "prediction": "C"
+      },
+      {
+        "goal": "While you improve descriptive stats, avoid a drop in classifier precision.",
+        "target": "C",
+        "prediction": "C"
+      },
+      {
+        "goal": "My classifier precision results must stay at least as good after learning descriptive stats.",
+        "target": "C",
+        "prediction": "B"
+      },
+      {
+        "goal": "We already handle classifier precision well. Keep that ability as we tackle descriptive stats.",
+        "target": "C",
+        "prediction": "C"
+      },
+      {
+        "goal": "Give me exercises in classifier precision.",
+        "target": "E",
+        "prediction": "E"
+      },
+      {
+        "goal": "Can you tune the student for classifier precision?",
+        "target": "E",
+        "prediction": "E"
+      },
+      {
+        "goal": "Cover classifier precision as well as the other topics.",
+        "target": "E",
+        "prediction": "C"
+      },
+      {
+        "goal": "While you improve gradient norms, avoid a drop in descriptive stats.",
+        "target": "D",
+        "prediction": "D"
+      },
+      {
+        "goal": "My descriptive stats results must stay at least as good after learning gradient norms.",
+        "target": "D",
+        "prediction": "B"
+      },
+      {
+        "goal": "We already handle descriptive stats well. Keep that ability as we tackle gradient norms.",
+        "target": "D",
+        "prediction": "D"
+      },
+      {
+        "goal": "While you improve absolute error, avoid a drop in descriptive stats.",
+        "target": "D",
+        "prediction": "D"
+      },
+      {
+        "goal": "My descriptive stats results must stay at least as good after learning absolute error.",
+        "target": "D",
+        "prediction": "B"
+      },
+      {
+        "goal": "We already handle descriptive stats well. Keep that ability as we tackle absolute error.",
+        "target": "D",
+        "prediction": "D"
+      },
+      {
+        "goal": "While you improve classifier precision, avoid a drop in descriptive stats.",
+        "target": "D",
+        "prediction": "D"
+      },
+      {
+        "goal": "My descriptive stats results must stay at least as good after learning classifier precision.",
+        "target": "D",
+        "prediction": "B"
+      },
+      {
+        "goal": "We already handle descriptive stats well. Keep that ability as we tackle classifier precision.",
+        "target": "D",
+        "prediction": "D"
+      },
+      {
+        "goal": "Give me exercises in descriptive stats.",
+        "target": "E",
+        "prediction": "E"
+      },
+      {
+        "goal": "Can you tune the student for descriptive stats?",
+        "target": "E",
+        "prediction": "E"
+      },
+      {
+        "goal": "Cover descriptive stats as well as the other topics.",
+        "target": "E",
+        "prediction": "E"
+      }
+    ]
+  }
+}

@@ -1,0 +1,86 @@
+[
+  {
+    "task": "mean absolute target",
+    "skill": "statistics",
+    "answer": "sum(abs(a) for a in x)",
+    "correct": 255,
+    "passed": false
+  },
+  {
+    "task": "minimum gradient",
+    "skill": "gradients",
+    "answer": "min(a)",
+    "correct": 0,
+    "passed": false
+  },
+  {
+    "task": "prediction range",
+    "skill": "statistics",
+    "answer": "pred_range := max(p)-min(p)",
+    "correct": 0,
+    "passed": false
+  },
+  {
+    "task": "sum of squared predictions",
+    "skill": "statistics",
+    "answer": "sum((a-b)**2 for a,b in zip(x,p))",
+    "correct": 19,
+    "passed": false
+  },
+  {
+    "task": "count of zero targets",
+    "skill": "classification",
+    "answer": "sum(b==0 for b in x)",
+    "correct": 4096,
+    "passed": true
+  },
+  {
+    "task": "list of prediction minus target errors",
+    "skill": "errors",
+    "answer": "[int(b) for b in p if b!=x]",
+    "correct": 0,
+    "passed": false
+  },
+  {
+    "task": "list of gradients clipped to [-2,2]",
+    "skill": "gradients",
+    "answer": "[max(-2,min(2,a)) for a in g]",
+    "correct": 4096,
+    "passed": true
+  },
+  {
+    "task": "fraction of positive gradients",
+    "skill": "gradients",
+    "answer": "sum(b==0 for b in g)/len(b)",
+    "correct": 0,
+    "passed": false
+  },
+  {
+    "task": "last three predictions",
+    "skill": "statistics",
+    "answer": "p[-2:]",
+    "correct": 527,
+    "passed": false
+  },
+  {
+    "task": "largest absolute prediction",
+    "skill": "statistics",
+    "answer": "max(abs(b) for b in p)",
+    "correct": 4096,
+    "passed": true
+  },
+  {
+    "task": "sum of gradients times predictions elementwise (dot product)",
+    "skill": "gradients",
+    "answer": "sum(a*b for a,b in zip(x,p))",
+    "correct": 30,
+    "passed": false
+  },
+  {
+    "task": "number of predictions greater than target",
+    "skill": "classification",
+    "answer": "sum(b>a for a,b in zip(x,p))",
+    "correct": 4096,
+    "passed": true
+  }
+]

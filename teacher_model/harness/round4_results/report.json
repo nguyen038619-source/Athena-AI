@@ -1,0 +1,179 @@
+{
+  "criteria": [
+    "minimum skill pass rate",
+    "tasks",
+    "inputs"
+  ],
+  "development": {
+    "guided": {
+      "tasks": 4,
+      "cases": 17745,
+      "skills": {
+        "gradients": [
+          1,
+          4
+        ],
+        "errors": [
+          1,
+          2
+        ],
+        "classification": [
+          1,
+          2
+        ],
+        "statistics": [
+          1,
+          4
+        ]
+      }
+    },
+    "mix770": {
+      "tasks": 4,
+      "cases": 17723,
+      "skills": {
+        "gradients": [
+          0,
+          4
+        ],
+        "errors": [
+          1,
+          2
+        ],
+        "classification": [
+          1,
+          2
+        ],
+        "statistics": [
+          2,
+          4
+        ]
+      }
+    },
+    "mix771": {
+      "tasks": 4,
+      "cases": 17759,
+      "skills": {
+        "gradients": [
+          0,
+          4
+        ],
+        "errors": [
+          1,
+          2
+        ],
+        "classification": [
+          1,
+          2
+        ],
+        "statistics": [
+          2,
+          4
+        ]
+      }
+    },
+    "mix772": {
+      "tasks": 5,
+      "cases": 21365,
+      "skills": {
+        "gradients": [
+          1,
+          4
+        ],
+        "errors": [
+          1,
+          2
+        ],
+        "classification": [
+          1,
+          2
+        ],
+        "statistics": [
+          2,
+          4
+        ]
+      }
+    }
+  },
+  "training": {
+    "mix770": {
+      "seed": 770,
+      "plan": {
+        "skill_ids": [
+          "gradients",
+          "classification"
+        ],
+        "hyperparameters": {
+          "rank": 32,
+          "learning_rate": 0.00065,
+          "steps": 400
+        }
+      },
+      "stats": {
+        "parameters": 64320,
+        "first20": 0.2966308806091547,
+        "last20": 0.024672691663727164
+      }
+    },
+    "mix771": {
+      "seed": 771,
+      "plan": {
+        "skill_ids": [
+          "gradients",
+          "classification"
+        ],
+        "hyperparameters": {
+          "rank": 32,
+          "learning_rate": 0.00065,
+          "steps": 400
+        }
+      },
+      "stats": {
+        "parameters": 64320,
+        "first20": 0.3119441241025925,
+        "last20": 0.028573173470795153
+      }
+    },
+    "mix772": {
+      "seed": 772,
+      "plan": {
+        "skill_ids": [
+          "gradients",
+          "classification"
+        ],
+        "hyperparameters": {
+          "rank": 32,
+          "learning_rate": 0.00065,
+          "steps": 400
+        }
+      },
+      "stats": {
+        "parameters": 64320,
+        "first20": 0.29707605987787244,
+        "last20": 0.02582222344353795
+      }
+    }
+  },
+  "chosen": "mix772",
+  "test": {
+    "tasks": 4,
+    "cases": 17215,
+    "skills": {
+      "gradients": [
+        1,
+        4
+      ],
+      "errors": [
+        0,
+        1
+      ],
+      "classification": [
+        2,
+        2
+      ],
+      "statistics": [
+        1,
+        5
+      ]
+    }
+  }
+}

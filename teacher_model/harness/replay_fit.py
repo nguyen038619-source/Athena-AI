@@ -7,10 +7,10 @@ from ..plans import chat
 from .session import ROOT
 from .student import export
 from .retention_data import probes,question
-def fit(cache):
+def fit(cache,stem="replay",updates=320):
     with np.load(cache) as d:
         x=d['X'][::2].astype('f')
-        assert len(x) in (96,192,312) and np.all(d['Y'][1::2]==151645)
+        assert len(x) in (96,192,312,648) and np.all(d['Y'][1::2]==151645)
         v=d['vocab'][:-1]
         assert list(v)==[32,33,34,35,36]
         y=(d['Y'][::2,None]==v).astype('f')
@@ -21,7 +21,7 @@ def fit(cache):
     m=[np.zeros_like(p) for p in (a,b)]
     u=[np.zeros_like(p) for p in (a,b)]
     curve=[]
-    for step in range(321):
+    for step in range(updates+1):
         h=x@a.T
         s=base+h@b.T
         p=np.exp(s-s.max(1,keepdims=True)); p/=p.sum(1,keepdims=True)
@@ -29,14 +29,14 @@ def fit(cache):
         row=dict(step=step,loss=loss,correct=int((p.argmax(1)==y.argmax(1)).sum()))
         curve.append(row)
         if step%20==0: print(row,flush=True)
-        if step==320: break
+        if step==updates: break
         g=(p-y)/len(x)
         for j,grad in enumerate([(g@b).T@x,g.T@h]):
             m[j]=.9*m[j]+.1*grad
             u[j]=.999*u[j]+.001*grad**2
             (a,b)[j][:]-=.001*(m[j]/(1-.9**(step+1)))/(np.sqrt(u[j]/(1-.999**(step+1)))+1e-8)
-    np.savez_compressed(ROOT/'replay.npz',A=a,B=b,vocab=v)
-    (ROOT/'replay_curve.json').write_text(json.dumps(curve,indent=2))
+    np.savez_compressed(ROOT/(stem+'.npz'),A=a,B=b,vocab=v)
+    (ROOT/(stem+'_curve.json')).write_text(json.dumps(curve,indent=2))
 def choose(m,goal):
     ids=m.tokenize(chat(question(goal)).encode(),special=True)
     return m(ids,grammar=LlamaGrammar.from_string('root ::= [ABCDE]',verbose=False),max_tokens=1,temperature=0,repeat_penalty=1.)['choices'][0]['text']
@@ -58,6 +58,7 @@ if __name__=='__main__':
     from pathlib import Path
     folder=Path(sys.argv[3]);folder.mkdir(exist_ok=True)
     fit(sys.argv[2]);evaluate(sys.argv[1],folder)
+
 
 
 
