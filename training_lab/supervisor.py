@@ -38,7 +38,7 @@ class Supervisor:
     def register(self, body):
         fields(body, ("model_id", "path", "license", "provenance", "backend"), ("role",))
         identifier(body["model_id"])
-        if body.get("role", "student") not in {"student", "teacher"}: raise ValueError("INVALID_MODEL_ROLE")
+        if body.get("role", "student") not in {"student", "teacher", "controller"}: raise ValueError("INVALID_MODEL_ROLE")
         if body["backend"] not in {"fixture", "local_peft"}: raise ValueError("UNSUPPORTED_MODEL_BACKEND")
         if body["license"] not in {"owned", "Apache-2.0", "MIT", "BSD-3-Clause", "CC0-1.0"}: raise ValueError("MODEL_LICENSE_UNRESOLVED")
         if not isinstance(body["provenance"], str) or not 1 <= len(body["provenance"]) <= 512: raise ValueError("MODEL_PROVENANCE_REQUIRED")
@@ -47,12 +47,25 @@ class Supervisor:
         if body["backend"] == "local_peft" and (not list(path.glob("*.safetensors")) or not (path/"config.json").is_file()):
             raise ValueError("TRAINABLE_SAFETENSORS_MODEL_REQUIRED")
         if body["backend"] == "fixture" and not (path/"fixture.json").is_file(): raise ValueError("FIXTURE_MODEL_REQUIRED")
-        record = dict(body, role=body.get("role", "student"), schema_version=VERSION, fingerprint=fingerprint(path), registered_at=now(), immutable=True)
+        record = dict(body, role="teacher" if body.get("role") == "controller" else body.get("role", "student"),
+                      kind="base", schema_version=VERSION, fingerprint=fingerprint(path), registered_at=now(), immutable=True)
         return self.store.register(record)
+
+    def capabilities(self):
+        controllers = [m["model_id"] for m in self.store.models() if m.get("role") == "teacher"]
+        return {"schema_version": VERSION, "status": "available", "active_run": self.active,
+                "teacher": "registered" if controllers else "not_available",
+                "controller": {"status": "registered" if controllers else "not_available", "model_ids": controllers,
+                               "fine_tuning": "unavailable", "weight_updates_require_separate_approval": True},
+                "crawler": "not_available", "research_branches": "not_available", "knowledge_feedback": "not_available",
+                "knowledge": "configured" if self.knowledge.ledger else "not_available",
+                "modes": ["scaffold", "fixture", "local_peft"], "pause": "between_optimizer_steps_only"}
 
     def create(self, body):
         cfg = config(body)
         model = self.store.model(cfg["model_id"])
+        if model.get("kind") == "candidate" or "checkpoint" in model:
+            raise ValueError("PROMOTED_STUDENT_CONTINUATION_UNAVAILABLE")
         if model.get("role") != "student": raise ValueError("STUDENT_MODEL_REQUIRED")
         if cfg["mode"] != "scaffold" and model["backend"] != cfg["mode"]: raise ValueError("BACKEND_MODE_MISMATCH")
         dataset = beneath(self.data_root, cfg["dataset"])
@@ -85,6 +98,7 @@ class Supervisor:
         folder.mkdir(parents=True)
         return dict(operation=operation, config=cfg, base=str(beneath(self.model_root, run["manifest"]["model"]["path"])),
                     base_fingerprint=run["manifest"]["model"]["fingerprint"], dataset_hash=run["manifest"]["data"]["hash"],
+                    evaluation_hash=run["manifest"]["data"]["evaluation_hash"],
                     dataset=str(self.store.path(run_id, "datasets/snapshot.json")),
                     evaluation=str(beneath(self.evaluation_root, cfg["evaluation"])),
                     adapter=str(self.store.path(run_id, "candidate/adapter")), image=self.image,
@@ -199,8 +213,9 @@ class Supervisor:
                         code = str(error) if isinstance(error, ValueError) and str(error).isupper() and len(str(error)) < 128 else "SUPERVISOR_OPERATION_FAILED"
                         self.store.update(run_id, "run_failed", {"code": code}, state="BUDGET_EXCEEDED" if "BUDGET" in code else "FAILED", error=code)
                 finally:
-                    self.store.export(run_id)
-                    with self.gate: self.active = None
+                    try: self.store.export(run_id)
+                    finally:
+                        with self.gate: self.active = None
             thread = threading.Thread(target=execute, name="training-lab-"+run_id, daemon=True)
             self.threads[run_id] = thread; thread.start()
 
@@ -237,6 +252,7 @@ class Supervisor:
             plan["direction"] = "local_teacher"
             proposal = self._worker(run_id, "teacher", teacher_base=str(beneath(self.model_root, manifest["teacher"]["path"])),
                                     proposal_template=plan, proposal_evidence={"dataset": manifest["data"], "baseline_status": "recorded",
+                                    "objective": cfg["objective"],
                                     "note": "Protected task contents and outcomes are withheld from teacher selection."})
             plan = proposal["plan"]
             if plan.get("direction") != "local_teacher": raise ValueError("TEACHER_DIRECTION_MISMATCH")
@@ -248,12 +264,12 @@ class Supervisor:
     def approve(self, run_id, body):
         fields(body, ("plan_id", "plan_hash"))
         with self.gate:
-            if self.active: raise ValueError("GPU_JOB_ALREADY_ACTIVE")
             run = self.store.get(run_id)
             if run["state"] != "AWAITING_APPROVAL": raise ValueError("ILLEGAL_STATE_TRANSITION")
             validate_plan(run["plan"], run["manifest"], ["dataset_snapshot", "baseline_summary"])
             if body["plan_id"] != run["plan"]["plan_id"] or body["plan_hash"] != digest(run["plan"]): raise ValueError("STALE_APPROVAL")
             if run["manifest"]["config"]["mode"] == "scaffold": raise ValueError("SCAFFOLD_TRAINING_UNAVAILABLE")
+            if self.active: raise ValueError("GPU_JOB_ALREADY_ACTIVE")
             self.store.update(run_id, "plan_approved", body, approval=dict(body, timestamp=now()))
             self._launch(run_id, lambda: self._train(run_id))
         return self.store.get(run_id)
@@ -282,17 +298,12 @@ class Supervisor:
         atomic(self.store.path(run_id, "candidate/metrics.json"), candidate["metrics"])
         self.store.update(run_id, "evaluation_completed", candidate["metrics"], state="COMPARISON", artifacts=["candidate/metrics.json"])
         baseline = read(self.store.path(run_id, "baseline/results.json"))
-        pairs = []
-        import difflib
-        for a, b in zip(baseline["tasks"], candidate["tasks"]):
-            if a["task_id"] != b["task_id"]: raise ValueError("EVALUATION_PAIR_MISMATCH")
-            pairs.append({"task_id": a["task_id"], "baseline": a["passed"], "candidate": b["passed"],
-                          "diff": "".join(difflib.unified_diff(a["code"].splitlines(True), b["code"].splitlines(True), fromfile="base", tofile="candidate"))})
-        a, b = baseline["metrics"]["pass_at_1"], candidate["metrics"]["pass_at_1"]
-        comparison = {"baseline": baseline["metrics"], "candidate": candidate["metrics"], "fixed_control": {"status": "not_run"},
-                      "paired_tasks": pairs, "delta": b-a if a is not None and b is not None else None,
-                      "direction": run["plan"]["direction"], "fixture": run["fixture"], "generalization_established": False,
-                      "limitations": run["manifest"]["limitations"]}
+        from .comparison import compare
+        evaluation = read(beneath(self.evaluation_root, run["manifest"]["config"]["evaluation"]))
+        if digest(evaluation) != run["manifest"]["data"]["evaluation_hash"]: raise ValueError("EVALUATION_CHANGED")
+        comparison = dict(compare(baseline, candidate, [t["id"] for t in evaluation["tasks"]]),
+                          fixed_control={"status": "not_run"}, direction=run["plan"]["direction"], fixture=run["fixture"],
+                          limitations=run["manifest"]["limitations"])
         atomic(self.store.path(run_id, "comparison/metrics.json"), comparison)
         atomic(self.store.path(run_id, "comparison/plots.json"), {"series": self.store.get(run_id)["metrics"]})
         self.store.update(run_id, "comparison_completed", {"delta": comparison["delta"]}, state="COMPLETE", comparison=comparison)
@@ -335,10 +346,12 @@ class Supervisor:
                 self._fixed_plan(run_id); return self.store.get(run_id)
             if action == "promote":
                 if state != "COMPLETE" or not run["comparison"]: raise ValueError("VALIDATED_CANDIDATE_REQUIRED")
+                if run["comparison"].get("comparable") is not True: raise ValueError("CONCLUSIVE_EVALUATION_REQUIRED")
                 checkpoint = read(self.store.path(run_id, "candidate/checkpoint_manifest.json"))
                 if fingerprint(self.store.path(run_id, "candidate/adapter")) != checkpoint["adapter_fingerprint"]:
                     raise ValueError("CANDIDATE_CHANGED")
-                record = {"model_id": "candidate_"+run_id, "base_id": run["manifest"]["model"]["model_id"],
+                record = {"model_id": "candidate_"+run_id, "kind": "candidate", "role": "student", "continuation": "unavailable",
+                          "base_id": run["manifest"]["model"]["model_id"],
                           "adapter": str(self.store.path(run_id, "candidate/adapter")), "checkpoint": checkpoint, "promoted_at": now()}
                 self.store.register(record)
                 return self.store.update(run_id, "candidate_promoted", {"model_id": record["model_id"]})

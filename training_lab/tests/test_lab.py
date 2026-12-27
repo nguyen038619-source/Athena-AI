@@ -229,7 +229,7 @@ class LabCase(unittest.TestCase):
         atomic(self.lab.store.path(run_id, "control.json"), {"action": "run"})
         def worker(run_id, operation, **kwargs):
             if operation == "evaluate":
-                return {"tasks": [{"task_id": "protocol-mock-only", "passed": False, "code": "print(0)\n"}],
+                return {"tasks": [{"task_id": "length_test", "valid": True, "passed": False, "code": "print(0)\n"}],
                         "metrics": {"evaluated": 1, "valid": 1, "passing": 0, "pass_at_1": 0.0, "fixture": True}}
             return actual_worker(run_id, operation, **kwargs)
         with patch.object(self.lab, "preflight", return_value={"ready": True}), patch.object(self.lab, "_worker", side_effect=worker):

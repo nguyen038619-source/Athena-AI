@@ -4,12 +4,14 @@ Updated: 2026-12-26 (Asia/Saigon). Read this before resuming work.
 
 ## Immediate goal
 
-The user wants GitHub-backed Codex Cloud development so the working laptop does
-not carry heavy jobs. Another chat is already setting up the cloud environment;
-coordinate through repository state and do not duplicate that setup. The aim is
-to train a coding student and submit a saved candidate adapter/checkpoint,
-model card, and measured before/after results for the hackathon. Verify actual
-GPU availability; a cloud coding workspace does not establish GPU access.
+The owner's revised README is now the architecture reference: ATHENA is a
+separate AI engineering controller training a coding student, with external
+GitHub research and independent engineering branches, plus distinct student and
+controller learning loops. Read `docs/architecture/RECONCILIATION.md` first.
+The coordinator completed its solo existing-code audit/fix gate before assigning
+missing work. Three worker branches will have disjoint ownership; the coordinator
+owns shared supervisor/UI/gateway integration, review and verification. Another
+chat handles cloud setup; do not duplicate it or assume GPU availability.
 
 ## Implemented and verified
 
@@ -20,7 +22,7 @@ GPU availability; a cloud coding workspace does not establish GPU access.
   `TRAINING_LAB_PC_SETUP.md`, `EXPERIMENT_PROTOCOL.md` and
   `training_lab/docs/IMPLEMENTATION_STATUS.md` for exact scope.
 - Verified in the Training Lab chat: native build and UI integration; nine CTest
-  suites; 20 lab tests; 47 knowledge tests; 73 CodeJudge tests. A labeled CPU
+  suites; 33 lab tests after the architecture audit; 47 knowledge tests; 73 CodeJudge tests. A labeled CPU
   character fixture performed eight optimizer steps and a clean adapter reload.
   This is not a trained pretrained coding model or a coding benchmark.
 - Impression/Skill Gap are existing statistical engines under
@@ -29,6 +31,10 @@ GPU availability; a cloud coding workspace does not establish GPU access.
 
 ## Blockers and next actions
 
+- The solo audit fixes complete evaluation pairing, snapshot pinning, conclusive
+  promotion, objective propagation, role availability and durable immutable history.
+  The two research branches, feedback integration and promoted-student continuation
+  are assigned as missing work; they are not yet complete.
 - Real pretrained coding-model training, CUDA/Windows compatibility, local
   teacher proposal quality and Docker-isolated evaluation are unverified here.
   No improved coding-model checkpoint is available from this work yet.

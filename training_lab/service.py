@@ -30,9 +30,7 @@ class OwnerLock:
 def route(lab, method, path, body):
     prefix = "/v1/training-lab"
     if path == prefix+"/status" and method == "GET":
-        return 200, {"schema_version": VERSION, "status": "available", "active_run": lab.active,
-                     "teacher": "not_available", "crawler": "not_available", "knowledge": "configured" if lab.knowledge.ledger else "not_available",
-                     "modes": ["scaffold", "fixture", "local_peft"], "pause": "between_optimizer_steps_only"}
+        return 200, lab.capabilities()
     if path == prefix+"/models":
         if method == "GET": return 200, {"models": lab.store.models()}
         if method == "POST": return 201, lab.register(body)

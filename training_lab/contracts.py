@@ -84,9 +84,12 @@ def fingerprint(path):
 
 
 def config(data):
-    fields(data, ("model_id", "dataset", "evaluation"), ("mode", "budget", "hyperparameters", "seed", "teacher_id"))
+    fields(data, ("model_id", "dataset", "evaluation"), ("mode", "budget", "hyperparameters", "seed", "teacher_id", "objective"))
     result = dict(data)
     identifier(data["model_id"])
+    result.setdefault("objective", "Evaluate the approved bounded coding-model intervention.")
+    if not isinstance(result["objective"], str) or not 1 <= len(result["objective"].strip()) <= 2000:
+        raise ValueError("INVALID_OBJECTIVE")
     if data.get("teacher_id"):
         identifier(data["teacher_id"])
         if data["teacher_id"] == data["model_id"]: raise ValueError("TEACHER_MUST_BE_SEPARATE")

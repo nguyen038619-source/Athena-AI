@@ -18,8 +18,10 @@ def evaluate(job, boundary):
     import hashlib
     runner = DockerRunner(job.get("image"), job.get("namespace"))
     if not runner.probe().available: raise ValueError("ISOLATION_UNAVAILABLE")
+    evaluation = read(job["evaluation"])
+    if digest(evaluation) != job["evaluation_hash"]: raise ValueError("EVALUATION_CHANGED")
     generate = generator(job)
-    tasks = read(job["evaluation"])["tasks"]
+    tasks = evaluation["tasks"]
     results = []
     for task in tasks:
         if not boundary(): raise ValueError("CANCELLED")

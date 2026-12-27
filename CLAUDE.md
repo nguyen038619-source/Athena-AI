@@ -2,6 +2,11 @@
 
 Goal: a working demo of one idea. Skip anything that won't show in it.
 
+## Architecture and coordination
+- README.md is the current two-model, two-research-branch, two-learning-loop reference. Read docs/architecture/RECONCILIATION.md and conversation_vault/CURRENT.md; implementation status must come from code/tests, not the diagram.
+- Keep controller proposals, immutable student bases, trusted runtime, independent evaluation and separately approved controller weight updates distinct. Preserve existing UI and statistical policies; label unavailable integrations honestly.
+- Coordinator owns shared integration; workers use assigned branches/worktrees and disjoint files. Audit/fix existing code before delegating missing features. Never share writable runs/checkpoints or start unapproved GPU jobs.
+
 ## Stack
 - Python: prototype and backend. Write it first.
 - C++: port only hot spots, after the Python works and timing shows they're slow. Bind with pybind11. Keep the Python version and check both give the same output.

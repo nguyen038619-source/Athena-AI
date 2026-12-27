@@ -73,6 +73,10 @@ def benchmark(source, problem, report, *, authorized=False, runner=None, repetit
     if reason:
         return replace(report, status="inconclusive", performance=tuple(Metric(name, None, unit, "isolated-runner", "unavailable", reason) for name, unit in (("wall_time", "seconds"), ("cpu_time", "seconds"), ("peak_rss", "bytes"))),
             unsupported_metrics=("allocation_count", "cache_misses", "branch_misses", "empirical_scaling"), limitations=report.limitations + (reason, "No benchmark program was executed; no timing samples exist."))
+    if (report.source_hash != source.hash or report.language != source.language or report.status != "completed" or
+        not report.test_results or any(t.run.verdict != "accepted" for t in report.test_results)):
+        return replace(report, status="inconclusive", performance=(),
+                       limitations=report.limitations + ("CORRECTNESS_REQUIRED_BEFORE_BENCHMARK",))
     # An operator adapter must supply the budget-enforcing measurement operation. No host execution path exists here.
     if not hasattr(runner, "benchmark"):
         return replace(report, status="inconclusive", limitations=report.limitations + ("RUNNER_BENCHMARK_UNAVAILABLE",))
