@@ -1,0 +1,86 @@
+[
+  {
+    "task": "mean prediction",
+    "skill": "statistics",
+    "answer": "sum(x)/len(x)",
+    "correct": 78,
+    "passed": false
+  },
+  {
+    "task": "gradient range",
+    "skill": "gradients",
+    "answer": "sum(abs(a-b) for a,b in zip(x,p))/len(x)",
+    "correct": 25,
+    "passed": false
+  },
+  {
+    "task": "largest absolute target",
+    "skill": "statistics",
+    "answer": "max(abs(a) for a in x)",
+    "correct": 4096,
+    "passed": true
+  },
+  {
+    "task": "count of negative gradients",
+    "skill": "gradients",
+    "answer": "sum(a!=b for a,b in zip(x,p))",
+    "correct": 299,
+    "passed": false
+  },
+  {
+    "task": "number of correct classifications",
+    "skill": "classification",
+    "answer": "sum(a==b for a,b in zip(x,p))",
+    "correct": 4096,
+    "passed": true
+  },
+  {
+    "task": "mean squared gradient",
+    "skill": "gradients",
+    "answer": "sum(a*a for a in g)/len(g)",
+    "correct": 4096,
+    "passed": true
+  },
+  {
+    "task": "sum of absolute errors",
+    "skill": "errors",
+    "answer": "sum(abs(a-b) for a,b in zip(x,p))",
+    "correct": 4096,
+    "passed": true
+  },
+  {
+    "task": "list of squared residuals",
+    "skill": "errors",
+    "answer": "[a-sum((a-b)**2 for a,b in zip(x,p))/len(x) for b in p]",
+    "correct": 0,
+    "passed": false
+  },
+  {
+    "task": "sorted targets",
+    "skill": "statistics",
+    "answer": "sorted(x)",
+    "correct": 4096,
+    "passed": true
+  },
+  {
+    "task": "list of gradients multiplied by 0.1",
+    "skill": "gradients",
+    "answer": "[max(-1,min(1,a)) for a in g]",
+    "correct": 20,
+    "passed": false
+  },
+  {
+    "task": "fraction of negative predictions",
+    "skill": "classification",
+    "answer": "sum(b>a for a,b in zip(x,p))/len(x)",
+    "correct": 764,
+    "passed": false
+  },
+  {
+    "task": "first three targets",
+    "skill": "statistics",
+    "answer": "p[:2]",
+    "correct": 12,
+    "passed": false
+  }
+]

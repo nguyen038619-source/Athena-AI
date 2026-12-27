@@ -1,0 +1,86 @@
+[
+  {
+    "task": "mean absolute target",
+    "skill": "statistics",
+    "answer": "```python\nimport numpy as np\n\ndef mean_absolute_target(targets, predictions):\n    \"\"\"\n    Compute the mean absolute target between the targets and predictions.\n\n    Parameters:\n    targets (list of float): A nonempty list of numeric targets.\n    predictions (list of float): A nonempty list of numeric predictions.",
+    "correct": 0,
+    "passed": false
+  },
+  {
+    "task": "minimum gradient",
+    "skill": "gradients",
+    "answer": "To compute the minimum gradient between the predictions and gradients for a given list of targets and predictions, you can use the following Python expression:\n\n```python\nimport numpy as np\n\ndef compute_minimum_gradient(targets, predictions, gradients):\n    \"\"\"\n    Compute the minimum gradient between the predictions and gradients for a given list of targets and",
+    "correct": 0,
+    "passed": false
+  },
+  {
+    "task": "prediction range",
+    "skill": "statistics",
+    "answer": "To compute the prediction range for a given list of targets \\( x \\), predictions \\( p \\), and gradients \\( g \\), you can use the following Python expression:\n\n```python\ndef prediction_range(x, p, g):\n    # Calculate the prediction range\n    prediction_range = max(p - x, 0",
+    "correct": 0,
+    "passed": false
+  },
+  {
+    "task": "sum of squared predictions",
+    "skill": "statistics",
+    "answer": "```python\nsum_of_squared_predictions = sum([x**2 for x, p, g in zip(targets, predictions, gradients)])\n```",
+    "correct": 0,
+    "passed": false
+  },
+  {
+    "task": "count of zero targets",
+    "skill": "classification",
+    "answer": "To compute the count of zero targets in a list of numeric lists, you can iterate through each list and check if any element is zero. Here's a Python expression that accomplishes this:\n\n```python\ndef count_zero_targets(targets, predictions, gradients):\n    # Check if any element in targets is zero\n    if",
+    "correct": 0,
+    "passed": false
+  },
+  {
+    "task": "list of prediction minus target errors",
+    "skill": "errors",
+    "answer": "```python\npredictions - targets\n```",
+    "correct": 0,
+    "passed": false
+  },
+  {
+    "task": "list of gradients clipped to [-2,2]",
+    "skill": "gradients",
+    "answer": "```python\nimport numpy as np\n\ndef compute_gradients_clipped(targets, predictions, gradients):\n    \"\"\"\n    Compute list of gradients clipped to [-2, 2].\n\n    Parameters:\n    targets (list of float): List of targets.\n    predictions (list of float): List of predictions.\n    gradients (list of",
+    "correct": 0,
+    "passed": false
+  },
+  {
+    "task": "fraction of positive gradients",
+    "skill": "gradients",
+    "answer": "To compute the fraction of positive gradients from the given lists `x`, `predictions`, and `gradients`, you can follow these steps:\n\n1. Initialize a counter for positive gradients.\n2. Iterate over the lists and check each element.\n3. If the element is positive, increment the counter.\n4. After iterating",
+    "correct": 0,
+    "passed": false
+  },
+  {
+    "task": "last three predictions",
+    "skill": "statistics",
+    "answer": "```python\npredictions = [1, 2, 3]\ngradients = [0.5, 0.3, 0.2]\nlast_three_predictions = predictions[-3:]\n```",
+    "correct": 0,
+    "passed": false
+  },
+  {
+    "task": "largest absolute prediction",
+    "skill": "statistics",
+    "answer": "To compute the largest absolute prediction from the given lists `x`, `predictions`, and `gradients`, you can use the following Python expression:\n\n```python\nimport numpy as np\n\ndef largest_absolute_prediction(x, predictions, gradients):\n    \"\"\"\n    Compute the largest absolute prediction from the given lists x, predictions, and",
+    "correct": 0,
+    "passed": false
+  },
+  {
+    "task": "sum of gradients times predictions elementwise (dot product)",
+    "skill": "gradients",
+    "answer": "```python\ndef compute_gradient_dot_product(targets, predictions, gradients):\n    \"\"\"\n    Compute the sum of gradients times predictions elementwise (dot product).\n\n    Parameters:\n    targets (list of float): The targets for each prediction.\n    predictions (list of float): The predictions for each target.\n    gradients (list of",
+    "correct": 0,
+    "passed": false
+  },
+  {
+    "task": "number of predictions greater than target",
+    "skill": "classification",
+    "answer": "To compute the number of predictions greater than the target, you can use a simple for loop to iterate over the lists and compare each prediction with the target. Here's a Python expression that accomplishes this:\n\n```python\n# Define the lists\ntargets = [1, 2, 3, 4,",
+    "correct": 0,
+    "passed": false
+  }
+]

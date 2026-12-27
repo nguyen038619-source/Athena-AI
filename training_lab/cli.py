@@ -177,9 +177,18 @@ def main(argv=None):
         p = sub.add_parser(name); p.add_argument("run_id")
         if name == "approve": p.add_argument("--plan-id", required=True); p.add_argument("--plan-hash", required=True)
         if name == "events": p.add_argument("--after", type=int, default=0)
+    teach = sub.add_parser("teach", help="Local Qwen coding student experiment")
+    for field in ("teacher", "student", "goal", "output"):
+        teach.add_argument("--"+field, required=True)
+    teach.add_argument("--train", action="store_true", help="Run both bounded student fits after planning")
+    teach.add_argument("--second-pass", action="store_true", help="Request a second teacher plan after development evaluation")
     args = parser.parse_args(argv)
     try:
-        if args.command == "init-fixture": result = fixture_init(args.workspace)
+        if args.command == "teach":
+            sys.path.insert(0, str(Path(__file__).resolve().parents[1]/"CodeJudge"/"src"))
+            from teacher_model.harness.session import run
+            result = run(args)
+        elif args.command == "init-fixture": result = fixture_init(args.workspace)
         elif args.command == "dry-run": result = dry_run(args.workspace)
         elif args.command in {"pc-check", "pc-train"}:
             from . import pc_training

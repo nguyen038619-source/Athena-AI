@@ -1,0 +1,20 @@
+{
+  "rank": 32,
+  "parameters": 119168,
+  "classes": 140,
+  "before_train": {
+    "count": 1209,
+    "in_vocabulary": 1209,
+    "correct": 1028,
+    "restricted_nll": 0.4999651158195677
+  },
+  "before_dev": null,
+  "steps": 190,
+  "after_train": {
+    "count": 1209,
+    "in_vocabulary": 1209,
+    "correct": 1182,
+    "restricted_nll": 0.05381699048043632
+  },
+  "after_dev": null
+}

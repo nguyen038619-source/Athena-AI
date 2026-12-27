@@ -1,0 +1,86 @@
+[
+  {
+    "task": "mean absolute target",
+    "skill": "statistics",
+    "answer": "sum(abs(a) for a in x)/len(x)",
+    "correct": 4096,
+    "passed": true
+  },
+  {
+    "task": "minimum gradient",
+    "skill": "gradients",
+    "answer": "min(a)",
+    "correct": 0,
+    "passed": false
+  },
+  {
+    "task": "prediction range",
+    "skill": "statistics",
+    "answer": "Predictions \\( p \\) for the given \\( x \\) are computed by summing the products \\( g \\) with the corresponding \\( p \\) values for each \\( x \\) in the nonempty equal-length numeric lists \\( x \\) and \\( p \\).\n\nFor example:\nIf \\( x \\) are",
+    "correct": 0,
+    "passed": false
+  },
+  {
+    "task": "sum of squared predictions",
+    "skill": "statistics",
+    "answer": "sum((a-b)**2 for a,b in zip(x,p))",
+    "correct": 19,
+    "passed": false
+  },
+  {
+    "task": "count of zero targets",
+    "skill": "classification",
+    "answer": "sum(b==0 for b in p)",
+    "correct": 2502,
+    "passed": false
+  },
+  {
+    "task": "list of prediction minus target errors",
+    "skill": "errors",
+    "answer": "[int(b) for b in p if b!=0]",
+    "correct": 10,
+    "passed": false
+  },
+  {
+    "task": "list of gradients clipped to [-2,2]",
+    "skill": "gradients",
+    "answer": "[max(-2,min(2,a)) for a in g]",
+    "correct": 4096,
+    "passed": true
+  },
+  {
+    "task": "fraction of positive gradients",
+    "skill": "gradients",
+    "answer": "sum(b==0 for b in g)/len(g)",
+    "correct": 356,
+    "passed": false
+  },
+  {
+    "task": "last three predictions",
+    "skill": "statistics",
+    "answer": "output[-2:]",
+    "correct": 0,
+    "passed": false
+  },
+  {
+    "task": "largest absolute prediction",
+    "skill": "statistics",
+    "answer": "max(abs(b) for b in p)",
+    "correct": 4096,
+    "passed": true
+  },
+  {
+    "task": "sum of gradients times predictions elementwise (dot product)",
+    "skill": "gradients",
+    "answer": "sum(a*b for a,b in zip(x,p))",
+    "correct": 30,
+    "passed": false
+  },
+  {
+    "task": "number of predictions greater than target",
+    "skill": "classification",
+    "answer": "sum(b>a for a,b in zip(x,p))",
+    "correct": 4096,
+    "passed": true
+  }
+]

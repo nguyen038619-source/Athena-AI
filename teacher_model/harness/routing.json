@@ -1,0 +1,62 @@
+[
+  {
+    "goal": "Help my model calculate the norm of a gradient vector",
+    "target": "gradients",
+    "result": {
+      "focus": "gradients",
+      "rank": 16,
+      "steps": 160,
+      "rate": 0.001
+    }
+  },
+  {
+    "goal": "My student needs to implement regression loss in Python",
+    "target": "errors",
+    "result": {
+      "focus": "statistics",
+      "rank": 32,
+      "steps": 320,
+      "rate": 0.001
+    }
+  },
+  {
+    "goal": "Improve accuracy scoring for binary classifiers",
+    "target": "classification",
+    "result": {
+      "focus": "classification",
+      "rank": 32,
+      "steps": 320,
+      "rate": 0.001
+    }
+  },
+  {
+    "goal": "Teach summary statistics for numeric arrays",
+    "target": "statistics",
+    "result": {
+      "focus": "statistics",
+      "rank": 16,
+      "steps": 160,
+      "rate": 0.001
+    }
+  },
+  {
+    "goal": "Give equal time to every supported subject",
+    "target": "balanced",
+    "result": {
+      "focus": "balanced",
+      "rank": 32,
+      "steps": 320,
+      "rate": 0.001
+    }
+  },
+  {
+    "goal": "Compose a poem about the sea",
+    "target": "unsupported",
+    "result": {
+      "focus": "unsupported",
+      "rank": 32,
+      "steps": 320,
+      "rate": 0.001
+    }
+  }
+]
