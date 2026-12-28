@@ -45,6 +45,7 @@ Goal: a working demo of one idea. Skip anything that won't show in it.
 
 ## Commands
 - Rehearse the pipeline (no training): `python3 -m training_lab dry-run --workspace .athena/dry-run`
+- Every offline check, in parallel: `python3 scripts/check_all.py --desktop`
 - Vault: `python3 scripts/conversation_vault.py --help` (ingest, record, show, compact, stats).
 
 ## Setup (every new project, before any code)

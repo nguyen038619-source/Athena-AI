@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 """Click and type through the real desktop app with disposable chats and a stand-in for training. Usage: desktop_test.py BUILD [SCREENSHOT_FOLDER]"""
+from concurrent.futures import ThreadPoolExecutor
+import contextlib
 import json
 import os
 from pathlib import Path
@@ -20,25 +22,6 @@ see It does not show that ATHENA beats plain training.
 see Your chats will show up here.
 wait 600
 shot {shots}/1-welcome.ppm
-click tab-1
-wait 9200
-shot {shots}/1b-flow.ppm
-click tab-2
-wait 10000
-shot {shots}/1c-training.ppm
-click tab-3
-wait 8200
-shot {shots}/1d-board.ppm
-click tab-4
-wait 5600
-shot {shots}/1e-skills.ppm
-click tab-5
-wait 4300
-shot {shots}/1f-answers.ppm
-click toggle
-wait 200
-shot {shots}/1g-wide.ppm
-click toggle
 drop {root}/sum.py
 wait 300
 shot {shots}/1h-file.ppm
@@ -95,7 +78,7 @@ type Teach it gradients
 click send
 see Not chosen
 drop {root}/notes.txt
-see I can read Python and C++ files
+see I can check Python files
 drop {root}/teacher-7b.gguf
 drop {root}/student-0.5b.gguf
 see Models connected
@@ -167,23 +150,76 @@ wait 300
 see Search
 """
 
-with tempfile.TemporaryDirectory(prefix="athena-desktop-") as folder:
-    root = Path(folder); (root/"training_lab").mkdir(); shots = root/"shots"; shots.mkdir()
-    (root/"training_lab/mcp_bridge.py").write_text("")  # Only marks the folder; the stand-in bridge runs the real code.
-    for name in ("teacher-7b.gguf", "student-0.5b.gguf", "notes.txt"): (root/name).write_bytes(b"stand-in")
-    (root/"sum.py").write_text("def total(items):\n    result = 0\n    for item in items:\n        result += item\n    return result\n")
-    env = dict(os.environ, ATHENA_ROOT=folder, ATHENA_TEST_FOLDER=folder, ATHENA_TEST_BRIDGE=str(ROOT/"tests/fake_bridge.py"), ATHENA_PYTHON=sys.executable)
+PANELS = """
+see up from 0
+click tab-1
+wait 9200
+shot {shots}/1b-flow.ppm
+click tab-2
+wait 10000
+shot {shots}/1c-training.ppm
+click tab-3
+wait 8200
+shot {shots}/1d-board.ppm
+click tab-4
+wait 5600
+shot {shots}/1e-skills.ppm
+click tab-5
+wait 4300
+shot {shots}/1f-answers.ppm
+click toggle
+wait 200
+shot {shots}/1g-wide.ppm
+click toggle
+"""
+TEACHER_ONLY = """
+see Teacher connected
+see Training off
+type Teach it gradients
+key enter
+see also need the student
+see Not chosen
+"""
 
-    def play(steps):
-        (root/"steps.txt").write_text(steps.format(root=root, shots=shots), encoding="utf8")
-        result = subprocess.run([app, "--self-test", root/"steps.txt"], env=env, capture_output=True, text=True, timeout=180)
-        if len(sys.argv) > 2:
-            for shot in shots.iterdir(): shutil.copy(shot, sys.argv[2])
-        if result.returncode or "Warning" in result.stdout+result.stderr: raise SystemExit((result.stdout+result.stderr)[-3000:])
-        print(result.stdout.strip().splitlines()[-1])
 
-    play(STEPS)
-    play("see Models connected\nclick-text Check my code\nsee Paste it here\nhover-text Check my code\nclick-text Check my code\n")
-    assert json.loads((root/".athena/app.json").read_text())["student"].endswith("0.5b.gguf")
-    assert len(list((root/"chats").glob("*.json"))) == 5 and len(list((root/"runs").glob("*.log"))) == 2
-    print("Chats, search, model choice, code check, training approval, stop and restart all worked in the desktop app.")
+@contextlib.contextmanager
+def project():
+    """A disposable project folder, with a function that plays steps in the real app inside it."""
+    with tempfile.TemporaryDirectory(prefix="athena-desktop-") as folder:
+        root = Path(folder); (root/"training_lab").mkdir(); shots = root/"shots"; shots.mkdir()
+        (root/"training_lab/mcp_bridge.py").write_text("")  # Only marks the folder; the stand-in bridge runs the real code.
+        for name in ("teacher-7b.gguf", "student-0.5b.gguf", "notes.txt"): (root/name).write_bytes(b"stand-in")
+        (root/"sum.py").write_text("def total(items):\n    result = 0\n    for item in items:\n        result += item\n    return result\n")
+        env = dict(os.environ, ATHENA_ROOT=folder, ATHENA_TEST_FOLDER=folder, ATHENA_TEST_BRIDGE=str(ROOT/"tests/fake_bridge.py"), ATHENA_PYTHON=sys.executable)
+
+        def play(steps):
+            (root/"steps.txt").write_text(steps.format(root=root, shots=shots), encoding="utf8")
+            result = subprocess.run([app, "--self-test", root/"steps.txt"], env=env, capture_output=True, text=True, timeout=180)
+            if len(sys.argv) > 2:
+                for shot in shots.iterdir(): shutil.copy(shot, sys.argv[2])
+            if result.returncode or "Warning" in result.stdout+result.stderr: raise RuntimeError((result.stdout+result.stderr)[-3000:])
+            print(result.stdout.strip().splitlines()[-1], flush=True)
+        yield root, play
+
+
+def chats():
+    with project() as (root, play):
+        play(STEPS)
+        play("see Models connected\nclick-text Check my code\nsee Paste it here\nhover-text Check my code\nclick-text Check my code\n")
+        assert json.loads((root/".athena/app.json").read_text())["student"].endswith("0.5b.gguf")
+        assert len(list((root/"chats").glob("*.json"))) == 5 and len(list((root/"runs").glob("*.log"))) == 2
+
+
+def panels():
+    with project() as (_, play): play(PANELS)
+
+
+def teacher_only():
+    with project() as (root, play):
+        (root/"qwen2.5-coder-7b-instruct-q4_k_m.gguf").write_bytes(b"stand-in")  # Where get-teacher saves it.
+        play(TEACHER_ONLY)
+
+
+with ThreadPoolExecutor() as pool:
+    for job in [pool.submit(part) for part in (panels, chats, teacher_only)]: job.result()
+print("Panels, chats, search, model choice, code check, training approval, stop, restart and teacher-only use all worked in the desktop app.")

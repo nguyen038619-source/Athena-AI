@@ -126,6 +126,14 @@ A version is kept only if it solves more check exercises and no skill drops, and
 Its real-model part (`StudentTools`) and the numeric fit have never run. Next: `teach --train --improve` on the Windows PC.
 Every commit and push message is exactly `UI change` until the owner says stop.
 
+Judge pass (2026-12-28): `python3 -m training_lab get-teacher` (`teacher_model/download.py`) downloads only the 7B teacher base from
+its publisher at a pinned revision, resumes and checks its SHA-256. ATHENA's trained planning weights are already in the repo. The
+owner wants no student download offered to judges. The app connects to the teacher by itself if the file is in the project folder.
+Setup now uses `.venv`, because Homebrew Python refuses a plain `pip install`, and NumPy is pinned per Python version. C++ checking
+is off by design (no isolation), and the app now says so. `python3 scripts/check_all.py --desktop` runs every offline check in
+parallel: 24/24 groups passed on macOS. Not run: the full 4.7 GB download, the package install, `test_feedback.py` (needs NumPy) and real models.
+The owner asked for the commit message `UI fix` on this commit.
+
 Repository tidy (2026-12-27): root guides and status notes moved to `docs/guides`, `docs/status`,
 `docs/architecture` and `docs/research`; two pointer-only root pages were removed. Code folders did not
 move. README has a new hook and repository map; the GitHub description is set.

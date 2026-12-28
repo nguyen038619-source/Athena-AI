@@ -6,9 +6,9 @@ import gguf
 from llama_cpp import Llama, LLAMA_POOLING_TYPE_LAST
 from training_lab.dataset_fixtures import controller_cases, ACTION
 from training_lab.data_science import recommend, check_choices
+from .download import SHA
 
 ROOT = Path(__file__).parent
-SHA = "509287f78cb4d4cf6b3843734733b914b2c158e43e22a7f4bf5e963800894d3c"
 LABELS = ["approve", "reject", "request_evidence"]
 
 class Teacher:

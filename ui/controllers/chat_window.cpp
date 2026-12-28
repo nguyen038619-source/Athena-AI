@@ -155,6 +155,11 @@ ChatWindow::ChatWindow(Rml::Context *context, std::string root) : context_(conte
         if (fs::is_regular_file(field(saved, "teacher"), ignored)) teacher_ = field(saved, "teacher");
         if (fs::is_regular_file(field(saved, "student"), ignored)) student_ = field(saved, "student");
     }
+    if (teacher_.empty()) { // "get-teacher" saves the file here. A chosen file always wins.
+        std::error_code ignored;
+        const fs::path file = fs::path(root_) / "qwen2.5-coder-7b-instruct-q4_k_m.gguf";
+        if (!root_.empty() && fs::is_regular_file(file, ignored)) teacher_ = file.string();
+    }
     std::string snow;
     for (int i = 0; i < 26; ++i) {
         int size = 9 + i * 7 % 12;
@@ -286,8 +291,9 @@ void ChatWindow::received(const McpReply &reply) {
         run_ = field(data, "active_run");
         if (messages_.empty()) draw();
         const bool ready = data.contains("teacher") && data["teacher"].is_string() && data["student"].is_string();
-        get("dot")->SetClassNames(ready ? "good" : "");
-        get("models-text")->SetInnerRML(ready ? "Models connected" : "Connect your models");
+        const bool teacher = data.contains("teacher") && data["teacher"].is_string();
+        get("dot")->SetClassNames(teacher ? "good" : "");
+        get("models-text")->SetInnerRML(ready ? "Models connected" : teacher ? "Teacher connected" : "Connect your models");
         get("training-text")->SetInnerRML(ready ? "Training ready" : "Training off");
     } else if (request.kind == "list") {
         chats_ = data.value("chats", Json::array());
@@ -430,7 +436,7 @@ void ChatWindow::act(const std::string &action, const std::string &value) {
         Rml::GetSystemInterface()->SetClipboardText(all);
     } else if (action == "delete-open" && !chat_.empty()) { sure_ = chat_; act("delete", chat_); }
     else if (action == "attach" && !picker_.valid()) {
-        choose("attach", "Choose a Python or C++ file to check");
+        choose("attach", "Choose a Python file to check");
     }
     else if (action == "open") show(value);
     else if (action == "send") { if (waiting_) { if (can_stop()) stop_waiting(); } else send(); }
@@ -475,7 +481,7 @@ void ChatWindow::attach(const std::string &path) {
     const std::string kind = lower(fs::path(path).extension().string());
     if (kind == ".gguf") return drop(path);
     const bool python = kind == ".py";
-    if (!python && kind != ".cpp" && kind != ".cc" && kind != ".cxx" && kind != ".c" && kind != ".h" && kind != ".hpp") { notice("I can read Python and C++ files. For a model, choose a .gguf file."); return; }
+    if (!python && kind != ".cpp" && kind != ".cc" && kind != ".cxx" && kind != ".c" && kind != ".h" && kind != ".hpp") { notice("I can check Python files. For a model, choose a .gguf file."); return; }
     std::ifstream file(path, std::ios::binary);
     std::string code(12001, '\0');
     file.read(code.data(), 12001);

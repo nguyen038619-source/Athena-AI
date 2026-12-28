@@ -2,7 +2,7 @@
 
 The [adaptive teacher](ADAPTIVE.md) is now the default. The original measurements below use --policy original.
 
-Run from the Athena root with Python 3.12. Install the pinned packages in a fresh environment. Place the [7B teacher](https://huggingface.co/Qwen/Qwen2.5-Coder-7B-Instruct-GGUF/resolve/main/qwen2.5-coder-7b-instruct-q4_k_m.gguf) and [0.5B student](https://huggingface.co/Qwen/Qwen2.5-Coder-0.5B-Instruct-GGUF/resolve/main/qwen2.5-coder-0.5b-instruct-q4_k_m.gguf) beside the root or in it. Both GGUF hashes are checked. The CodeJudge sources ship with Athena.
+Run from the Athena root with Python 3.12. Install the pinned packages in a fresh environment. `python -m training_lab get-teacher` downloads the teacher. Place the [7B teacher](https://huggingface.co/Qwen/Qwen2.5-Coder-7B-Instruct-GGUF/resolve/main/qwen2.5-coder-7b-instruct-q4_k_m.gguf) and [0.5B student](https://huggingface.co/Qwen/Qwen2.5-Coder-0.5B-Instruct-GGUF/resolve/main/qwen2.5-coder-0.5b-instruct-q4_k_m.gguf) beside the root or in it. Both GGUF hashes are checked. The CodeJudge sources ship with Athena.
 
 ```powershell
 python -m pip install -r teacher_model/requirements.txt --extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cpu

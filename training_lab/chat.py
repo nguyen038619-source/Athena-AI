@@ -9,9 +9,12 @@ from .chat_tools import LABELS
 
 SKILLS = {"gradients": r"gradient", "prediction errors": r"\berrors?\b|residual", "classification": r"classif", "statistics": r"statistic|\bstats\b|\bmean\b"}
 HELP = ("I train a small coding model on your computer, then test whether it learned.\n\n"
-        "Try:\n\u2022 Show my results\n\u2022 Show the answers\n\u2022 Teach it gradients\n\u2022 Plan a lesson on statistics\n\u2022 Show past runs\n\u2022 What is it bad at?\n\u2022 Compare the rounds\n\u2022 Test max(p)-min(p) on prediction range\n\u2022 Can my computer run this?\n\u2022 Remember that gradients come first\n\u2022 Paste some Python or C++ and I'll check it\n\n"
+        "Try:\n\u2022 Show my results\n\u2022 Show the answers\n\u2022 Teach it gradients\n\u2022 Plan a lesson on statistics\n\u2022 Show past runs\n\u2022 What is it bad at?\n\u2022 Compare the rounds\n\u2022 Test max(p)-min(p) on prediction range\n\u2022 Can my computer run this?\n\u2022 Remember that gradients come first\n\u2022 Paste some Python and I'll check it\n\n"
         "I can teach four skills so far: gradients, prediction errors, classification and statistics.")
 NEED_MODELS = "I need both model files first. Choose them here, or drop them anywhere on this window."
+CPP = "I can only check Python for now. C++ checks stay off until ATHENA has a safe, isolated place to read it, so I haven't looked at that code."
+NEED_STUDENT = "The teacher is connected, so you can ask me open questions. Planning and training also need the student model file."
+GET_TEACHER = " To download it, run \u201cpython3 -m training_lab get-teacher\u201d in the project folder, then reopen ATHENA."
 QUESTION = re.compile(r"^(how|what|why|who|when|where|which|can|could|does|do|is|are|should|explain|tell me)\b", re.I)
 
 
@@ -37,10 +40,12 @@ def intent(text):
     if re.fullmatch(r"(please )?(stop|cancel|abort)( (it|that|this|the (run|training)|training))?", low): return "stop"
     if re.search(r"\b(status|progress)\b|how('s| is) (it|the (run|training)) going|\bis it done\b", low): return "status"
     if re.search(r"\b(past|previous|saved|old|my|list|all) runs\b|\bhistory\b", low): return "runs"
+    if re.search(r"\bdownload\b.*\b(teacher|models?)\b|^(how|where)\b.*\bget the (teacher|models?)( model)?( files?)?$", low): return "download"
+    if re.fullmatch(r"(ok(ay)? )?(thanks?( you)?|thx|bye|goodbye|cheers)( so much| a lot| athena)?", low): return "thanks"
     if re.search(r"\b(model files?|choose models?|set ?up|connect (the )?models?)\b", low): return "models"
     if re.search(r"^(show|see|give|view|open)\b.*\banswers?\b|^answers$", low): return "answers"
     if re.search(r"\b(results?|scores?|benchmark)\b|did it (learn|work|improve)|before and after", low): return "results"
-    if re.fullmatch(r"(hi|hey|hello|yo|help|start|merry christmas|happy holidays)( there| athena)?|what can (you|it|athena) (do|teach).*|how does (this|it|athena) work", low): return "help"
+    if re.fullmatch(r"(hi|hey|hello|yo|help|start|merry christmas|happy holidays)( there| athena)?|what can (you|it|athena) (do|teach).*|how does (this|it|athena) work|what('s| is) (this|athena)( app)?|who are you|what are you", low): return "help"
     if re.fullmatch(r"check (my |some |this )?code", low): return "ask_code"
     if not QUESTION.search(low) or re.match(r"(can|could) you (please )?(teach|train|improve|plan)\b", low):
         if re.search(r"\bplan\b", low): return "plan"
@@ -192,11 +197,16 @@ class Chat:
     def reply(self, message, messages=()):
         if found := self.direct(message): return found
         kind, bridge = intent(message), self.bridge
-        ready = bool(bridge.teacher and bridge.student)
+        ready, missing = bool(bridge.teacher and bridge.student), NEED_STUDENT if bridge.teacher else NEED_MODELS
         if kind == "help": return {"text": HELP}
+        if kind == "thanks": return {"text": "You're welcome."}
+        if kind == "download":
+            if bridge.teacher: return {"text": "The teacher model is already here and connected.", "card": "models"}
+            return {"text": "The teacher is a 4.7 GB download."+GET_TEACHER+" Step 3 of the README has the packages it needs.", "card": "models"}
         if kind == "ask_code": return {"text": "Paste it here and send it. I'll read it without running it."}
         if kind == "code":
             code, language = find_code(message)
+            if language == "cpp": return {"text": CPP}
             return {"text": about_code(bridge.check_code(code, language)["report"])}
         if kind == "results":
             data = bridge.recorded_results()
@@ -207,7 +217,7 @@ class Chat:
             rows = [(old, new) for old, new in zip(stages["before_training"], stages["athena_round_two"]) if new["passed"]]
             return {"text": "These are the tasks it solves after training. It solved none of them before.",
                     "code": "\n\n".join(f"{new['task']}\n  {new['answer'].strip()}" for _, new in rows)}
-        if kind == "models": return {"text": "Both model files are connected." if ready else NEED_MODELS, "card": "models"}
+        if kind == "models": return {"text": "Both model files are connected." if ready else missing, "card": "models"}
         if kind == "runs":
             rows = bridge.list_runs()["runs"][:8]
             if not rows: return {"text": "No runs yet. Try \u201cTeach it gradients\u201d."}
@@ -218,13 +228,13 @@ class Chat:
             return {"text": "It's still running." if bridge.busy() else "Nothing is running. Here's the last run.", "card": "run", "run": bridge.run_status(bridge.active)}
         if kind in {"plan", "train"}:
             if bridge.busy(): return {"text": "One run is already going. Say \u201cstop\u201d to end it, or wait for it to finish."}
-            if not ready: return {"text": NEED_MODELS, "card": "models"}
+            if not ready: return {"text": missing, "card": "models"}
             goal = message.strip()[:512]
             if kind == "train": return self.offer(goal, message)
             self.close()
             return {"text": "I'm testing the student and choosing a lesson. This doesn't train anything.", "card": "run", "run": bridge.run_status(bridge.plan_training(goal)["run_id"])}
         if bridge.busy(): return {"text": "The models are busy with a run, so I can't answer open questions until it finishes. You can still ask for \u201cstatus\u201d or say \u201cstop\u201d."}
-        if not bridge.teacher: return {"text": "I need the teacher model file to answer that. Without it I can still show results, find weak spots, test answers and check code.", "card": "models"}
+        if not bridge.teacher: return {"text": "I need the teacher model file to answer that. Without it I can still show results, find weak spots, test answers and check code."+GET_TEACHER, "card": "models"}
         return self.ask(message, messages)
 
     def ask(self, message, messages):
@@ -233,7 +243,7 @@ class Chat:
         if self.teacher is None: self.teacher = Teacher(self.bridge.teacher)
         try: return self.work(message, messages, ROOT)
         except ValueError as error:
-            reason = {"WRONG_BASE_MODEL": "That teacher file isn't the one ATHENA was built for. Choose the 7B file named in the README.",
+            reason = {"WRONG_BASE_MODEL": "That teacher file isn't the one ATHENA was built for. Step 3 of the README downloads the right one.",
                       "PACKAGES_MISSING": "The model packages aren't installed yet. Step 3 of the README has the install command."}
             return {"text": reason.get(str(error), "The local teacher couldn't answer. Check that this computer has enough free memory.")}
 

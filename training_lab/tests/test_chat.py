@@ -52,6 +52,21 @@ class ChatTest(unittest.TestCase):
                                ("#include <vector>\nint main() { return 0; }", "code"), ("Check my code", "ask_code"), ("choose model files", "models"), ("I want to learn, if possible", "train")):
             with self.subTest(text=text): self.assertEqual(chat.intent(text), expected)
 
+    def test_first_questions_need_no_model(self):
+        bridge = self.bridge()
+        for text in ("what is this?", "Who are you?", "What is ATHENA?"): self.assertEqual(bridge.chat(text)["text"], chat.HELP)
+        for text in ("How do I download the teacher model?", "where do I get the model?", "download the teacher"): self.assertIn("get-teacher", bridge.chat(text)["text"])
+        self.assertEqual(bridge.chat("Thanks!")["text"], "You're welcome."); self.assertEqual(chat.intent("How do I get the model to learn?"), "open")
+        self.assertIn("only check Python", bridge.chat("#include <vector>\nint main() { return 0; }")["text"])
+
+    def test_teacher_without_a_student(self):
+        bridge = self.bridge(str(self.model))
+        for text in ("Teach it gradients", "Plan a lesson on statistics", "choose model files"):
+            with self.subTest(text=text): self.assertEqual(bridge.chat(text)["text"], chat.NEED_STUDENT)
+        bridge.talk.teacher = chat.Teacher(str(self.model))
+        with mock.patch.object(chat.Teacher, "command", lambda _: [sys.executable, "-c", ECHO]): self.assertEqual(bridge.chat("What is a gradient?")["from"], "model")
+        self.assertIn("get-teacher", self.bridge().chat("What is a gradient?")["text"])
+
     def test_works_without_models(self):
         bridge = self.bridge()
         results = bridge.chat("Show my results")

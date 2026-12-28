@@ -192,9 +192,14 @@ def main(argv=None):
     evaluate = sub.add_parser("tool-eval", help="Score how well the local teacher picks tools (loads the 7B model)")
     evaluate.add_argument("--teacher", required=True)
     sub.add_parser("results", help="Show the recorded student scores")
+    get = sub.add_parser("get-teacher", help="Download the 7B teacher model (4.7 GB) and check it")
+    get.add_argument("--to", help="Folder to save it in (default: the project folder)")
     sub.add_parser("ask", help="Choose a goal, then plan or train in this terminal")
     args = parser.parse_args(argv)
     try:
+        if args.command == "get-teacher":
+            from teacher_model.download import main as get_teacher
+            return get_teacher(args.to)
         if args.command == "ask":
             from teacher_model.harness.ask import ask
             return ask()
@@ -212,7 +217,10 @@ def main(argv=None):
         if args.command == "teach":
             if args.improve and (not args.train or args.second_pass): parser.error("--improve needs --train and can't be used with --second-pass")
             sys.path.insert(0, str(Path(__file__).resolve().parents[1]/"CodeJudge"/"src"))
-            from teacher_model.harness.session import run
+            try: from teacher_model.harness.session import run
+            except ModuleNotFoundError as error:
+                if error.name not in {"numpy", "gguf", "llama_cpp"}: raise
+                raise ValueError("PACKAGES_MISSING") from None
             result = run(args)
         elif args.command == "init-fixture": result = fixture_init(args.workspace)
         elif args.command == "dry-run": result = dry_run(args.workspace)
@@ -280,4 +288,6 @@ def main(argv=None):
         print(json.dumps(result, indent=2, allow_nan=False)); return 0
     except (ValueError, OSError) as error:
         code = str(error) if isinstance(error, ValueError) and str(error).isupper() else "LOCAL_OPERATION_FAILED"
-        print(json.dumps({"error": {"code": code}})); return 1
+        print(json.dumps({"error": {"code": code}}))
+        if code == "PACKAGES_MISSING": print("The model packages aren't installed for this Python. Step 3 of the README shows how.", file=sys.stderr)
+        return 1

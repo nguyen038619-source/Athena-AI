@@ -9,6 +9,7 @@ def ask():
     for role,size in [('teacher','7b'),('student','0.5b')]:
         name='qwen2.5-coder-'+size+'-instruct-q4_k_m.gguf'
         path=next((p/name for p in (root,root.parent) if (p/name).is_file()),None)
+        if path is None and role=='teacher': print('To download the teacher first, run: python3 -m training_lab get-teacher')
         if path is None: path=Path(input('Path to '+name+' > ').strip().strip('"'))
         if not path.is_file(): raise SystemExit('Missing '+role+' base')
         paths.extend(['--'+role,str(path)])

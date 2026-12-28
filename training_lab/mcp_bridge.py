@@ -34,7 +34,7 @@ TOOLS = [
     tool("open_chat", "Read every message of a saved chat.", CHAT, ("chat_id",)),
     tool("delete_chat", "Permanently delete a saved chat. Its training runs are kept.", CHAT, ("chat_id",), False),
     tool("confirm_training", "Start the training offered in a chat's latest message. Works only if the owner started the bridge with --allow-training.", CHAT, ("chat_id",), False),
-    tool("check_code", "Analyze Python or C++ code with CodeJudge. The code is never run, so correctness is not proven.",
+    tool("check_code", "Analyze Python code with CodeJudge. C++ comes back as inconclusive, because it needs isolation that isn't set up. The code is never run, so correctness is not proven.",
          {"code": {"type": "string", "minLength": 1, "maxLength": 65536}, "language": {"type": "string", "enum": ["python", "cpp"]}}, ("code", "language")),
     tool("plan_training", "Test the local student and let the local teacher choose a lesson. Changes no weights. Returns a run ID.", GOAL, ("goal",), False),
     tool("train_student", "Train new adapters for the local student in rounds. Each round is checked, and only improvements are kept. Works only if the owner started the bridge with --allow-training.",

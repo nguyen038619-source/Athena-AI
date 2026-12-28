@@ -16,3 +16,5 @@ conversation_vault/archives/
 conversation_vault/.lock
 
 runs/
+*.gguf
+*.gguf.part

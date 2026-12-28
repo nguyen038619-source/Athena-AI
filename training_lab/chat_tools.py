@@ -212,12 +212,13 @@ class Toolbox:
         paths = {"teacher": self.bridge.teacher, "student": self.bridge.student}
         sizes = [Path(p).stat().st_size for p in paths.values() if p and Path(p).is_file()]
         # A rule of thumb: the largest model file, a fifth more for working space, and 2 GB for everything else.
-        need = max(sizes)*1.2+2e9 if len(sizes) == 2 else None
+        need = max(sizes)*1.2+2e9 if self.bridge.teacher and sizes else None
         problems = [f"{name} model file is not connected" for name, path in paths.items() if not path]
         problems += ["missing packages: "+", ".join(name for name, there in packages.items() if not there)] if not all(packages.values()) else []
         if need and total and need > total: problems.append("not enough memory for the larger model")
         if disk < 2e9: problems.append("less than 2 GB of free disk space")
         verdict = "Not ready: "+"; ".join(problems)+"." if problems else "Can't measure memory, so I can't say if a run fits." if not total else "A run should fit. This is an estimate."
+        if problems == ["student model file is not connected"]: verdict = "Open questions should work. Planning and training also need the student model file."
         return {"processor_threads": os.cpu_count(), "memory_gb": gigabytes(total), "memory_free_gb": gigabytes(free), "disk_free_gb": gigabytes(disk),
                 "packages": packages, "model_files": {name: bool(path) for name, path in paths.items()}, "memory_needed_gb": gigabytes(need), "ready": not problems and bool(total), "verdict": verdict}
 
