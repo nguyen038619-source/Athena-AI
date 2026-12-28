@@ -202,7 +202,7 @@ class Chat:
         if kind == "thanks": return {"text": "You're welcome."}
         if kind == "download":
             if bridge.teacher: return {"text": "The teacher model is already here and connected.", "card": "models"}
-            return {"text": "The teacher is a 4.7 GB download."+GET_TEACHER+" Step 3 of the README has the packages it needs.", "card": "models"}
+            return {"text": "The teacher is a 4.7 GB download."+GET_TEACHER+" Step 3 of readmeinstaller.md has the packages it needs.", "card": "models"}
         if kind == "ask_code": return {"text": "Paste it here and send it. I'll read it without running it."}
         if kind == "code":
             code, language = find_code(message)
@@ -243,8 +243,8 @@ class Chat:
         if self.teacher is None: self.teacher = Teacher(self.bridge.teacher)
         try: return self.work(message, messages, ROOT)
         except ValueError as error:
-            reason = {"WRONG_BASE_MODEL": "That teacher file isn't the one ATHENA was built for. Step 3 of the README downloads the right one.",
-                      "PACKAGES_MISSING": "The model packages aren't installed yet. Step 3 of the README has the install command."}
+            reason = {"WRONG_BASE_MODEL": "That teacher file isn't the one ATHENA was built for. Step 3 of readmeinstaller.md downloads the right one.",
+                      "PACKAGES_MISSING": "The model packages aren't installed yet. Step 3 of readmeinstaller.md has the install command."}
             return {"text": reason.get(str(error), "The local teacher couldn't answer. Check that this computer has enough free memory.")}
 
     def work(self, message, messages, cwd):

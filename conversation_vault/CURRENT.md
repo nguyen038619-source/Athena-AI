@@ -138,6 +138,9 @@ Single teacher file (2026-12-28): at the owner's request, `python -m teacher_mod
 and writes `athena-teacher/` for Hugging Face. Tested only on a stand-in file. Next, on the Windows PC: run it, then the owner uploads
 the folder and the README gets the link. The app still uses the base plus the adapter, not the merged file.
 
+Two READMEs (2026-12-28, owner's request): `README.md` introduces the problem and the project; `readmeinstaller.md` holds every install step.
+Keep install steps out of `README.md`. The owner asked for the commit message `UI fix` on this commit.
+
 Repository tidy (2026-12-27): root guides and status notes moved to `docs/guides`, `docs/status`,
 `docs/architecture` and `docs/research`; two pointer-only root pages were removed. Code folders did not
 move. README has a new hook and repository map; the GitHub description is set.

@@ -4,118 +4,61 @@
 
 **It finds what a coding model can't do, teaches it on your own hardware, then tests whether it actually learned.**
 
-ATHENA is a local-first, experimental AI training system for coding models. It investigates whether a specialized AI engineering agent can identify another model's weaknesses, research alternative implementations, design training interventions, and improve the model through verified experiments.
+**[Install and run ATHENA](readmeinstaller.md)** · [Watch the recorded run](demo/index.html) (download the repository, then open this file in a browser)
 
-**Engineering intelligence that engineers intelligence.**
+## The problem
 
-> **ForgeHacks project status:** This README describes the current architecture and demonstration protocol. Implementation and experiments are ongoing. Planned capabilities are not claims of completed functionality, measured model improvements, formal verification, or quantum computational advantage. The repository's actual implementation and test results should determine the final feature and experiment status.
+Small coding models are free and run on an ordinary computer, but they get a lot wrong. Making one better is hard work. Someone has to:
 
-## Run it
+1. find out what the model is bad at,
+2. choose what it should practice,
+3. train it without breaking what it already knows, and
+4. check whether it really improved.
 
-ATHENA runs on your device. **The model being trained is a local file, so it needs no API key.**
+Most students, solo developers and small teams don't have the time, the experts or the big computers for that. So they often train on
+whatever data they can find and hope it helps.
 
-**1. Open the desktop app.** Tested on an Apple silicon Mac with [Homebrew](https://brew.sh):
+## What ATHENA does
 
-```sh
-git clone https://github.com/nguyen038619-source/Athena-AI.git
-cd Athena-AI
-brew install cmake glfw freetype openssl@3 sqlite
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
-cmake --build build -j 4
-open build/athena-desktop.app
-```
+ATHENA gives that job to another AI. There are two models:
 
-The app is one chat window: your chats on the left, the chat box on the right. It needs Python 3.12 or newer and talks to
-ATHENA through the local MCP bridge, with no API key. Try "Show my results", or paste some Python to have it checked.
-Open questions need the teacher and packages from step 3. Planning and training also need a student model.
-Training starts only after you confirm it. It runs in up to four rounds, tests the student on 48 check exercises after each one, and
-keeps a round only if more are solved and no skill gets worse. A last set of 24 unseen exercises can still send it back to the
-original model. This loop is tested only with a simulated student. Whether it improves the real one is unproven until it runs on
-the owner's PC. Chats are saved on your device in `.athena/chats`. The home screen has six animated
-panels, all drawn from the recorded run: overview, data flow, training replay, test board, skills and answers.
+- **The teacher** is a 7B coding model with extra training from us. Its job is to pick the next lesson.
+- **The student** is a much smaller 0.5B coding model. It's the one that learns.
 
-These requests use the agent's tools and need no model: "What is it bad at?", "Compare the rounds", "Can my computer run this?",
-"Test max(p)-min(p) on prediction range", "Remember that ..." and "Show my notes". For open questions, the local teacher can call
-the same tools, up to five per answer. It can offer a training run but never start one. This relies on the tool calling already
-built into the teacher's Qwen2.5 base model, plus good prompting: no weights were trained for it. It has been tested only with
-stand-ins and has no score yet. To score the real teacher on 41 saved questions, run this on the PC that has the model:
+They repeat the same loop:
 
-```bash
-.venv/bin/python -m training_lab tool-eval --teacher qwen2.5-coder-7b-instruct-q4_k_m.gguf
-```
+1. **Test** the student on short coding tasks.
+2. **Find the gap** by looking at which skills it fails.
+3. **Teach** that skill with a small, quick training run.
+4. **Test again**, so the scores show what it gained and what it lost.
 
-**2. Or use the terminal.** This needs only Python 3.12 or newer, on any system:
+It all runs on your own computer, with no API key. The student's original file is never changed.
 
-```sh
-python3 -m training_lab results
-```
+## Does it work?
 
-On Windows, type `python` instead of `python3`.
+In our recorded run, the student went from solving **0 of 12** test tasks to **4 of 12** after two rounds.
 
-**3. Download the teacher model.** The teacher is the model that trains other models. It has two parts:
+![The final test board: 4 of 12 tasks solved after two rounds, up from 0](docs/screenshots/gallery/2-results-board.png)
 
-- ATHENA's trained planning weights, which are already in this repository ([`policy_v2.npz`](teacher_model/harness/policy_v2.npz)).
-- The 7B base they run on, Qwen2.5-Coder-7B-Instruct (4.7 GB, Apache 2.0). GitHub doesn't accept files that large, so one command
-  fetches it from its publisher, checks it and carries on if the connection drops:
+That shows the student learned. It doesn't yet show that ATHENA picks better lessons than ordinary training, which reached 3 of 12 with the
+same training budget. This was one small trial, and the [full result](#recorded-result) lists its limits.
 
-```sh
-python3 -m training_lab get-teacher
-```
+## Try it
 
-You can also use the [direct link](https://huggingface.co/Qwen/Qwen2.5-Coder-7B-Instruct-GGUF/resolve/13fb94bfda8c8cf22497dc57b78f391a9acb426a/qwen2.5-coder-7b-instruct-q4_k_m.gguf)
-and save the file in the `Athena-AI` folder. Then install the packages that run it. On a Mac or Linux:
+| You want to | Do this |
+|---|---|
+| See the run without installing anything | Download the repository and open [`demo/index.html`](demo/index.html) |
+| Use the desktop app or terminal | Follow the [installer guide](readmeinstaller.md) |
+| Download the teacher model | See [step 3 of the installer guide](readmeinstaller.md#3-download-the-teacher-model) |
 
-```sh
-python3 -m venv .venv
-.venv/bin/python -m pip install -r teacher_model/requirements.txt --extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cpu
-```
-
-On Windows:
-
-```powershell
-python -m venv .venv
-.venv\Scripts\python -m pip install -r teacher_model/requirements.txt --extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cpu
-```
-
-Reopen the desktop app. It finds the teacher and the packages by itself, and you can ask open questions. Those answers come from the 7B
-base; ATHENA's trained weights are added when it plans a lesson. Allow about 8 GB of free memory.
-
-Planning and training also need the small student model that gets trained. It isn't part of this download. To run that experiment, see
-the [training guide](teacher_model/harness/README.md). It can teach four skills so far: gradients, prediction errors, classification and statistics.
-
-**4. Or connect an AI agent through MCP.** The bridge lets an agent such as Claude Code or Codex work with ATHENA:
-
-```text
-AI agent  <-- MCP over stdin/stdout -->  ATHENA bridge  <-->  teacher and student models on your device
-```
-
-Add this to your agent's MCP settings, with your own full paths:
-
-```json
-{
-  "mcpServers": {
-    "athena": {
-      "command": "/full/path/Athena-AI/.venv/bin/python",
-      "args": ["-m", "training_lab", "mcp",
-               "--teacher", "/full/path/Athena-AI/qwen2.5-coder-7b-instruct-q4_k_m.gguf"],
-      "env": {"PYTHONPATH": "/full/path/Athena-AI"}
-    }
-  }
-}
-```
-
-The agent can chat, read results, check code, plan a lesson and follow a run. It can also list, open and delete saved chats, find weak spots,
-compare rounds, test an answer on a task's 4,096 checks, preview practice exercises, check this computer and keep notes in `.athena/notes.json`. It can train only if you add `--allow-training`
-to `args`. The bridge opens no network port, and a run stops if the agent disconnects. Leave out the teacher path to
-try it without downloading anything. Planning and training also need `--student` with the student model's path. The agent you connect may use its own online account; ATHENA and the student do not.
-
-*Tested:* the bridge's connection, tools and safety checks. *Not yet tested:* a full training run started through the bridge.
+> **ForgeHacks project status:** ATHENA is still being built. The rest of this page describes the full design, including parts that are
+> planned or only partly working. The [implementation status](#implementation-status-inspected-repository) table shows which is which.
 
 ## Recorded result
 
 **See it:** download the repository and open [`demo/index.html`](demo/index.html) in a browser. It replays this run step by step, offline.
 
-ATHENA's 7B teacher was asked to practice whatever its 0.5B coding student scored lowest on. It chose the training plan,
+ATHENA's 7B teacher was asked to practice whatever its 0.5B coding student scored lowest on. ATHENA chose the training plan,
 read the development results, then chose a second round. Both models are pretrained Qwen2.5-Coder.
 
 | Student | Test tasks solved |
@@ -466,7 +409,7 @@ Exact dependencies, model revisions, supported toolchains and working commands m
 
 ### Getting started
 
-Follow [Run it](#run-it). The commands below are for developers.
+Follow the [installer guide](readmeinstaller.md). The commands below are for developers.
 
 ## Tested local commands and smallest honest demo
 

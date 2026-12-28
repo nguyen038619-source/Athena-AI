@@ -233,7 +233,7 @@ def main(argv=None):
         print(f"\n{error}", file=sys.stderr)
         return 1
     except ImportError as error:
-        print(f"\nThe file is made, but it couldn't be tried: {error.name} isn't installed. Step 3 of the README shows how.", file=sys.stderr)
+        print(f"\nThe file is made, but it couldn't be tried: {error.name} isn't installed. Step 3 of readmeinstaller.md shows how.", file=sys.stderr)
         return 1
     if not args.test: print("Not tried yet. Run it with --try before you share it.")
     print(f'\nTo share it, sign in to Hugging Face, then run:\n  hf upload YOUR-NAME/athena-teacher-7b "{path.parent}" .')

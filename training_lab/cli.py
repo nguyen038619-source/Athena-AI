@@ -289,5 +289,5 @@ def main(argv=None):
     except (ValueError, OSError) as error:
         code = str(error) if isinstance(error, ValueError) and str(error).isupper() else "LOCAL_OPERATION_FAILED"
         print(json.dumps({"error": {"code": code}}))
-        if code == "PACKAGES_MISSING": print("The model packages aren't installed for this Python. Step 3 of the README shows how.", file=sys.stderr)
+        if code == "PACKAGES_MISSING": print("The model packages aren't installed for this Python. Step 3 of readmeinstaller.md shows how.", file=sys.stderr)
         return 1
