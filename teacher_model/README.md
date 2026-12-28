@@ -14,6 +14,17 @@ python -m teacher_model.run $base propose teacher_model/example.json
 
 The command expands planning.npz into planning.gguf, a llama.cpp LoRA adapter. It produces a proposal only. Provide trusted limits and measured analysis using the example schema. Invalid JSON, excess context, bad references, bounds violations and disagreements with the five-rule guide require review. Review rationale separately. The optional run.propose(model, job) bridge uses Training Lab's merge_choices. The default controller, approval workflow and student training remain unchanged.
 
+## Make one shareable teacher file
+
+On a PC that has the base model, this joins it with the default training policy (`harness/policy_v2.npz`) and writes the model, the adapter and a
+model card to `athena-teacher/`. `--try` then loads both versions and checks that they choose the same plans.
+
+```powershell
+python -m teacher_model.package $base --try
+```
+
+It uploads nothing. It has been tested on a small stand-in file, not yet on the real model.
+
 ## Evidence and limits
 
 | Development measure | Base | Candidate |

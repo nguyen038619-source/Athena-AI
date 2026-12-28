@@ -18,3 +18,4 @@ conversation_vault/.lock
 runs/
 *.gguf
 *.gguf.part
+athena-teacher/

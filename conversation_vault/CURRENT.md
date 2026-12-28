@@ -134,6 +134,10 @@ is off by design (no isolation), and the app now says so. `python3 scripts/check
 parallel: 24/24 groups passed on macOS. Not run: the full 4.7 GB download, the package install, `test_feedback.py` (needs NumPy) and real models.
 The owner asked for the commit message `UI fix` on this commit.
 
+Single teacher file (2026-12-28): at the owner's request, `python -m teacher_model.package BASE --try` merges `policy_v2.npz` into the 7B base
+and writes `athena-teacher/` for Hugging Face. Tested only on a stand-in file. Next, on the Windows PC: run it, then the owner uploads
+the folder and the README gets the link. The app still uses the base plus the adapter, not the merged file.
+
 Repository tidy (2026-12-27): root guides and status notes moved to `docs/guides`, `docs/status`,
 `docs/architecture` and `docs/research`; two pointer-only root pages were removed. Code folders did not
 move. README has a new hook and repository map; the GitHub description is set.
